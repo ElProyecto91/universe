@@ -134,7 +134,7 @@ export default function TarotDiario() {
           )}
         </div>
 
-        <p className="text-white/40 text-xs tracking-wide capitalize">{hoy}</p>
+        <p className="text-white/40 text-xs tracking-wide first-letter:uppercase">{hoy}</p>
 
         {!revelada ? (
           <div className="flex flex-col items-center gap-8 w-full">

@@ -151,7 +151,7 @@ export default function HoroscopoCeltico() {
             <div className="absolute bottom-0 left-0 right-0 p-5">
               <p className="text-white font-bold text-3xl tracking-wide">{arbol.nombre}</p>
               <p className="text-sm font-medium mt-1" style={{ color: arbol.color }}>{arbol.fechas}</p>
-              <p className="text-white/60 text-xs mt-1 capitalize">{hoy}</p>
+              <p className="text-white/60 text-xs mt-1 first-letter:uppercase">{hoy}</p>
             </div>
           </div>
           <div className="px-5 py-3 flex gap-2 flex-wrap" style={{ backgroundColor: `${arbol.color}15` }}>

@@ -104,7 +104,7 @@ export default function AstroDaily() {
           <button onClick={() => window.location.href = '/universo'} className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Astro Daily</p>
-            <p className="text-purple-300 text-xs capitalize">{hoy}</p>
+            <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
 

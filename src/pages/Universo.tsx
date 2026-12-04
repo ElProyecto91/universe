@@ -100,7 +100,7 @@ export default function Universo() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-white/50 text-xs capitalize">{hoy}</p>
+            <p className="text-white/50 text-xs first-letter:uppercase">{hoy}</p>
             <p className="text-white text-xl font-bold">Hola, {nombre} ✨</p>
           </div>
           <div className="flex items-center gap-2">
