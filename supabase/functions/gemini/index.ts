@@ -6,7 +6,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 // - Valida el JWT (usuario logueado o clave anon = invitado)
 // - Limita tamaño de prompt y maxTokens
 // - Kill switch, presupuesto diario/mensual y rate limit por usuario
-// - Registra el uso en ai_usage (el cliente ya no lo hace)
+// - Registra el uso en ai_usage (el cliente ya no lo hace), también el de
+//   invitados (user_id null), para que el presupuesto cuente todo el gasto
 // ============================================================
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY') ?? ''
@@ -211,13 +212,17 @@ serve(async (req) => {
 
     const data = await response.json()
 
-    // ── 6. Registro de uso (solo usuarios) ───────────────────
-    if (userId) {
+    // ── 6. Registro de uso (usuarios e invitados) ────────────
+    // Los invitados se registran con user_id null: así las vistas ai_gasto_hoy y
+    // ai_gasto_mes (que suman toda la tabla) incluyen su gasto y el presupuesto
+    // diario/mensual los protege igual. El rate limit por usuario filtra por
+    // user_id, así que estas filas no le afectan.
+    {
       const tin = data.usageMetadata?.promptTokenCount ?? 0
       const tout = data.usageMetadata?.candidatesTokenCount ?? 0
       const coste = tin * PRECIOS[modelo].input + tout * PRECIOS[modelo].output
       const { error: errUso } = await admin.from('ai_usage').insert({
-        user_id: userId,
+        user_id: userId, // null si es invitado
         herramienta: `${herramienta}/${modelo}`,
         tokens_input: tin,
         tokens_output: tout,
