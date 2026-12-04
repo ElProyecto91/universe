@@ -57,6 +57,10 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
 - Push a `main` → Vercel. Trabaja en una rama y abre PR; no empujes a `main` directamente.
 - Cambios en `supabase/functions/**` → workflow **Deploy Edge Functions**. Una Edge Function rota
   deja la IA caída para todos: pruébala antes.
+- `gemini` se despliega con `--no-verify-jwt`: la plataforma rechaza las claves publicables
+  (`sb_publishable_…`) en `Authorization` con «Invalid JWT». La propia función valida al usuario
+  (JWT de sesión) o al invitado (clave de proyecto en la cabecera `apikey`). Desde el panel de
+  Supabase, «Verify JWT» debe estar desactivado para esta función.
 
 ## Reglas de código del proyecto (las fija el dueño)
 - Overlays oscuros con estilo inline: `style={{ backgroundColor: 'rgba(0,0,0,0.92)' }}`. Nunca

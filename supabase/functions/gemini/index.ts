@@ -3,7 +3,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
 
 // ============================================================
 // Semitua — Proxy de Gemini con controles en servidor
-// - Valida el JWT (usuario logueado o clave anon = invitado)
+// - Autoriza ella misma (se despliega con verify_jwt = false, ver «Identidad»):
+//   usuario logueado (JWT de sesión) o invitado (clave de proyecto válida)
 // - Limita tamaño de prompt y maxTokens
 // - Kill switch, presupuesto diario/mensual y rate limit por usuario
 // - Registra el uso en ai_usage (el cliente ya no lo hace), también el de
@@ -74,6 +75,53 @@ function invitadoExcedido(ip: string) {
   return false
 }
 
+// ── Clave de proyecto de los invitados ───────────────────────────────────────
+// La plataforma solo verifica (verify_jwt) las claves JWT antiguas (anon/service_role) y
+// rechaza las nuevas claves publicables (sb_publishable_…) con «Invalid JWT» antes de que
+// la función se ejecute. Por eso la función se despliega con --no-verify-jwt y comprueba
+// ella misma la clave: se valida contra el Auth del propio proyecto y se recuerda 10 min.
+const FORMATO_CLAVE = /^(sb_publishable_[A-Za-z0-9_-]{10,200}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/
+const CLAVES_VALIDAS_TTL_MS = 10 * 60 * 1000
+const clavesValidas = new Map<string, number>()
+
+async function claveDeProyectoValida(clave: string): Promise<boolean> {
+  if (!FORMATO_CLAVE.test(clave)) return false // basura: ni siquiera se consulta
+  const caduca = clavesValidas.get(clave)
+  if (caduca && caduca > Date.now()) return true
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: clave },
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!r.ok) return false
+    if (clavesValidas.size > 20) clavesValidas.clear()
+    clavesValidas.set(clave, Date.now() + CLAVES_VALIDAS_TTL_MS)
+    return true
+  } catch (err) {
+    // Si no se puede comprobar, se rechaza (más vale un invitado sin IA que una puerta abierta)
+    console.error('[gemini] no se pudo validar la clave de proyecto:', err instanceof Error ? err.message : err)
+    return false
+  }
+}
+
+// Límite de intentos con clave inválida por IP, para que no se use la función para
+// disparar consultas al Auth del proyecto. En memoria de la instancia (best-effort).
+const FALLOS_CLAVE_POR_HORA = 20
+const fallosClave = new Map<string, number[]>()
+
+function demasiadosFallosDeClave(ip: string) {
+  const ahora = Date.now()
+  return (fallosClave.get(ip) ?? []).filter((t) => ahora - t < 3600_000).length >= FALLOS_CLAVE_POR_HORA
+}
+
+function anotarFalloDeClave(ip: string) {
+  const ahora = Date.now()
+  const hits = (fallosClave.get(ip) ?? []).filter((t) => ahora - t < 3600_000)
+  hits.push(ahora)
+  fallosClave.set(ip, hits)
+  if (fallosClave.size > 5000) fallosClave.clear()
+}
+
 async function valorVista(vista: string, claves: string[]): Promise<number | null> {
   const { data, error } = await admin.from(vista).select('*').limit(1).maybeSingle()
   if (error) {
@@ -111,13 +159,25 @@ serve(async (req) => {
 
   try {
     // ── 1. Identidad ─────────────────────────────────────────
-    const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
+    // - Con sesión: Authorization: Bearer <JWT del usuario>, validado con auth.getUser().
+    // - Invitado: una clave de proyecto válida en la cabecera apikey o, por compatibilidad
+    //   con versiones antiguas de la app, en Authorization: Bearer.
+    const bearer = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
+    const apikey = req.headers.get('apikey') ?? ''
     let userId: string | null = null
-    if (token) {
-      const { data } = await admin.auth.getUser(token)
+    if (bearer && !bearer.startsWith('sb_')) {
+      const { data } = await admin.auth.getUser(bearer)
       userId = data?.user?.id ?? null
     }
     const esInvitado = !userId
+    if (esInvitado) {
+      const ip = ipDe(req)
+      if (demasiadosFallosDeClave(ip)) return json({ error: 'Demasiados intentos.' }, 429, cors)
+      if (!(await claveDeProyectoValida(apikey || bearer))) {
+        anotarFalloDeClave(ip)
+        return json({ error: 'No autorizado.' }, 401, cors)
+      }
+    }
     const lim = esInvitado ? LIMITES.invitado : LIMITES.usuario
 
     // ── 2. Validación de entrada ─────────────────────────────

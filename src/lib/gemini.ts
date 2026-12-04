@@ -99,12 +99,17 @@ export async function llamarGemini(params: LlamarGeminiParams): Promise<LlamarGe
   try {
     const { data: { session } } = await supabase.auth.getSession()
 
+    // La clave publicable (sb_publishable_…) NO es un JWT: va en la cabecera apikey, nunca en
+    // Authorization (la plataforma la rechazaría con «Invalid JWT»). Authorization solo
+    // lleva el JWT de la sesión cuando el usuario ha iniciado sesión.
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    const claveProyecto = import.meta.env.VITE_SUPABASE_ANON_KEY
+    if (claveProyecto) headers['apikey'] = claveProyecto
+    if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`
+
     const response = await fetch(`${SUPABASE_FUNCTIONS_URL}/gemini`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session?.access_token ?? import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-      },
+      headers,
       body: JSON.stringify({ prompt, herramienta, usarLite, maxTokens, temperatura }),
     })
 
