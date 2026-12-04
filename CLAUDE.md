@@ -25,6 +25,7 @@ src/pages/                       Una página por herramienta, más Auth, Perfil,
 src/lib/                         gemini.ts (llamarGemini), supabase.ts, motores de cálculo, utilidades.
 src/hooks/                       useUserPlan, useAnalytics, useHistorial.
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, etc.
+public/tarot/m/                   Cartas del tarot (78) en WebP de 400 px. Los originales están en public/tarot/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
 
@@ -37,6 +38,8 @@ src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Val
 - **Nunca** uses el prefijo `VITE_` para claves de IA o de pago: todo lo que lleva `VITE_` acaba en el
   JavaScript público.
 - Las claves viven solo en secretos de Supabase (Edge Functions) o variables de Vercel.
+- Las imágenes se sirven siempre desde `public/` (optimizadas), nunca desde servicios externos como
+  Wikimedia o proxies de terceros: dejaron de cargar y dejaron la carta sin ilustración.
 
 ## Base de datos
 - Todo cambio de esquema es un archivo nuevo en `supabase/migrations/` (`AAAAMMDDHHMMSS_nombre.sql`),
