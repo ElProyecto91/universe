@@ -31,7 +31,7 @@ export default function Diario() {
   const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }

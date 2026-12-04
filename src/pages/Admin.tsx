@@ -65,7 +65,7 @@ export default function Admin() {
   const [msg, setMsg] = useState('')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }

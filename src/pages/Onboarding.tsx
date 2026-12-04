@@ -44,7 +44,7 @@ export default function Onboarding() {
   const [guardando, setGuardando] = useState(false)
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }

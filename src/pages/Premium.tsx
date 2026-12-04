@@ -48,7 +48,7 @@ export default function Premium() {
   const [planSeleccionado, setPlanSeleccionado] = useState<'monthly' | 'yearly'>('yearly')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }

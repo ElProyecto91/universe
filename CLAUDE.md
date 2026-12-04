@@ -25,7 +25,8 @@ src/pages/                       Una página por herramienta, más Auth, Perfil,
 src/lib/                         gemini.ts (llamarGemini), supabase.ts, motores de cálculo, utilidades.
 src/hooks/                       useUserPlan, useAnalytics, useHistorial.
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, etc.
-public/tarot/m/                   Cartas del tarot (78) en WebP de 400 px. Los originales están en public/tarot/.
+public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
+assets-src/                      Originales en alta resolución (tarot y fondo). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
 

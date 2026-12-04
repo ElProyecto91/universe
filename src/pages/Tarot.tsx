@@ -64,7 +64,7 @@ export default function Tarot() {
   const signo = localStorage.getItem('signo') || 'Leo'
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }

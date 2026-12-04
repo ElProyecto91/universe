@@ -6,7 +6,7 @@ interface PaywallProps {
 }
 
 export default function Paywall({ motivo = 'general', herramienta, onCerrar }: PaywallProps) {
-  const bgStyle = { backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }
+  const bgStyle = { backgroundImage: 'url(/fondo-estrellas.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }
   const mensajes = {
     herramienta: { titulo: '✨ Herramienta Premium', subtitulo: herramienta ? `${herramienta} está disponible en el plan Premium` : 'Esta herramienta está disponible en el plan Premium' },
     limite: { titulo: '🌙 Has agotado tus consultas de hoy', subtitulo: 'El plan gratuito incluye 5 consultas diarias. Hazte Premium para consultas ilimitadas.' },

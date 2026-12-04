@@ -37,7 +37,7 @@ export default function CartaNatal() {
     { planeta: 'Marte', signo: signoMarte },
   ]
 
-  const bgStyle = { backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }
+  const bgStyle = { backgroundImage: 'url(/fondo-estrellas.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }
 
   const generarLectura = async () => {
     const t0 = Date.now()

@@ -5,7 +5,7 @@ export default function Landing() {
     <div
       className="min-h-screen text-white flex flex-col items-center justify-center px-6 text-center relative"
       style={{
-        backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+        backgroundImage: 'url(/fondo-estrellas.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}

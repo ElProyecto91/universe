@@ -12,7 +12,7 @@ export { useAnalytics, registrarEvento } from '../hooks/useAnalytics'
 
 // Estilos comunes
 export const bgStyle = {
-  backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+  backgroundImage: 'url(/fondo-estrellas.webp)',
   backgroundSize: 'cover' as const,
   backgroundPosition: 'center' as const,
 }

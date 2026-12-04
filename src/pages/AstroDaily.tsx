@@ -26,7 +26,7 @@ export default function AstroDaily() {
   const fechaHoy = new Date().toISOString().split('T')[0]
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
