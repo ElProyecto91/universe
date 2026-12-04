@@ -41,15 +41,35 @@ const MAX_INTENTOS = 3
 const ESPERAS_REINTENTO_MS = [4000, 10000]
 const TIMEOUT_PETICION_MS = 20000
 
-// Pausa entre llamadas a Gemini (los 429 ya se reintentan, así que no hace falta
-// ir al límite más conservador).
-const PAUSA_ENTRE_SIGNOS_MS = 8000
+// Separación mínima entre CUALQUIER petición a Gemini (también los reintentos).
+// La clave de este proyecto está en el plan gratuito de Gemini, que permite 5
+// peticiones por minuto y modelo: 60 s / 5 = 12 s, con un margen de 0,5 s.
+// Si se pasa a un plan de pago, puede bajarse con HOROSCOPO_INTERVALO_MS.
+const INTERVALO_MIN_MS = Number(process.env.HOROSCOPO_INTERVALO_MS ?? 12500)
+// Tope de espera cuando Gemini indica cuánto esperar tras un 429.
+const MAX_ESPERA_429_MS = 40000
 
 // Vercel corta la función a los 300 s. No se empieza un signo nuevo pasado este
 // tiempo; los que queden se completan en la siguiente ejecución.
 const PRESUPUESTO_MS = 215000
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+let ultimaPeticion = 0
+
+// Espera lo necesario para respetar INTERVALO_MIN_MS desde la petición anterior.
+async function esperarTurno() {
+  const espera = ultimaPeticion + INTERVALO_MIN_MS - Date.now()
+  if (espera > 0) await sleep(espera)
+  ultimaPeticion = Date.now()
+}
+
+// Gemini responde a un 429 con `"retryDelay": "29s"`: se respeta (con tope).
+function retrasoSugeridoMs(cuerpo: string): number {
+  const m = cuerpo.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/)
+  if (!m) return 0
+  return Math.min(MAX_ESPERA_429_MS, Math.ceil(Number(m[1]) * 1000) + 1000)
+}
 
 async function generarHoroscopo(signo: string): Promise<{ texto: string; tokens: number }> {
   const apiKey = process.env.GEMINI_API_KEY ?? process.env.VITE_GEMINI_API_KEY
@@ -69,7 +89,9 @@ Máximo 200 palabras. Responde solo el texto del horóscopo, sin título ni enca
 
   for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
     let reintentable = true
+    let esperaSugerida = 0
     try {
+      await esperarTurno()
       // La clave va en cabecera, no en la URL (las URLs acaban en logs).
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
@@ -97,7 +119,9 @@ Máximo 200 palabras. Responde solo el texto del horóscopo, sin título ni enca
       }
 
       reintentable = ESTADOS_REINTENTABLES.includes(response.status)
-      ultimoError = `Gemini error ${response.status}: ${(await response.text()).slice(0, 200)}`
+      const cuerpo = await response.text()
+      if (response.status === 429) esperaSugerida = retrasoSugeridoMs(cuerpo)
+      ultimoError = `Gemini error ${response.status}: ${cuerpo.slice(0, 200)}`
     } catch (error) {
       // Timeout o fallo de red: también es transitorio. Una respuesta vacía no.
       const msg = error instanceof Error ? error.message : 'Error desconocido'
@@ -106,7 +130,7 @@ Máximo 200 palabras. Responde solo el texto del horóscopo, sin título ni enca
     }
 
     if (!reintentable || intento === MAX_INTENTOS) break
-    await sleep(ESPERAS_REINTENTO_MS[intento - 1] ?? 10000)
+    await sleep(Math.max(ESPERAS_REINTENTO_MS[intento - 1] ?? 10000, esperaSugerida))
   }
 
   throw new Error(ultimoError)
@@ -166,9 +190,6 @@ export async function GET(request: Request) {
 
       tokensTotal += tokens
       resultados.push({ signo, ok: true, tokens })
-
-      // Pausa entre llamadas a Gemini; no hace falta tras el último signo.
-      if (i < SIGNOS.length - 1) await sleep(PAUSA_ENTRE_SIGNOS_MS)
 
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Error desconocido'
