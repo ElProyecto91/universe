@@ -27,6 +27,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = path.join(RAIZ, 'src')
 const DIC = path.join(SRC, 'i18n', 'diccionarios')
 const TMP = path.join(RAIZ, 'scripts', '.i18n')
+const IGNORAR = path.join(RAIZ, 'scripts', 'i18n-ignorar.txt')
 const IDIOMAS = ['en', 'pt', 'fr', 'it', 'de']
 const AREAS = ['ui', 'contenido']
 const LARGO_CONTENIDO = 120 // las cadenas más largas van al diccionario que se carga en segundo plano
@@ -78,9 +79,13 @@ function dentroDe(n, pred) {
 /** Devuelve Map<texto, Set<fichero>> con todo lo que hay que traducir. */
 function extraer() {
   const res = new Map()
+  const ignorar = new Set(
+    fs.existsSync(IGNORAR) ? fs.readFileSync(IGNORAR, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [],
+  )
   const anadir = (texto, fichero) => {
     const t = limpiar(texto)
     if (!t || !/[A-Za-zÁ-ú]/.test(t)) return
+    if (/^[/<]/.test(t) || /\.(jpe?g|png|webp|svg)\b/i.test(t) || ignorar.has(t)) return
     if (!res.has(t)) res.set(t, new Set())
     res.get(t).add(fichero)
   }

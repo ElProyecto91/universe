@@ -1,0 +1,5 @@
+# Cadenas en español del código que NO se traducen (prompts de IA, textos técnicos…).
+# Una por línea, tal como las extrae `node scripts/i18n.mjs faltan`.
+Afirmación base: "{0}" Afirmaciones personalizadas: {1}
+🏃 Físico ({0}{1}%): {2}
+{0} en {1}: {2}
