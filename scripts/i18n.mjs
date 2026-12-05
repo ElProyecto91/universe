@@ -252,7 +252,8 @@ function comprobar() {
     for (const [es, d] of Object.entries(dic)) {
       if (typeof d !== 'string' || !d.trim()) { console.error(`${idioma}/${area}: vacía «${es}»`); fallos++ }
       else if (marcadores(es) !== marcadores(d)) { console.error(`${idioma}/${area}: marcadores distintos «${es}» → «${d}»`); fallos++ }
-      else if (/[\r\n\t]/.test(d)) { console.error(`${idioma}/${area}: salto de línea o tabulador en «${es}»`); fallos++ }
+      // Se admiten saltos de párrafo (\n\n) deliberados, p. ej. el saludo de la guía; no líneas sueltas ni tabuladores
+      else if (/[\r\t]/.test(d) || /\n/.test(d.replace(/\n\n/g, ''))) { console.error(`${idioma}/${area}: salto de línea suelto o tabulador en «${es}»`); fallos++ }
     }
   }
   console.log(fallos ? `${fallos} problemas` : 'Diccionarios correctos')
