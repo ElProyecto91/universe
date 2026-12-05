@@ -9,3 +9,6 @@ Nombre: {0} Expresión: {1} · Alma: {2} · Personalidad: {3} {4}
 Señal: "{0}" {1}
 Consulta: "{0}" Tarot: {1} · Planeta: {2} · Número: {3} {4}
 XVII
+Intención: "{0}" {1}
+Sueño: "{0}" {1}
+Situación: "{0}" {1}
