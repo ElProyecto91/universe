@@ -56,6 +56,7 @@ const PRESUPUESTO_MS = 215000
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 let ultimaPeticion = 0
+let pensamientoAceptado = true
 
 // Espera lo necesario para respetar INTERVALO_MIN_MS desde la petición anterior.
 async function esperarTurno() {
@@ -77,13 +78,16 @@ async function generarHoroscopo(signo: string): Promise<{ texto: string; tokens:
 
   const modelo = process.env.HOROSCOPO_MODEL ?? MODELO_POR_DEFECTO
 
-  const prompt = `Eres un astrólogo simbólico. Genera el horóscopo diario para ${signo} de hoy.
-
-Escribe 3-4 párrafos cortos sobre: energía general del día, amor/relaciones, trabajo/creatividad, y un mensaje de cierre.
-
-Tono: reflexivo, simbólico, nunca predictivo ni alarmante. Invita a la introspección.
-Evita frases como "hoy te pasará X" o predicciones absolutas.
-Máximo 200 palabras. Responde solo el texto del horóscopo, sin título ni encabezado.`
+  const prompt = [
+    'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
+    `Eres un astrólogo simbólico. Genera el horóscopo diario para ${signo} de hoy.`,
+    '',
+    'Escribe 3-4 párrafos cortos sobre: energía general del día, amor/relaciones, trabajo/creatividad, y un mensaje de cierre.',
+    '',
+    'Tono: reflexivo, simbólico, nunca predictivo ni alarmante. Invita a la introspección.',
+    'Evita frases como "hoy te pasará X" o predicciones absolutas.',
+    'Máximo 200 palabras. Responde solo el texto del horóscopo, sin título ni encabezado.',
+  ].join('\n')
 
   let ultimoError = 'Error desconocido'
 
@@ -104,6 +108,9 @@ Máximo 200 palabras. Responde solo el texto del horóscopo, sin título ni enca
             generationConfig: {
               temperature: 0.8,
               maxOutputTokens: 400,
+              // Los tokens de «pensar» se facturan como salida y cuentan para el límite de 400:
+              // sin esto pueden dejar el horóscopo cortado o vacío
+              ...(pensamientoAceptado ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
             }
           })
         }
@@ -120,6 +127,12 @@ Máximo 200 palabras. Responde solo el texto del horóscopo, sin título ni enca
 
       reintentable = ESTADOS_REINTENTABLES.includes(response.status)
       const cuerpo = await response.text()
+      // Si Gemini no admite thinkingLevel para este modelo, se repite sin él (sin gastar intento)
+      if (response.status === 400 && pensamientoAceptado && /thinking/i.test(cuerpo)) {
+        pensamientoAceptado = false
+        intento--
+        continue
+      }
       if (response.status === 429) esperaSugerida = retrasoSugeridoMs(cuerpo)
       ultimoError = `Gemini error ${response.status}: ${cuerpo.slice(0, 200)}`
     } catch (error) {
@@ -206,6 +219,17 @@ export async function GET(request: Request) {
     .delete()
     .lt('fecha', hace7dias.toISOString().split('T')[0])
 
+  // Limpieza de datos caducados (caché de IA y analítica antigua). Si la función SQL aún no
+  // existe porque la migración está pendiente, se anota y no se interrumpe nada.
+  let limpieza = 'ok'
+  try {
+    const { error: errorLimpieza } = await supabase.rpc('limpiar_datos_caducados')
+    if (errorLimpieza) limpieza = errorLimpieza.message
+  } catch (error) {
+    limpieza = error instanceof Error ? error.message : 'Error desconocido'
+  }
+  if (limpieza !== 'ok') console.error('[horoscopo-batch] limpieza de datos caducados:', limpieza)
+
   const exitosos = resultados.filter(r => r.ok).length
   const pendientes = resultados.filter(r => !r.ok).map(r => r.signo)
   console.log(`[horoscopo-batch] ${hoy}: ${exitosos}/${SIGNOS.length} signos OK, ${tokensTotal} tokens totales` +
@@ -217,6 +241,7 @@ export async function GET(request: Request) {
     tokens_total: tokensTotal,
     exitosos,
     fallidos: SIGNOS.length - exitosos,
-    pendientes
+    pendientes,
+    limpieza
   })
 }

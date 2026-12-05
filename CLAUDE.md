@@ -22,9 +22,10 @@ api/cron/horoscopo-batch.ts      Cron diario de Vercel (horóscopos). Idempotent
 supabase/functions/gemini/       Edge Function: único punto de entrada a Gemini.
 supabase/migrations/             Esquema de la base de datos, en SQL idempotente.
 src/pages/                       Una página por herramienta, más Auth, Perfil, Admin, Legal, Expertos…
-src/lib/                         gemini.ts (llamarGemini), supabase.ts, motores de cálculo, utilidades.
+src/lib/                         gemini.ts (llamarGemini), planUtils.ts (planes y cupos), supabase.ts, seo.ts,
+                                 consentimiento.ts, cargaPerezosa.ts, motores de cálculo, utilidades.
 src/hooks/                       useUserPlan, useAnalytics, useHistorial.
-src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, etc.
+src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, AvisoFalloIA, etc.
 public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
 assets-src/                      Originales en alta resolución (tarot y fondo). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
@@ -34,6 +35,12 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
 - Toda llamada a Gemini desde la app pasa por `llamarGemini()` (`src/lib/gemini.ts`), que llama a la
   Edge Function `gemini`. La función valida el usuario, limita tamaño, aplica el kill switch
   (`ai_config.activo`), el presupuesto y el rate limit, y registra el uso en `ai_usage`.
+- La función es el ÚNICO sitio donde se aplican los límites. Los cupos de `src/lib/planUtils.ts` solo
+  sirven para enseñarlos en pantalla y deben coincidir con los techos de la función (la función manda).
+  Reserva el cupo de forma atómica (`reservar_consulta`), cachea en servidor (`ai_cache`), prueba Lite
+  si Flash falla y, si todo falla, sirve la respuesta caducada. Un fallo no gasta cupo.
+- Quien llama a `llamarGemini` recibe `error` ya redactado para la persona (nunca técnico) y `codigo`.
+  El contador diario de `profiles` lo escribe el servidor: no hay `incrementarConsulta` en el cliente.
 - **Nunca** llames a `generativelanguage.googleapis.com` desde el navegador ni metas la clave de Gemini
   en el frontend. Solo `api/cron/` (servidor) llama a Gemini directamente.
 - **Nunca** uses el prefijo `VITE_` para claves de IA o de pago: todo lo que lleva `VITE_` acaba en el
@@ -57,6 +64,8 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
 - Push a `main` → Vercel. Trabaja en una rama y abre PR; no empujes a `main` directamente.
 - Cambios en `supabase/functions/**` → workflow **Deploy Edge Functions**. Una Edge Function rota
   deja la IA caída para todos: pruébala antes.
+- Orden: una migración que QUITA permisos (`revoke`) solo se aplica después de desplegar el código que
+  ya no los usa. El código nuevo debe seguir funcionando aunque su migración aún no esté aplicada.
 - `gemini` se despliega con `--no-verify-jwt`: la plataforma rechaza las claves publicables
   (`sb_publishable_…`) en `Authorization` con «Invalid JWT». La propia función valida al usuario
   (JWT de sesión) o al invitado (clave de proyecto en la cabecera `apikey`). Desde el panel de
@@ -72,8 +81,17 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
   con: "Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown."
 - Los cálculos se hacen en el frontend, nunca en el prompt.
 - El texto de IA se muestra con `<TextoIA texto={…} />` / `limpiarMarkdown()`.
-- Cada herramienta usa `useUserPlan`, `useAnalytics`, `PageLayout`, `TextoIA`, `DisclaimerIA`,
-  `Valoracion` e `incrementarConsulta`.
+- Cada herramienta usa `useUserPlan`, `useAnalytics`, `PageLayout`, `TextoIA`, `DisclaimerIA` y
+  `Valoracion`.
+- Un fallo de IA NUNCA se presenta como lectura: se muestra `result.error` con `<AvisoFalloIA>` (y
+  `sePuedeReintentar(result.codigo)` para el botón), sin `DisclaimerIA`, `Valoracion`, compartir ni
+  historial. No sustituyas `result.error` por un texto fijo: oculta si el motivo es el cupo. Ante la
+  persona nunca aparece la palabra «error» ni un detalle técnico.
+- La analítica solo se registra si hay consentimiento (`src/lib/consentimiento.ts`). No consultes
+  servicios de terceros con la IP del visitante.
+- Páginas nuevas: se cargan con `cargaPerezosa` en `App.tsx`; si son públicas, añádelas a `src/lib/seo.ts`
+  y a `public/sitemap.xml`. Una ruta nueva que exija Premium va en `RUTAS_PREMIUM` (`planUtils.ts`).
+- El nombre del producto es **Semitua**; no vuelvas a escribir «UNIVERSE» en textos visibles.
 - La IA genera reflexión, nunca predicciones ("vas a enfermar", "tu pareja te engaña" están prohibidas).
 - Marca: fondo `#0d0015`, morado `#a855f7`, dorado `#C8980A`.
 
