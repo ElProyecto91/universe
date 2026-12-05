@@ -18,6 +18,12 @@
 // Cuando el cobro funcione: ponerlo en true. Las rutas de RUTAS_PREMIUM pasan a exigir plan.
 export const PAGOS_ACTIVOS = false
 
+// Interruptor de las consultas de pago con expertos (chat, llamada, email, regalos).
+// Necesita cobro (Stripe) y una sala de sesión en directo, y ninguna de las dos existe todavía:
+// la ruta /sesion/:id a la que redirigía «Consultar ahora» nunca se construyó. Con false, el
+// perfil del experto se puede ver, pero en vez de reservar ofrece «avísame cuando abran».
+export const EXPERTOS_ACTIVOS = false
+
 // Cupos de consultas con IA (los mismos techos que tiene la Edge Function)
 export const LIMITES = {
   invitado: { porDia: 6, porHora: 3 },
