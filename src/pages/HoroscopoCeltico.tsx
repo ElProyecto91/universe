@@ -69,24 +69,6 @@ export default function HoroscopoCeltico() {
     setCargando(true)
     setGenerado(true)
 
-    try {
-      const { data: cached } = await supabase
-        .from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', arbol.nombre.toLowerCase())
-        .eq('fecha', fechaHoy)
-        .eq('tipo', 'horoscopo-celtico')
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        setCargando(false)
-        registrarEvento({ herramienta: 'horoscopo-celtico', accion: 'lectura_ia', desde_cache: true, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
-        return
-      }
-    } catch (err) { console.warn('[HoroscopoCeltico]', err) }
-
     const result = await llamarGemini({
       herramienta: 'horoscopo-celtico',
       prompt: [
@@ -105,19 +87,16 @@ export default function HoroscopoCeltico() {
         'Tono: poético, profundo, nunca predictivo. Habla del árbol como ser vivo y sabio. Máximo 200 palabras.',
       ].join('\n'),
       userId,
-      usarLite: false,
-      cacheable: false,
-      maxTokens: 2200,
+      usarLite: true,
+      cacheable: true,
+      cacheExpiraHoras: 24,
+      maxTokens: 900,
     })
 
     if (!result.error && result.texto) {
       setInterpretacion(limpiarMarkdown(result.texto))
-      setFromCache(false)
-      registrarEvento({ herramienta: 'horoscopo-celtico', accion: 'lectura_ia', desde_cache: false, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
-      supabase.from('horoscopo_cache').insert({
-        signo: arbol.nombre.toLowerCase(), fecha: fechaHoy,
-        tipo: 'horoscopo-celtico', contenido: result.texto, tokens_used: result.tokensUsados,
-      }).then(() => {})
+      setFromCache(result.fromCache)
+      registrarEvento({ herramienta: 'horoscopo-celtico', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
     } else {
       setInterpretacion('El bosque guarda silencio hoy. Inténtalo de nuevo.')
     }

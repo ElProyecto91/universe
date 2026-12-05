@@ -12,7 +12,6 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
-import { supabase } from '../lib/supabase'
 
 const HERRAMIENTA = 'tarot-diario'
 
@@ -47,29 +46,13 @@ export default function TarotDiario() {
     const t0 = Date.now()
 
     try {
-      // Caché diaria por carta (la carta es la misma para todos hoy)
-      const { data: cached } = await supabase.from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', carta.nombre) // usamos nombre de carta como clave
-        .eq('fecha', fechaHoy)
-        .eq('tipo', HERRAMIENTA)
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
-
       const prompt = [
         'Eres una tarotista sabia y poética.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',
         'No empieces nunca con saludos ni con el nombre del usuario.',
         'Escribe exactamente 6 frases. No más.',
         '',
-        `La carta del día para ${nombre} (${signo}) es "${carta.nombre}" (${carta.keywords}).`,
+        `La carta del día de hoy es "${carta.nombre}" (${carta.keywords}).`,
         '',
         'Interpreta el mensaje de esta carta para el día de hoy de forma poética y personal.',
         'Conecta la energía de la carta con situaciones que pueden surgir hoy.',
@@ -81,17 +64,13 @@ export default function TarotDiario() {
       const result = await llamarGemini({
         herramienta: HERRAMIENTA, prompt,
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 300,
+        cacheable: true, cacheExpiraHoras: 24, maxTokens: 300,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('horoscopo_cache').insert({
-          signo: carta.nombre, fecha: fechaHoy, tipo: HERRAMIENTA,
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({

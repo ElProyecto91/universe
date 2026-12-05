@@ -6,7 +6,6 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
 import Compartir from '../components/Compartir'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
@@ -27,7 +26,6 @@ export default function WheelOfYear() {
 
   const nombre       = localStorage.getItem('nombre') || 'viajero'
   const sabbatActual = getSabbatActual()
-  const cacheKey     = `sabbat-${sabbatActual.nombre.toLowerCase().replace(/ /g, '-')}-${new Date().getFullYear()}`
   const fechaHoy     = new Date().toISOString().split('T')[0]
 
   useEffect(() => {
@@ -40,36 +38,27 @@ export default function WheelOfYear() {
     const t0 = Date.now()
 
     try {
-      // Caché permanente por Sabbat
-      const { data: cached } = await supabase.from('ai_cache').select('respuesta').eq('cache_key', cacheKey).maybeSingle()
-      if (cached?.respuesta) {
-        setInterpretacion(cached.respuesta)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
+      const prompt = [
+        'Eres una guía espiritual de la Rueda del Año.',
+        `Sabbat actual: ${sabbatActual.nombre}, fecha: ${sabbatActual.fecha}, temas: ${sabbatActual.temas.join(', ')}.`,
+        'Responde SOLO con el texto en español, en prosa continua. Sin asteriscos, sin guiones, sin markdown, sin etiquetas, sin títulos.',
+        'Escribe exactamente 3 párrafos de 3 frases cada uno, separados por una línea en blanco, todas terminadas en punto.',
+        'Párrafo 1: qué energía trae este Sabbat y qué significa en el ciclo de la naturaleza.',
+        'Párrafo 2: a qué están siendo llamadas las personas en esta época: honrar, soltar o celebrar.',
+        'Párrafo 3: dos acciones concretas y sencillas para alinearse con esta energía hoy.',
+      ].join('\n')
 
-      const base = `Eres una guía espiritual de la Rueda del Año. Sabbat actual: ${sabbatActual.nombre}, fecha: ${sabbatActual.fecha}, temas: ${sabbatActual.temas.join(', ')}. Responde SOLO con el texto en español, en prosa continua. Sin asteriscos, sin guiones, sin markdown, sin etiquetas, sin títulos. Exactamente 3 frases seguidas terminadas en punto.`
+      // Un único texto por Sabbat para todo el mundo: la caché del servidor lo reutiliza
+      const r = await llamarGemini({
+        herramienta: HERRAMIENTA, prompt, userId: userPlan.userId,
+        usarLite: true, cacheable: true, cacheExpiraHoras: 24 * 14, maxTokens: 700,
+      })
+      if (r.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
 
-      const r1 = await llamarGemini({ herramienta: HERRAMIENTA, prompt: `${base} Habla sobre qué energía trae este Sabbat y qué significa en el ciclo de la naturaleza.`, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 250 })
-      if (r1.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
-
-      await new Promise(r => setTimeout(r, 500))
-      const r2 = await llamarGemini({ herramienta: HERRAMIENTA, prompt: `${base} Continuando desde: "${r1.texto.trim()}" — habla sobre qué están siendo llamadas a honrar, soltar o celebrar las personas en esta época.`, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 250 })
-      if (r2.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
-
-      await new Promise(r => setTimeout(r, 500))
-      const r3 = await llamarGemini({ herramienta: HERRAMIENTA, prompt: `${base} Continuando desde: "${r1.texto.trim()} ${r2.texto.trim()}" — nombra dos acciones concretas y sencillas para alinearse con esta energía hoy.`, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 250 })
-      if (r3.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
-
-      const texto = [r1.texto, r2.texto, r3.texto].map(t => t.trim()).filter(Boolean).join('\n\n')
+      const texto = r.texto.trim()
       setInterpretacion(texto)
-      setFromCache(false)
-
-      // Guardar en caché permanente
-      supabase.from('ai_cache').insert({ cache_key: cacheKey, herramienta: HERRAMIENTA, prompt_hash: cacheKey, respuesta: texto, tokens_used: 0, expires_at: null }).then(() => {})
-      analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
+      setFromCache(r.fromCache)
+      analytics.registrarLectura({ desdCache: r.fromCache, tiempoMs: Date.now() - t0, modeloIa: r.modelo })
 
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true

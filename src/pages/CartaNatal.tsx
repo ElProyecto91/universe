@@ -26,7 +26,6 @@ export default function CartaNatal() {
   const signoBGMercurio = calcularMercurioAprox(signoSolar, fechaNacimiento)
   const signoVenus = calcularVenusAprox(signoSolar, fechaNacimiento)
   const signoMarte = calcularMarteAprox(fechaNacimiento)
-  const cacheKey = `carta-natal-${fechaNacimiento}`
 
   const planetas = [
     { planeta: 'Sol', signo: signoSolar },
@@ -44,41 +43,30 @@ export default function CartaNatal() {
     setGenerado(true)
     setVistaActiva('lectura')
 
-    try {
-      const { data: cached } = await supabase.from('ai_cache').select('respuesta').eq('cache_key', cacheKey).maybeSingle()
-      if (cached?.respuesta) {
-        setInterpretacion(`${nombre}, ${cached.respuesta}`)
-        setFromCache(true)
-        setCargando(false)
-        registrarEvento({ herramienta: 'carta-natal', accion: 'lectura_ia', desde_cache: true, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
-        return
-      }
-    } catch (err) { console.warn('[CartaNatal] Error caché:', err) }
-
     const descripcionPlanetas = planetas.map(p => `${p.planeta} en ${p.signo}: ${PLANETAS_INFO[p.planeta]?.enSigno(p.signo)}`).join('\n')
 
     const result = await llamarGemini({
       herramienta: 'carta-natal',
       prompt: `Astróloga experta en astrología natal occidental.
 
-Nombre: ${nombre} · Nacimiento: ${fechaNacimiento}
+Nacimiento: ${fechaNacimiento}
 Posiciones:
 ${descripcionPlanetas}
 
 4-5 párrafos: trío Sol/Luna/Ascendente, Mercurio/Venus/Marte como perfil diario, aspectos clave de personalidad, propósito de vida emergente. Menciona que para máxima precisión se necesita hora de nacimiento. Específico, poético, profundo.`,
-      userId, usarLite: false, cacheable: false, maxTokens: 1800,
+      userId, usarLite: false, cacheable: true, cacheExpiraHoras: 0, maxTokens: 1800,
     })
 
     if (!result.error && result.texto) {
       setInterpretacion(limpiarMarkdown(`${nombre}, ${result.texto}`))
-      registrarEvento({ herramienta: 'carta-natal', accion: 'lectura_ia', desde_cache: false, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
+      setFromCache(result.fromCache)
+      registrarEvento({ herramienta: 'carta-natal', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
       guardarLectura({
         herramienta: 'carta-natal',
         titulo: `Carta Natal · ${signoSolar} · ${fechaNacimiento}`,
         contenido: result.texto,
         metadatos: { signo: signoSolar, fecha_nacimiento: fechaNacimiento },
       })
-      supabase.from('ai_cache').insert({ cache_key: cacheKey, herramienta: 'carta-natal', prompt_hash: cacheKey, respuesta: result.texto, tokens_used: result.tokensUsados, expires_at: null }).then(() => {})
     } else {
       setInterpretacion('Las estrellas guardan silencio. Inténtalo de nuevo.')
     }

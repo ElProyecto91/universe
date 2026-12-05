@@ -10,7 +10,6 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
-import { supabase } from '../lib/supabase'
 
 const HERRAMIENTA = 'element-oracle'
 
@@ -60,33 +59,18 @@ export default function ElementOracle() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', signo)
-        .eq('fecha', fechaHoy)
-        .eq('tipo', HERRAMIENTA)
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
-
       const prompt = [
         'Eres un experto en los cinco elementos de la tradición china — Fuego, Agua, Tierra, Madera y Metal.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',
         'No empieces nunca el texto con el nombre del usuario ni con saludos.',
         'Cada párrafo tiene máximo 3 frases cortas. Es obligatorio completar los 3 párrafos.',
         '',
-        `El usuario se llama ${nombre}, su signo es ${signo} (elemento natal: ${elementoSigno}).`,
+        `El signo del usuario es ${signo} (elemento natal: ${elementoSigno}).`,
         `Hoy el elemento dominante del día es: ${elementoDia.nombre}.`,
         '',
         'Escribe exactamente 3 párrafos separados por línea en blanco.',
         `Párrafo 1: la energía y cualidades del elemento ${elementoDia.nombre} según la tradición china hoy.`,
-        `Párrafo 2: cómo interactúa el elemento ${elementoDia.nombre} de hoy con el elemento natal ${elementoSigno} de ${nombre}.`,
+        `Párrafo 2: cómo interactúa el elemento ${elementoDia.nombre} de hoy con el elemento natal ${elementoSigno} del usuario.`,
         'Párrafo 3: una práctica concreta y sencilla para trabajar con esta energía elemental durante el día.',
         '',
         'Tono cálido y evocador. Termina en punto.',
@@ -95,17 +79,13 @@ export default function ElementOracle() {
       const result = await llamarGemini({
         herramienta: HERRAMIENTA, prompt,
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 400,
+        cacheable: true, cacheExpiraHoras: 24, maxTokens: 400,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('horoscopo_cache').insert({
-          signo, fecha: fechaHoy, tipo: HERRAMIENTA,
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({

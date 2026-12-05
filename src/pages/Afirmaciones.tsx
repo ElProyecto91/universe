@@ -4,7 +4,6 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
 import { getSignoSolar } from '../lib/motores/horoscopo'
 import { AFIRMACIONES_TEMATICAS, getAfirmacionDelDia, getAfirmacionTematica } from '../lib/motores/afirmaciones'
 import Compartir from '../components/Compartir'
@@ -66,20 +65,6 @@ export default function Afirmaciones() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase
-        .from('horoscopo_cache').select('contenido')
-        .eq('signo', signo.toLowerCase()).eq('fecha', fechaHoy).eq('tipo', 'afirmaciones')
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0 })
-        await _guardarSiPrimera(cached.contenido)
-        setCargando(false)
-        return
-      }
-
       const result = await llamarGemini({
         herramienta: HERRAMIENTA,
         prompt: [
@@ -94,18 +79,15 @@ export default function Afirmaciones() {
         ].join('\n'),
         userId: userPlan.userId,
         usarLite: true,
-        cacheable: false,
+        cacheable: true,
+        cacheExpiraHoras: 24,
         maxTokens: 150,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        supabase.from('horoscopo_cache').insert({
-          signo: signo.toLowerCase(), fecha: fechaHoy, tipo: 'afirmaciones',
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
         await _guardarSiPrimera(result.texto)
       } else {
         setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.')

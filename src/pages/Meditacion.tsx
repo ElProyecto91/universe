@@ -5,7 +5,6 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
@@ -58,20 +57,11 @@ export default function Meditacion() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache').select('contenido')
-        .eq('signo', signo.toLowerCase()).eq('fecha', `dia-${diaCuatrimestre}`).eq('tipo', HERRAMIENTA).maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido); setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false); return
-      }
-
       const prompt = [
         'Eres un guía de meditación espiritual. Responde SOLO con texto en español, en prosa continua.',
         'Sin asteriscos, sin guiones, sin numeración, sin markdown. Sin títulos.',
         '',
-        `El usuario se llama ${nombre} y su signo es ${signo}. Hoy es ${fechaHoy}.`,
+        `El signo del usuario es ${signo}. Hoy es ${fechaHoy}.`,
         '',
         'Escribe una guía de meditación de 3 párrafos adaptada a la energía de este signo hoy.',
         'Párrafo 1: describe el estado mental y energético ideal para comenzar y cómo llegar a él.',
@@ -81,12 +71,11 @@ export default function Meditacion() {
         'Tono cálido y guiado. Separa párrafos con línea en blanco. Termina en punto.',
       ].join('\n')
 
-      const result = await llamarGemini({ herramienta: HERRAMIENTA, prompt, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 700 })
+      const result = await llamarGemini({ herramienta: HERRAMIENTA, prompt, userId: userPlan.userId, usarLite: true, cacheable: true, cacheExpiraHoras: 24, maxTokens: 700 })
 
       if (!result.error && result.texto) {
-        setInterpretacion(result.texto); setFromCache(false)
-        supabase.from('horoscopo_cache').insert({ signo: signo.toLowerCase(), fecha: `dia-${diaCuatrimestre}`, tipo: HERRAMIENTA, contenido: result.texto, tokens_used: result.tokensUsados }).then(() => {})
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
+        setInterpretacion(result.texto); setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Meditación · ${signo} · ${fechaHoy}`, contenido: result.texto, metadatos: { signo, fecha: fechaHoy, nombre } })

@@ -36,26 +36,6 @@ export default function AstroDaily() {
     setCargando(true)
     setGenerado(true)
 
-    try {
-      const { data: cached } = await supabase
-        .from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', signo.toLowerCase())
-        .eq('fecha', fechaHoy)
-        .eq('tipo', 'astro-daily')
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(`${nombre}, ${cached.contenido}`)
-        setFromCache(true)
-        setCargando(false)
-        registrarEvento({ herramienta: 'astro-daily', accion: 'lectura_ia', desde_cache: true, tiempo_respuesta_ms: Date.now() - t0, signo, user_id: userId })
-        return
-      }
-    } catch (err) {
-      console.warn('[AstroDaily] Error caché:', err)
-    }
-
     const result = await llamarGemini({
       herramienta: 'astro-daily',
       prompt: [
@@ -74,20 +54,17 @@ export default function AstroDaily() {
       ].join('\n'),
       userId,
       usarLite: true,
-      cacheable: false,
+      cacheable: true,
+      cacheExpiraHoras: 24,
       maxTokens: 800,
     })
 
     if (!result.error && result.texto) {
       const texto = limpiarMarkdown(`${nombre}, ${result.texto}`)
       setInterpretacion(texto)
-      setFromCache(false)
-      registrarEvento({ herramienta: 'astro-daily', accion: 'lectura_ia', desde_cache: false, tiempo_respuesta_ms: Date.now() - t0, signo, user_id: userId })
+      setFromCache(result.fromCache)
+      registrarEvento({ herramienta: 'astro-daily', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, signo, user_id: userId })
 
-      supabase.from('horoscopo_cache').insert({
-        signo: signo.toLowerCase(), fecha: fechaHoy, tipo: 'astro-daily',
-        contenido: result.texto, tokens_used: result.tokensUsados,
-      }).then(() => {})
     } else {
       setInterpretacion('Las estrellas guardan silencio hoy. Inténtalo de nuevo.')
     }

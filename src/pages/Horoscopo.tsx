@@ -80,17 +80,13 @@ export default function Horoscopo() {
           'Tono positivo, evocador y práctico. Termina en punto.',
         ].join('\n'),
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 300,
+        cacheable: true, cacheExpiraHoras: 24, maxTokens: 300,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('horoscopo_cache').insert({
-          signo: signoActual.toLowerCase(), fecha: fechaHoy, tipo: HERRAMIENTA,
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({

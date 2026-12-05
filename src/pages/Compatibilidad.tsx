@@ -10,7 +10,6 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import { calcularCompatibilidad } from '../lib/motores/compatibilidad'
-import { supabase } from '../lib/supabase'
 
 const HERRAMIENTA = 'compatibilidad'
 
@@ -52,25 +51,6 @@ export default function Compatibilidad() {
     const t0 = Date.now()
 
     try {
-      const fechasOrdenadas = [fecha1, fecha2].sort().join('-')
-      const cacheKey = `compatibilidad-${fechasOrdenadas}`
-
-      const { data: cached } = await supabase.from('ai_cache')
-        .select('respuesta')
-        .eq('cache_key', cacheKey)
-        .maybeSingle()
-
-      if (cached?.respuesta) {
-        const textoPersonalizado = cached.respuesta
-          .replace(/Persona 1/g, nombre1)
-          .replace(/Persona 2/g, nombre2)
-        setInterpretacion(textoPersonalizado)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
-
       const prompt = [
         'Eres una experta en numerología y compatibilidad entre personas.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',
@@ -96,17 +76,13 @@ export default function Compatibilidad() {
       const result = await llamarGemini({
         herramienta: HERRAMIENTA, prompt,
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 500,
+        cacheable: true, cacheExpiraHoras: 0, maxTokens: 500,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('ai_cache').insert({
-          cache_key: cacheKey, herramienta: HERRAMIENTA,
-          prompt_hash: cacheKey, respuesta: result.texto,
-          tokens_used: result.tokensUsados, expires_at: null,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({

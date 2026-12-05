@@ -5,7 +5,6 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
@@ -50,35 +49,25 @@ export default function ColorOracle() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache').select('contenido')
-        .eq('signo', signo.toLowerCase()).eq('fecha', fechaHoy).eq('tipo', HERRAMIENTA).maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido); setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        await _guardarSiPrimera(cached.contenido); setCargando(false); return
-      }
-
       const result = await llamarGemini({
         herramienta: HERRAMIENTA,
         prompt: [
           'Eres un experto en cromoterapia simbólica. Escribe en español, en texto corrido sin listas, sin asteriscos, sin markdown.',
           '',
-          `El usuario se llama ${nombre} y su signo es ${signo}. Hoy es ${fechaHoy}.`,
+          `El signo del usuario es ${signo}. Hoy es ${fechaHoy}.`,
           '',
-          `Escribe exactamente 2 párrafos cortos dirigiéndote a ${nombre} directamente. Sin introducción genérica.`,
+          'Escribe exactamente 2 párrafos cortos dirigiéndote al usuario de tú, sin nombrarlo. Sin introducción genérica.',
           `Párrafo 1: cuál es el color que le acompaña hoy, por qué resuena con su energía y qué simboliza en distintas tradiciones.`,
           `Párrafo 2: cómo puede usar ese color hoy de forma práctica y un mensaje de cierre.`,
           '',
           'Cada párrafo máximo 4 frases. Separa con línea en blanco. Termina siempre en punto.',
         ].join('\n'),
-        userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 800,
+        userId: userPlan.userId, usarLite: true, cacheable: true, cacheExpiraHoras: 24, maxTokens: 800,
       })
 
       if (!result.error && result.texto) {
-        setInterpretacion(result.texto); setFromCache(false)
-        supabase.from('horoscopo_cache').insert({ signo: signo.toLowerCase(), fecha: fechaHoy, tipo: HERRAMIENTA, contenido: result.texto, tokens_used: result.tokensUsados }).then(() => {})
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
+        setInterpretacion(result.texto); setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         await _guardarSiPrimera(result.texto)
       } else { setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.') }
     } catch (err) { console.error('[ColorOracle]', err); setErrorMsg('Error inesperado.') }
