@@ -25,6 +25,9 @@ src/pages/                       Una página por herramienta, más Auth, Perfil,
 src/lib/                         gemini.ts (llamarGemini), planUtils.ts (planes y cupos), supabase.ts, seo.ts,
                                  consentimiento.ts, cargaPerezosa.ts, motores de cálculo, utilidades.
 src/hooks/                       useUserPlan, useAnalytics, useHistorial.
+src/i18n/                        Motor de idiomas (motor.ts), instrucción de idioma para la IA (ia.ts) y
+                                 diccionarios (diccionarios/<idioma>/{ui,contenido}.json).
+scripts/                         i18n.mjs (herramienta de traducción) e i18n-auditar.mjs (auditoría en navegador).
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, AvisoFalloIA, etc.
 public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
 assets-src/                      Originales en alta resolución (tarot y fondo). No se despliegan: la app usa public/.
@@ -48,6 +51,34 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
 - Las claves viven solo en secretos de Supabase (Edge Functions) o variables de Vercel.
 - Las imágenes se sirven siempre desde `public/` (optimizadas), nunca desde servicios externos como
   Wikimedia o proxies de terceros: dejaron de cargar y dejaron la carta sin ilustración.
+
+## Idiomas (es, en, pt, fr, it, de)
+- El español escrito en el código **es la clave del diccionario**. `src/i18n/motor.ts` traduce el DOM (nodos de
+  texto y `placeholder`/`title`/`aria-label`/`alt`) con un `MutationObserver`; lo que no tiene traducción se ve en
+  español. Idioma: `?lang=xx` → elección guardada (`localStorage`, clave `idioma`) → navegador → español. Los
+  robots ven siempre español.
+- **Todo texto nuevo en español se añade al diccionario** en los cinco idiomas, con `scripts/i18n.mjs`:
+  `estado` (qué falta), `lote <ui|contenido> <n>` (genera el lote), `fusionar <idioma> <área> <archivo.tsv>`
+  (lo incorpora) y `comprobar` (valida; debe decir «Diccionarios correctos»). Si cambias la redacción de un texto,
+  su traducción antigua queda huérfana: hay que traducir la nueva. Texto largo (más de 120 caracteres) o de
+  `src/lib/motores/` va a `contenido`; el resto, a `ui`.
+- Partes variables: en pantalla, plantilla con `${}` (el extractor la convierte en `{n}`); en un texto que no
+  es nodo del DOM (`alert`, título al compartir, `document.title`), `t('Tienes {0} lecturas', [n])`. No
+  construyas una frase pegando trozos con `+`: cada trozo se traduciría por separado.
+- Fechas y números: `localeActual()` de `src/i18n/motor.ts`, nunca `'es-ES'` fijo.
+- La IA responde en el idioma elegido: `llamarGemini` aplica `adaptarPrompt` (`src/i18n/ia.ts`). Los prompts se
+  siguen escribiendo en español y empezando por la misma frase; en español no cambian, así la caché del servidor
+  sigue valiendo.
+- Terminología: «lectura», «consulta», «experto»… se traducen igual en todo el producto; mira el diccionario antes
+  de elegir otra palabra.
+- Legal: las traducciones son informativas y prevalece el español (aviso en `Legal.tsx`). Si cambias un texto
+  legal, revisa también sus traducciones.
+- Fuera de alcance: las páginas internas (`Admin`, `PanelExperto`) están solo en español.
+- Auditoría antes de dar por buena una pantalla nueva: `npm run build` (con `VITE_SUPABASE_URL` y
+  `VITE_SUPABASE_ANON_KEY` de prueba), `npx vite preview --port 4173`, y
+  `node scripts/i18n.mjs claves && node scripts/i18n-auditar.mjs --url http://localhost:4173`
+  (necesita Playwright; no es dependencia del proyecto). Solo ve la pantalla inicial: los resultados de IA y
+  los estados de error hay que mirarlos a mano.
 
 ## Base de datos
 - Todo cambio de esquema es un archivo nuevo en `supabase/migrations/` (`AAAAMMDDHHMMSS_nombre.sql`),
