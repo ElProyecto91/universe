@@ -1,5 +1,7 @@
 import AuthCallback from './pages/AuthCallback'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { aplicarSeo } from './lib/seo'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Onboarding from './pages/Onboarding'
@@ -71,9 +73,17 @@ import IfaOracle from './pages/IfaOracle'
 import FengShui from './pages/FengShui'
 import PuertaPlan from './components/PuertaPlan'
 
+// Título, descripción y canónica de cada ruta (la app es de una sola página)
+function SeoRuta() {
+  const { pathname } = useLocation()
+  useEffect(() => { aplicarSeo(pathname) }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <SeoRuta />
       <Routes>
         {/* Puerta de plan: decide en un solo sitio qué rutas exigen Premium (lib/planUtils) */}
         <Route element={<PuertaPlan />}>

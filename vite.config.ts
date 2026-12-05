@@ -7,13 +7,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico'],
       manifest: {
-        name: 'UNIVERSE — Astrología y Tarot con IA',
-        short_name: 'UNIVERSE',
-        description: 'Tu guía personal de astrología, tarot y autodescubrimiento con IA.',
-        theme_color: '#7c3aed',
-        background_color: '#000000',
+        name: 'Semitua · Tarot, astrología y práctica espiritual',
+        short_name: 'Semitua',
+        description: 'Tarot, astrología, numerología y oráculos para tu reflexión personal, con la ayuda de la IA.',
+        lang: 'es',
+        theme_color: '#0d0015',
+        background_color: '#0d0015',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
@@ -30,10 +30,11 @@ export default defineConfig({
             type: 'image/png',
           },
           {
-            src: '/icon-512.png',
+            // Con margen de seguridad: Android recorta el icono en círculo y cortaría el nombre
+            src: '/icon-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'maskable',
           },
         ],
       },
@@ -43,7 +44,9 @@ export default defineConfig({
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/*.jpg', '**/*.jpeg', '**/*.webp'],
+        // Los iconos grandes los descarga el navegador al instalar la app; precargarlos en el
+        // service worker solo encarece la primera visita (más de medio megabyte)
+        globIgnores: ['**/*.jpg', '**/*.jpeg', '**/*.webp', '**/icon-512.png', '**/icon-maskable-512.png'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
