@@ -11,6 +11,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'ano-personal'
 
@@ -66,7 +67,7 @@ export default function AnoPersonal() {
   const signo           = localStorage.getItem('signo')           || 'Leo'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const fechaHoy        = new Date().toISOString().split('T')[0]
-  const hoy             = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy             = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const anoPersonal     = calcularAnoPersonal(fechaNacimiento)
 
   useEffect(() => {

@@ -11,6 +11,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'meditacion'
 
@@ -38,7 +39,7 @@ export default function Meditacion() {
     const diaAnio = Math.floor((hoy.getTime() - inicio.getTime()) / 86400000) + 1
     return ((diaAnio - 1) % 122) + 1
   })()
-  const hoy      = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy      = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()

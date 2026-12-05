@@ -12,6 +12,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { idiomaActual, localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'horoscopo'
 
@@ -35,7 +36,7 @@ export default function Horoscopo() {
   const signoActual     = signoViendo || signoUsuario
   const horoscopo       = getHoroscopoDiario(signoActual)
   const fechaHoy        = new Date().toISOString().split('T')[0]
-  const hoy             = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy             = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()
@@ -46,12 +47,16 @@ export default function Horoscopo() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', signoActual.toLowerCase())
-        .eq('fecha', fechaHoy)
-        .eq('tipo', HERRAMIENTA)
-        .maybeSingle()
+      // El horóscopo diario precalculado por el cron está solo en español: en otro idioma se
+      // pide a la IA (la caché compartida del servidor evita repetir la misma consulta)
+      const { data: cached } = idiomaActual() === 'es'
+        ? await supabase.from('horoscopo_cache')
+            .select('contenido')
+            .eq('signo', signoActual.toLowerCase())
+            .eq('fecha', fechaHoy)
+            .eq('tipo', HERRAMIENTA)
+            .maybeSingle()
+        : { data: null }
 
       if (cached?.contenido) {
         setInterpretacion(cached.contenido)

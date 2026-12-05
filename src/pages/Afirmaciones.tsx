@@ -10,6 +10,7 @@ import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'afirmaciones'
 
@@ -45,7 +46,7 @@ export default function Afirmaciones() {
   const signo           = getSignoSolar(fechaNacimiento)
   const afirmacionDiaria = getAfirmacionDelDia(signo)
   const afirmacionTema   = getAfirmacionTematica(temaActivo)
-  const hoy     = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy     = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const fechaHoy = new Date().toISOString().split('T')[0]
 
   useEffect(() => {

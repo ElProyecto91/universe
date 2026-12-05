@@ -9,6 +9,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'transitos'
 
@@ -250,7 +251,7 @@ export default function Transitos() {
         <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-4 text-center">
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-1">Posiciones planetarias</p>
           <p className="text-white/50 text-xs">
-            {hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            {hoy.toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
 

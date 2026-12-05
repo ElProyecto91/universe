@@ -9,6 +9,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import AvisoFalloIA from '../components/AvisoFalloIA'
 import { sePuedeReintentar } from '../lib/gemini'
 import { llamarGemini, supabase, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import { localeActual } from '../i18n/motor'
 
 const ARBOLES_CELTAS = [
   { nombre: 'Abedul',   imagen: '/arboles/abedul.jpg',  color: '#a3e635', fechas: 'Dec 24 – Jan 20', keywords: ['Nuevo comienzo', 'Pureza', 'Resiliencia'],   elemento: 'Tierra',  planeta: 'Venus',    descripcion: 'El Abedul es el árbol del amanecer, el primero en florecer tras el invierno. Representa el valor de empezar de nuevo y la belleza en la sencillez.' },
@@ -54,7 +55,7 @@ export default function HoroscopoCeltico() {
   const nombre = localStorage.getItem('nombre') || 'viajero'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const fechaHoy = new Date().toISOString().split('T')[0]
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const { esPremium, userId } = useUserPlan()
   useAnalytics('horoscopo-celtico')

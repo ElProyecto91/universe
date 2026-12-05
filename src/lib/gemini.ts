@@ -17,6 +17,8 @@
 // ============================================================
 
 import { supabase } from './supabase'
+import { idiomaActual } from '../i18n/motor'
+import { adaptarPrompt, factorTokens } from '../i18n/ia'
 
 const SUPABASE_FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`
 
@@ -100,13 +102,17 @@ const pausa = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 export async function llamarGemini(params: LlamarGeminiParams): Promise<LlamarGeminiResult> {
   const {
     herramienta,
-    prompt,
     usarLite = false,
     cacheable = false,
     cacheExpiraHoras = 24,
-    maxTokens = usarLite ? 600 : 1500,
     temperatura = 0.8,
   } = params
+
+  // En otro idioma el prompt lleva la instrucción de idioma y se da más margen de palabras. En
+  // español ambos quedan intactos, así que la caché compartida del servidor sigue valiendo.
+  const idioma = idiomaActual()
+  const prompt = adaptarPrompt(params.prompt, idioma)
+  const maxTokens = Math.round((params.maxTokens ?? (usarLite ? 600 : 1500)) * factorTokens(idioma))
 
   const clave = [herramienta, usarLite, maxTokens, temperatura, prompt].join('\u0001')
   const pendiente = enVuelo.get(clave)

@@ -7,6 +7,8 @@ import { getRetrogradosActivos } from '../lib/motores/transitos'
 import { getImagenCarta } from '../components/svg/TarotSVG'
 import PWAInstallPrompt from '../components/PWAInstallPrompt'
 import { supabase } from '../lib/supabase'
+import { localeActual } from '../i18n/motor'
+import SelectorIdioma from '../components/SelectorIdioma'
 
 export default function Universo() {
   const nombre = localStorage.getItem('nombre') || 'Viajero'
@@ -25,7 +27,7 @@ export default function Universo() {
     Sagitario: '♐', Capricornio: '♑', Acuario: '♒', Piscis: '♓',
   }
 
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const bgStyle = {
     backgroundImage: 'url(/fondo-estrellas.webp)',
@@ -104,6 +106,7 @@ export default function Universo() {
             <p className="text-white text-xl font-bold">Hola, {nombre} ✨</p>
           </div>
           <div className="flex items-center gap-2">
+            <SelectorIdioma compacto />
             <button
               onClick={() => window.location.href = '/guia'}
               className="bg-purple-600/40 border border-purple-400/50 rounded-full px-4 py-2 text-purple-300 text-xs font-semibold"

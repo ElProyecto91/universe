@@ -10,6 +10,7 @@ import { bloqueaPlan } from '../lib/planUtils'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import { localeActual } from '../i18n/motor'
 
 export default function Diario() {
   const [entradas, setEntradas] = useState<EntradaDiario[]>([])
@@ -29,7 +30,7 @@ export default function Diario() {
   const faseLunar = getFaseLunar()
   const cartaDiaria = getCartaDiaria()
   const stats = getEstadisticasDiario()
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const bgStyle = {
     backgroundImage: 'url(/fondo-estrellas.webp)',
@@ -166,7 +167,7 @@ export default function Diario() {
                 <p className="text-white/60 text-xs tracking-widest uppercase">Tus entradas</p>
                 {entradas.map(entrada => {
                   const tipo = TIPOS_ENTRADA.find(t => t.id === entrada.tipo)
-                  const fecha = new Date(entrada.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+                  const fecha = new Date(entrada.fecha).toLocaleDateString(localeActual(), { day: 'numeric', month: 'short' })
                   return (
                     <div key={entrada.id} className="border border-white/20 rounded-2xl p-4"
                       style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
@@ -264,7 +265,7 @@ export default function Diario() {
               <div className="flex items-center gap-2 mb-3">
                 <span>{TIPOS_ENTRADA.find(t => t.id === entradaVista.tipo)?.icono}</span>
                 <p className="text-white/50 text-xs">
-                  {new Date(entradaVista.fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  {new Date(entradaVista.fecha).toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })}
                 </p>
               </div>
               <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{entradaVista.contenido}</p>

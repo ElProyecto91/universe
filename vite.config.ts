@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // Los diccionarios de idioma son JSON grandes: como cadena + JSON.parse pesan menos y se leen antes
+  json: { stringify: true },
   plugins: [
     react(),
     VitePWA({

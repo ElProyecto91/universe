@@ -8,6 +8,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'biorritmos'
 
@@ -35,7 +36,7 @@ export default function Biorritmos() {
 
   const signo           = localStorage.getItem('signo')           || 'Leo'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
-  const hoy             = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy             = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const { fases, valores } = calcularBiorritmos(fechaNacimiento)
   const lectura            = getLecturaBiorritmos(fechaNacimiento)

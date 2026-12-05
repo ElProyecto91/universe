@@ -10,6 +10,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'element-oracle'
 
@@ -142,7 +143,7 @@ export default function ElementOracle() {
             {signo.charAt(0).toUpperCase() + signo.slice(1)} · elemento natal: <span className="text-purple-300">{elementoSigno}</span>
           </p>
           <p className="text-white/40 text-xs mt-1">
-            {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
 

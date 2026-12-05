@@ -10,6 +10,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import AvisoFalloIA from '../components/AvisoFalloIA'
 import { sePuedeReintentar } from '../lib/gemini'
 import { supabase, llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import { localeActual } from '../i18n/motor'
 
 export default function AstroDaily() {
   const [interpretacion, setInterpretacion] = useState('')
@@ -25,7 +26,7 @@ export default function AstroDaily() {
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const signo = getSignoSolar(fechaNacimiento)
   const mensajes = getMensajeDiario(signo)
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const fechaHoy = new Date().toISOString().split('T')[0]
 
   const bgStyle = {

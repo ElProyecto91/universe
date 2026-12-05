@@ -1,4 +1,5 @@
 import { LIMITES } from '../lib/planUtils'
+import SelectorIdioma from '../components/SelectorIdioma'
 
 export default function Landing() {
   return (
@@ -11,6 +12,8 @@ export default function Landing() {
       }}
     >
       <div className="absolute inset-0 bg-black/65" />
+
+      <SelectorIdioma compacto className="absolute top-4 right-4 z-20" />
 
       <div className="relative z-10 flex flex-col items-center w-full max-w-sm">
 

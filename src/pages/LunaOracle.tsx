@@ -9,6 +9,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'luna-oracle'
 
@@ -21,7 +22,7 @@ export default function LunaOracle() {
   const [yaValorado, setYaValorado] = useState(false)
 
   const signo  = localStorage.getItem('signo') || 'Leo'
-  const hoy    = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy    = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const fase   = getFaseLunar(signo)
 
   useEffect(() => {

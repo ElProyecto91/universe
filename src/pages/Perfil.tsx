@@ -7,6 +7,8 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useUserPlan } from '../hooks/useUserPlan'
+import { localeActual } from '../i18n/motor'
+import SelectorIdioma from '../components/SelectorIdioma'
 
 export default function Perfil() {
   const { plan, esPremium, consultasHoy, limiteConsultasDia, consultasRestantes, planFin, cargando } = useUserPlan()
@@ -106,7 +108,7 @@ export default function Perfil() {
               </p>
               {esPremium && planFin && (
                 <p className="text-amber-300/70 text-xs mt-0.5">
-                  Válido hasta {planFin.toLocaleDateString('es-ES')}
+                  Válido hasta {planFin.toLocaleDateString(localeActual())}
                 </p>
               )}
             </div>
@@ -221,6 +223,12 @@ export default function Perfil() {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Idioma */}
+        <div className="bg-[#0d0015] border border-white/15 rounded-2xl p-4 flex items-center justify-between">
+          <p className="text-white/70 text-sm">Idioma</p>
+          <SelectorIdioma />
         </div>
 
         {/* Cerrar sesión */}

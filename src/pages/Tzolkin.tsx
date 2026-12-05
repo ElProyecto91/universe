@@ -9,6 +9,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'tzolkin'
 
@@ -241,7 +242,7 @@ export default function Tzolkin() {
         {/* Kin del día */}
         <div className="bg-[#0d0015] border border-purple-500/30 rounded-3xl p-5">
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-3">
-            Kin de hoy · {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+            Kin de hoy · {new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
           <div className="flex items-center gap-4">
             <ImagenSello sello={kinHoy.sello} size="md" />

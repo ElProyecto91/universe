@@ -6,6 +6,8 @@
 // Solo se nombran las páginas abiertas a todo el mundo; el resto usa el título por defecto.
 // ============================================================
 
+import { t } from '../i18n/motor'
+
 export const NOMBRE_SITIO = 'Semitua'
 export const TITULO_POR_DEFECTO = 'Semitua · Tarot, astrología y práctica espiritual'
 export const DESCRIPCION_POR_DEFECTO =
@@ -46,8 +48,8 @@ export function seoDeRuta(ruta: string): { titulo: string; descripcion: string; 
   const r = normalizar(ruta)
   const pagina = PAGINAS[r]
   return {
-    titulo: pagina ? `${pagina.titulo} · ${NOMBRE_SITIO}` : TITULO_POR_DEFECTO,
-    descripcion: pagina?.descripcion ?? DESCRIPCION_POR_DEFECTO,
+    titulo: pagina ? `${t(pagina.titulo)} · ${NOMBRE_SITIO}` : t(TITULO_POR_DEFECTO),
+    descripcion: t(pagina?.descripcion ?? DESCRIPCION_POR_DEFECTO),
     indexable: !PRIVADAS.has(r),
     canonica: `${DOMINIO}${r === '/' ? '/' : r}`,
   }

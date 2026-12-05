@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Suspense, useEffect } from 'react'
 import { cargaPerezosa } from './lib/cargaPerezosa'
 import { aplicarSeo } from './lib/seo'
+import { EVENTO_IDIOMA_LISTO } from './i18n/motor'
 import Landing from './pages/Landing'
 import PuertaPlan from './components/PuertaPlan'
 import CookieBanner from './components/CookieBanner'
@@ -82,6 +83,12 @@ const FengShui = cargaPerezosa(() => import('./pages/FengShui'))
 function SeoRuta() {
   const { pathname } = useLocation()
   useEffect(() => { aplicarSeo(pathname) }, [pathname])
+  // El diccionario del idioma puede llegar después de pintar: se vuelve a poner el título traducido
+  useEffect(() => {
+    const alLlegar = () => aplicarSeo(window.location.pathname)
+    window.addEventListener(EVENTO_IDIOMA_LISTO, alLlegar)
+    return () => window.removeEventListener(EVENTO_IDIOMA_LISTO, alLlegar)
+  }, [])
   return null
 }
 

@@ -10,6 +10,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'numerologia-universal'
 
@@ -163,7 +164,7 @@ export default function NumerologiaUniversal() {
             </div>
           </div>
           <p className="text-white/40 text-xs mt-3">
-            {signo.charAt(0).toUpperCase() + signo.slice(1)} · {hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {signo.charAt(0).toUpperCase() + signo.slice(1)} · {hoy.toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
 

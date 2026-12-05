@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { EXPERTOS_ACTIVOS } from '../lib/planUtils'
+import { localeActual } from '../i18n/motor'
 
 interface Experto {
   id: string; slug: string; pin: string; nombre_artistico: string; bio: string
@@ -43,7 +44,7 @@ const ESTADO_CONFIG: Record<string, { color: string; label: string; text: string
 const AVATAR_COLORES = ['from-purple-600 to-pink-600','from-blue-600 to-purple-600','from-amber-500 to-orange-600','from-green-600 to-teal-600','from-pink-600 to-rose-600']
 
 function formatearFecha(iso: string) {
-  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(localeActual(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export default function ExpertoPerfil() {

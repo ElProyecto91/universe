@@ -12,6 +12,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'tarot-diario'
 
@@ -35,7 +36,7 @@ export default function TarotDiario() {
   const nombre   = localStorage.getItem('nombre') || 'viajero'
   const signo    = localStorage.getItem('signo')  || 'Leo'
   const fechaHoy = new Date().toISOString().split('T')[0]
-  const hoy      = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy      = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const carta = getCartaDiaria()
 
