@@ -67,7 +67,7 @@ export default function TarotDiario() {
         'Eres una tarotista sabia y poética.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',
         'No empieces nunca con saludos ni con el nombre del usuario.',
-        'Escribe exactamente 3 frases. No más.',
+        'Escribe exactamente 6 frases. No más.',
         '',
         `La carta del día para ${nombre} (${signo}) es "${carta.nombre}" (${carta.keywords}).`,
         '',
@@ -81,7 +81,7 @@ export default function TarotDiario() {
       const result = await llamarGemini({
         herramienta: HERRAMIENTA, prompt,
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 200,
+        cacheable: false, maxTokens: 300,
       })
 
       if (!result.error && result.texto) {
