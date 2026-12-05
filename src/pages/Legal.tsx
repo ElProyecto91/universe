@@ -1,6 +1,7 @@
 // src/pages/Legal.tsx
 import { useState } from 'react'
 import { reabrirPreferenciasCookies } from '../lib/consentimiento'
+import { idiomaActual } from '../i18n/motor'
 
 const URL_APP = 'semitua.com'
 const NOMBRE_APP = 'Semitua'
@@ -55,6 +56,13 @@ export default function Legal() {
       </div>
 
       <div className="relative z-10 flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-6">
+
+        {/* El idioma solo cambia recargando la página, así que leerlo aquí en cada render es estable */}
+        {idiomaActual() !== 'es' && (
+          <div role="note" className="bg-[#0d0015] border border-purple-500/50 rounded-2xl p-4 text-white text-sm leading-relaxed">
+            <p>Esta traducción es meramente informativa. Si hay alguna diferencia, prevalece siempre el texto en español.</p>
+          </div>
+        )}
 
         {tab === 'aviso' && (
           <>
@@ -121,7 +129,7 @@ export default function Legal() {
               <div className="flex flex-col gap-3">
                 {[
                   { nombre: 'Sesión (Supabase)', tipo: 'Técnica · Necesaria', desc: 'Token de autenticación para mantenerte conectado.', color: 'text-green-300' },
-                  { nombre: 'Preferencias de usuario', tipo: 'Funcional · Necesaria', desc: 'Nombre, fecha de nacimiento, signo. En localStorage del dispositivo.', color: 'text-green-300' },
+                  { nombre: 'Preferencias de usuario', tipo: 'Funcional · Necesaria', desc: 'Nombre, fecha de nacimiento, signo e idioma elegido. En localStorage del dispositivo.', color: 'text-green-300' },
                   { nombre: 'Consentimiento cookies', tipo: 'Técnica · Necesaria', desc: 'Registro de tu decisión. Obligatorio por ley.', color: 'text-green-300' },
                   { nombre: 'Analíticas de uso', tipo: 'Analítica · No identificativa', desc: 'Qué herramientas usas, hora, dispositivo. Datos anónimos y agregados.', color: 'text-amber-300' },
                 ].map((c, i) => (
