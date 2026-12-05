@@ -35,7 +35,7 @@ export const MEDITACIONES = [
       { texto: 'Cuello, cara, coronilla. Deja que toda tensión se disuelva.', duracion: 45 },
       { texto: 'Siente tu cuerpo completo como una unidad de luz y energía.', duracion: 60 },
     ],
-    beneficios: ['Conecta mente y cuerpo', 'Libera tensión almacenada', 'Desarrolla interoceptión', 'Facilita la integración emocional'],
+    beneficios: ['Conecta mente y cuerpo', 'Libera tensión almacenada', 'Desarrolla interocepción', 'Facilita la integración emocional'],
     mejorPara: 'Desconexión del cuerpo · Tensión crónica · Trauma · Práctica espiritual',
     chakra: 'Todos los chakras',
   },
