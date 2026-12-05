@@ -15,6 +15,10 @@
 --   7. Rendimiento: envuelve auth.uid() en cada política, índices de claves
 --      foráneas, permisos de sobra, índice duplicado.
 --   8. Función de limpieza de datos caducados (la llama el cron diario).
+--   9. reservar_consulta(): reserva el cupo de IA bajo un candado por usuario (la
+--      Edge Function la usa; sin ella cae al recuento antiguo, que admitía ráfagas).
+--  10. Topes de gasto de IA más bajos mientras no haya ingresos (solo si siguen
+--      en los valores por defecto 5 $/día y 50 $/mes; Admin puede subirlos).
 --
 -- No toca: datos de usuarios, el esquema auth, ni las vistas ai_gasto_*.
 -- Pendiente después de fusionar el PR y desplegar gemini v8:
@@ -392,6 +396,79 @@ end;
 $$;
 revoke execute on function public.limpiar_datos_caducados() from public, anon, authenticated;
 grant execute on function public.limpiar_datos_caducados() to service_role;
+
+
+-- ─── 9. Reserva atómica del cupo de IA ───────────────────────────────────────
+-- La función `gemini` contaba las consultas del usuario, llamaba a Gemini y solo DESPUÉS
+-- registraba el uso. Con N peticiones simultáneas todas veían «0 usadas» y pasaban: el cupo
+-- diario se saltaba con una ráfaga. Aquí se cuenta y se reserva la fila bajo un candado
+-- (advisory lock) por usuario, dentro de la misma transacción: las peticiones se serializan
+-- y cada una ve las reservas de las anteriores.
+--  · Día en UTC (igual que la app). Las filas «…/fallo» (consulta fallida con gasto) cuentan
+--    para el gasto y para la hora, pero no para el cupo diario.
+--  · Devuelve {ok, id, dia, hora} o {ok:false, codigo}. La función lo cierra después con
+--    los tokens reales (o borra la fila si la consulta no llegó a gastar nada).
+create or replace function public.reservar_consulta(
+  p_user uuid,
+  p_herramienta text,
+  p_dia_max integer,
+  p_hora_max integer,
+  p_gasto_max numeric
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_inicio_dia timestamptz := date_trunc('day', now() at time zone 'utc') at time zone 'utc';
+  v_dia integer;
+  v_hora integer;
+  v_gasto numeric;
+  v_id uuid;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(p_user::text, 17));
+
+  select
+    count(*) filter (where created_at >= v_inicio_dia and herramienta not like '%/fallo'),
+    count(*) filter (where created_at >= now() - interval '1 hour'),
+    coalesce(sum(coste_usd) filter (where created_at >= v_inicio_dia), 0)
+  into v_dia, v_hora, v_gasto
+  from public.ai_usage
+  where user_id = p_user
+    and created_at >= least(v_inicio_dia, now() - interval '1 hour');
+
+  if v_dia >= p_dia_max or v_gasto >= p_gasto_max then
+    return jsonb_build_object('ok', false, 'codigo', 'limite_dia', 'dia', v_dia, 'hora', v_hora);
+  end if;
+  if v_hora >= p_hora_max then
+    return jsonb_build_object('ok', false, 'codigo', 'limite_hora', 'dia', v_dia, 'hora', v_hora);
+  end if;
+
+  insert into public.ai_usage (user_id, herramienta, tokens_input, tokens_output, coste_usd)
+  values (p_user, left(p_herramienta, 80), 0, 0, 0)
+  returning id into v_id;
+
+  return jsonb_build_object('ok', true, 'id', v_id, 'dia', v_dia + 1, 'hora', v_hora + 1);
+end;
+$$;
+revoke execute on function public.reservar_consulta(uuid, text, integer, integer, numeric) from public, anon, authenticated;
+grant execute on function public.reservar_consulta(uuid, text, integer, integer, numeric) to service_role;
+
+
+-- ─── 10. Topes de gasto de IA mientras no haya ingresos ──────────────────────
+-- Si siguen en los valores por defecto (5 $/día, 50 $/mes) pasan a 1 $/día y 15 $/mes.
+-- Hasta hoy el gasto total del proyecto es de centavos: el tope solo es un seguro contra
+-- abuso. Si el tope se alcanza, la web sirve texto en caché o contenido de respaldo, no
+-- errores. Se puede subir desde el panel de Admin; esta línea no pisa un valor ya editado.
+update public.ai_config set
+  presupuesto_diario_usd = 1,
+  updated_at = now()
+where id = 1 and presupuesto_diario_usd = 5;
+
+update public.ai_config set
+  presupuesto_mensual_usd = 15,
+  updated_at = now()
+where id = 1 and presupuesto_mensual_usd = 50;
 
 -- Reversión: hay que volver a abrir lo cerrado a mano; no se ofrece un "deshacer"
 -- porque lo que cierra es justo lo que no debe estar abierto.
