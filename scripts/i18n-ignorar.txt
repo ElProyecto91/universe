@@ -3,3 +3,9 @@
 Afirmación base: "{0}" Afirmaciones personalizadas: {1}
 🏃 Físico ({0}{1}%): {2}
 {0} en {1}: {2}
+{0} en posición {1} ({2})
+Número de Vida: {0} Consulta: "{1}" {2}
+Nombre: {0} Expresión: {1} · Alma: {2} · Personalidad: {3} {4}
+Señal: "{0}" {1}
+Consulta: "{0}" Tarot: {1} · Planeta: {2} · Número: {3} {4}
+XVII
