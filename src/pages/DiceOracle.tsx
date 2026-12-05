@@ -187,7 +187,7 @@ export default function DiceOracle() {
                 <Compartir
                   titulo={`Oracle de Dados: ${dados.join('-')}`}
                   texto={interpretacion}
-                  hashtags={['DiceOracle', 'Universe', 'Cleromancia']}
+                  hashtags={['DiceOracle', 'Semitua', 'Cleromancia']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-purple-300/60 text-sm py-2">Nueva tirada</button>

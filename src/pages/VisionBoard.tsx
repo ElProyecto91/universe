@@ -114,7 +114,7 @@ export default function VisionBoard() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Vision Board" texto={interpretacion} hashtags={['Universe', 'VisionBoard']} />
+                <Compartir titulo="Vision Board" texto={interpretacion} hashtags={['Semitua', 'VisionBoard']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('preguntar'); setInterpretacion(''); setErrorMsg(''); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva visión</button>
               </>

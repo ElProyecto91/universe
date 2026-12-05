@@ -268,7 +268,7 @@ export default function NumerologiaNombre() {
                 <Compartir
                   titulo={`Numerología de "${nombreInput}": ${numeros.expresion}·${numeros.alma}·${numeros.personalidad}`}
                   texto={interpretacion}
-                  hashtags={['Universe', 'NumerologiaNombre']}
+                  hashtags={['Semitua', 'NumerologiaNombre']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-purple-300/60 text-sm py-2">Analizar otro nombre</button>

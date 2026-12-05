@@ -139,7 +139,7 @@ export default function Tarot() {
       <div className="relative z-10 flex items-center px-4 py-4 border-b border-white/10">
         <button onClick={() => window.location.href = '/universo'} className="text-purple-300 text-sm">← Volver</button>
         <div className="flex-1 text-center">
-          <p className="text-white font-semibold text-sm">Tarot · UNIVERSE</p>
+          <p className="text-white font-semibold text-sm">Tarot · Semitua</p>
         </div>
       </div>
 
@@ -247,7 +247,7 @@ export default function Tarot() {
                 <Compartir
                   titulo={`Mi tirada de Tarot: ${cartas.map(c => c.nombre).join(', ')}`}
                   texto={interpretacion}
-                  hashtags={['Tarot', 'Universe', 'Lectura', 'Astrologia']} />
+                  hashtags={['Tarot', 'Semitua', 'Lectura', 'Astrologia']} />
               </div>
             )}
 

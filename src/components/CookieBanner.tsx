@@ -1,44 +1,35 @@
 // src/components/CookieBanner.tsx
 // ============================================================
-// UNIVERSE — Banner de cookies (obligatorio LSSI + RGPD)
-// Aparece en el primer acceso, registra consentimiento
+// Semitua — Banner de cookies (LSSI + RGPD)
+// Aparece en el primer acceso, sea cual sea la página por la que se entre, y ocupa lo mínimo.
+// La decisión se guarda en consentimiento.ts; la analítica solo se registra si se aceptó.
 // ============================================================
 
 import { useState, useEffect } from 'react'
+import { leerConsentimiento, guardarConsentimiento, EVENTO_PREFERENCIAS_COOKIES } from '../lib/consentimiento'
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false)
   const [mostrarDetalle, setMostrarDetalle] = useState(false)
 
   useEffect(() => {
-    const consentimiento = localStorage.getItem('cookies_consentimiento')
-    if (!consentimiento) setVisible(true)
+    const comprobar = () => setVisible(leerConsentimiento() === null)
+    comprobar()
+    // Legal › Cookies permite volver a decidir
+    window.addEventListener(EVENTO_PREFERENCIAS_COOKIES, comprobar)
+    return () => window.removeEventListener(EVENTO_PREFERENCIAS_COOKIES, comprobar)
   }, [])
 
-  const aceptar = () => {
-    localStorage.setItem('cookies_consentimiento', JSON.stringify({
-      fecha: new Date().toISOString(),
-      tecnicas: true,
-      analiticas: true,
-      version: '1.0',
-    }))
+  const decidir = (analiticas: boolean) => {
+    guardarConsentimiento(analiticas)
     setVisible(false)
-  }
-
-  const soloNecesarias = () => {
-    localStorage.setItem('cookies_consentimiento', JSON.stringify({
-      fecha: new Date().toISOString(),
-      tecnicas: true,
-      analiticas: false,
-      version: '1.0',
-    }))
-    setVisible(false)
+    setMostrarDetalle(false)
   }
 
   if (!visible) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
+    <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pointer-events-none">
       <div
         className="w-full max-w-sm pointer-events-auto"
         style={{
@@ -46,67 +37,47 @@ export default function CookieBanner() {
           borderTop: '1px solid rgba(167,139,250,0.2)',
         }}
       >
-        <div className="px-5 py-5 flex flex-col gap-4">
+        <div className="px-4 py-3 flex flex-col gap-3">
 
-          {/* Texto principal */}
-          <div>
-            <p className="text-white font-semibold text-sm mb-1">🍪 Cookies y privacidad</p>
-            <p className="text-white/60 text-xs leading-relaxed">
-              Usamos cookies técnicas necesarias para que la app funcione y cookies analíticas para mejorar el servicio. No usamos publicidad ni rastreamos tu identidad.{' '}
-              <button
-                onClick={() => setMostrarDetalle(!mostrarDetalle)}
-                className="text-purple-400 underline"
-              >
-                {mostrarDetalle ? 'Ocultar detalle' : 'Ver detalle'}
-              </button>
-            </p>
-          </div>
+          <p className="text-white/60 text-xs leading-relaxed">
+            🍪 Usamos almacenamiento técnico para que la app funcione y, si lo permites, analíticas anónimas para mejorarla. Sin publicidad.{' '}
+            <button
+              onClick={() => setMostrarDetalle(!mostrarDetalle)}
+              className="text-purple-400 underline"
+            >
+              {mostrarDetalle ? 'Ocultar' : 'Detalle'}
+            </button>
+          </p>
 
-          {/* Detalle expandible */}
           {mostrarDetalle && (
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-col gap-3">
-              <div className="flex items-start gap-3">
-                <div className="w-2 h-2 rounded-full bg-green-400 mt-1.5 flex-shrink-0" />
-                <div>
-                  <p className="text-white text-xs font-semibold">Cookies técnicas</p>
-                  <p className="text-white/50 text-xs">Sesión de usuario, preferencias. Necesarias para usar la app. No se pueden desactivar.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0" />
-                <div>
-                  <p className="text-white text-xs font-semibold">Cookies analíticas</p>
-                  <p className="text-white/50 text-xs">Qué herramientas usas, a qué hora, desde qué dispositivo. Datos anónimos para mejorar UNIVERSE. Puedes rechazarlas.</p>
-                </div>
-              </div>
-              <button
-                onClick={() => window.open('/legal', '_blank')}
-                className="text-purple-400 text-xs underline text-left"
-              >
-                Leer política de cookies completa →
-              </button>
+            <div className="bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col gap-2">
+              <p className="text-white/60 text-xs leading-relaxed">
+                <span className="text-green-400">●</span> <strong className="text-white">Técnicas</strong>: sesión y preferencias. Necesarias; no se pueden desactivar.
+              </p>
+              <p className="text-white/60 text-xs leading-relaxed">
+                <span className="text-amber-400">●</span> <strong className="text-white">Analíticas</strong>: qué herramientas usas, a qué hora y desde qué tipo de dispositivo, sin guardar tu IP. Solo si aceptas.
+              </p>
+              <p className="text-white/60 text-xs leading-relaxed">
+                Puedes cambiar tu decisión cuando quieras en{' '}
+                <a href="/legal" className="text-purple-400 underline">Legal › Cookies</a>.
+              </p>
             </div>
           )}
 
-          {/* Botones */}
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <button
-              onClick={soloNecesarias}
-              className="flex-1 bg-white/10 border border-white/20 text-white/70 text-sm font-semibold py-3 rounded-full hover:bg-white/20 transition"
+              onClick={() => decidir(false)}
+              className="flex-1 bg-white/10 border border-white/20 text-white/70 text-xs font-semibold py-2.5 rounded-full hover:bg-white/20 transition"
             >
               Solo necesarias
             </button>
             <button
-              onClick={aceptar}
-              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-bold py-3 rounded-full hover:opacity-90 transition"
+              onClick={() => decidir(true)}
+              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold py-2.5 rounded-full hover:opacity-90 transition"
             >
               Aceptar todas
             </button>
           </div>
-
-          <p className="text-white/20 text-xs text-center">
-            Puedes cambiar tus preferencias en cualquier momento desde tu perfil.
-          </p>
 
         </div>
       </div>

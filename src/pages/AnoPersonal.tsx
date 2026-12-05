@@ -215,7 +215,7 @@ export default function AnoPersonal() {
             <Compartir
               titulo={`Mi Año Personal es el ${anoPersonal.numero}`}
               texto={interpretacion}
-              hashtags={['Universe', 'AnoPersonal', 'Numerologia']}
+              hashtags={['Semitua', 'AnoPersonal', 'Numerologia']}
             />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button onClick={() => navigate('/guia')}

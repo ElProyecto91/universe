@@ -24,7 +24,7 @@ export default function Guia() {
 
   const systemPrompt = [
     'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
-    'Eres una guía espiritual sabia, profunda y empática llamada UNIVERSE.',
+    'Eres una guía espiritual sabia, profunda y empática llamada Semitua.',
     'Tu manera de comunicarte es cálida, poética y significativa. Nunca eres superficial.',
     'Siempre conectas tus respuestas con el cosmos, la energía y el camino interior del usuario.',
     '',
@@ -68,12 +68,12 @@ export default function Guia() {
     registrarEvento({ herramienta: 'guia-ia', accion: 'mensaje_enviado', user_id: userId })
 
     const historialTexto = nuevosMensajes.map(m =>
-      `${m.rol === 'usuario' ? 'Usuario' : 'UNIVERSE'}: ${m.contenido}`
+      `${m.rol === 'usuario' ? 'Usuario' : 'Semitua'}: ${m.contenido}`
     ).join('\n\n')
 
     const result = await llamarGemini({
       herramienta: 'guia-ia',
-      prompt: `${systemPrompt}\n\n---\n\n${historialTexto}\n\nUNIVERSE:`,
+      prompt: `${systemPrompt}\n\n---\n\n${historialTexto}\n\nSemitua:`,
       userId,
       usarLite: false,
       cacheable: false,

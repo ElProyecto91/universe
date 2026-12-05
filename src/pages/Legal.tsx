@@ -1,10 +1,11 @@
 // src/pages/Legal.tsx
 import { useState } from 'react'
+import { reabrirPreferenciasCookies } from '../lib/consentimiento'
 
 const URL_APP = 'semitua.com'
-const NOMBRE_APP = 'UNIVERSE'
+const NOMBRE_APP = 'Semitua'
 const EMAIL_CONTACTO = 'esxdinero@gmail.com'
-const FECHA_ACTUALIZACION = 'Septiembre 2026'
+const FECHA_ACTUALIZACION = 'Diciembre 2026'
 
 const TABS = [
   { id: 'aviso', label: 'Aviso Legal' },
@@ -141,6 +142,15 @@ export default function Legal() {
                 <li>Pixels de Facebook, TikTok u otras redes sociales</li>
                 <li>Fingerprinting de dispositivo</li>
               </ul>
+            </Seccion>
+            <Seccion titulo="Cambiar mi decisión">
+              <p className="mb-3">La analítica solo se registra si la aceptas. Puedes volver a decidir cuando quieras.</p>
+              <button
+                onClick={() => { reabrirPreferenciasCookies(); window.scrollTo({ top: 0 }) }}
+                className="bg-white/10 border border-white/20 text-white text-sm font-semibold py-2.5 px-5 rounded-full hover:bg-white/20 transition"
+              >
+                Cambiar mis preferencias de cookies
+              </button>
             </Seccion>
             <Seccion titulo="Cómo eliminarlas">
               <p>Desde los ajustes de tu navegador → "Borrar datos de navegación" → "Cookies y datos de sitios". También puedes eliminar tu cuenta desde la App.</p>

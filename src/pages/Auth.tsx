@@ -58,7 +58,7 @@ export default function Auth() {
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
           }}>
-            UNIVERSE
+            SEMITUA
           </h1>
           <p className="text-white/50 text-sm">
             {modo === 'login' ? 'Accede a tu universo' : 'Crea tu universo'}

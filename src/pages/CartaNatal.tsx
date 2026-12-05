@@ -200,7 +200,7 @@ ${descripcionPlanetas}
               <>
                 <DisclaimerIA />
                 <Valoracion herramienta="carta-natal" userId={userId} />
-                <Compartir titulo={`Mi Carta Natal · ${signoSolar}`} texto={interpretacion} hashtags={['CartaNatal', 'Universe', signoSolar, 'Astrologia']} />
+                <Compartir titulo={`Mi Carta Natal · ${signoSolar}`} texto={interpretacion} hashtags={['CartaNatal', 'Semitua', signoSolar, 'Astrologia']} />
               </>
             )}
             {generado && !cargando && (

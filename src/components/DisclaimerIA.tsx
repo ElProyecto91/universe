@@ -1,6 +1,6 @@
 // src/components/DisclaimerIA.tsx
 // ============================================================
-// UNIVERSE — Disclaimer de IA
+// Semitua — Disclaimer de IA
 // Obligatorio por el AI Act (agosto 2026) en cada herramienta
 // Debe mostrarse ANTES de que el usuario reciba la respuesta de IA
 // ============================================================

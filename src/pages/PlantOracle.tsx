@@ -399,7 +399,7 @@ export default function PlantOracle() {
                 <Compartir
                   titulo={`Plant Oracle · ${planta.nombre}`}
                   texto={`${planta.nombre} — ${planta.simbolismo}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'PlantOracle', planta.nombre]}
+                  hashtags={['Semitua', 'PlantOracle', planta.nombre]}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-green-800 to-emerald-700 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-green-700/60 text-sm py-2">Nueva consulta</button>

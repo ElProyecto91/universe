@@ -1,6 +1,6 @@
 // src/lib/paginaHelper.ts
 // ============================================================
-// UNIVERSE — Helper compartido para todas las páginas
+// Semitua — Helper compartido para todas las páginas
 // Evita repetir imports y lógica común en cada componente
 // ============================================================
 

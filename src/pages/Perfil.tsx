@@ -1,6 +1,6 @@
 // src/pages/Perfil.tsx
 // ============================================================
-// UNIVERSE — Perfil de usuario
+// Semitua — Perfil de usuario
 // Plan, consultas, datos personales, eliminar cuenta, legal
 // ============================================================
 

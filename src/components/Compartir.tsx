@@ -95,7 +95,7 @@ export default function Compartir({ titulo, texto, hashtags = [] }: Props) {
       ctx.fillStyle = '#c084fc'
       ctx.font = FONT_LOGO
       ctx.textAlign = 'center'
-      ctx.fillText('✦ UNIVERSE ✦', W / 2, yLogo)
+      ctx.fillText('✦ SEMITUA ✦', W / 2, yLogo)
 
       dibujarSep(ctx, cardX + 60, cardX + cardW - 60, ySep1)
 

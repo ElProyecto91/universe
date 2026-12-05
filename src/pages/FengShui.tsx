@@ -236,7 +236,7 @@ export default function FengShui() {
                 <Compartir
                   titulo={`Feng Shui · ${areaSeleccionada.nombre}`}
                   texto={interpretacion}
-                  hashtags={['Universe', 'FengShui', 'Bagua']}
+                  hashtags={['Semitua', 'FengShui', 'Bagua']}
                 />
                 <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>

@@ -150,7 +150,7 @@ export default function Manifestacion() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Manifestación" texto={interpretacion} hashtags={['Universe', 'Manifestacion']} />
+                <Compartir titulo="Manifestación" texto={interpretacion} hashtags={['Semitua', 'Manifestacion']} />
                 <button onClick={() => navigate('/guia')}
                   className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">
                   Explorar con mi Guía IA

@@ -199,7 +199,7 @@ export default function HoroscopoCeltico() {
             <Compartir
               titulo={`Mi árbol celta: ${arbol.nombre}`}
               texto={interpretacion}
-              hashtags={['HoroscopoCeltico', 'Universe', arbol.nombre, 'Druida']} />
+              hashtags={['HoroscopoCeltico', 'Semitua', arbol.nombre, 'Druida']} />
             {!esPremium && <CtaUpsell herramienta="horóscopo celta" />}
             <button onClick={() => window.location.href = '/guia'}
               className="w-full bg-black/50 border border-white/25 text-white font-semibold py-4 rounded-full">

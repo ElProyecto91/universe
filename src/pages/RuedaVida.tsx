@@ -180,7 +180,7 @@ export default function RuedaVida() {
                 <Compartir
                   titulo={`Rueda de la Vida: ${areaSeleccionada.label}`}
                   texto={interpretacion}
-                  hashtags={['Universe', 'RuedaVida', 'DesarrolloPersonal']} />
+                  hashtags={['Semitua', 'RuedaVida', 'DesarrolloPersonal']} />
                 <div className="flex flex-col gap-3">
                   <button onClick={() => window.location.href = '/guia'}
                     className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full">

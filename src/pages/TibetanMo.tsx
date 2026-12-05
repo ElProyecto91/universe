@@ -295,7 +295,7 @@ export default function TibetanMo() {
                 <Compartir
                   titulo={`Mo Tibetano · ${resultado.silaba1}-${resultado.silaba2}`}
                   texto={`${resultado.silaba1} · ${resultado.silaba2}\n${resultado.combinacion.energia}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'TibetanMo', 'Manjushri']}
+                  hashtags={['Semitua', 'TibetanMo', 'Manjushri']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-indigo-950 to-purple-900 text-white font-semibold py-4 rounded-full hover:opacity-90 transition border border-purple-800/50">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-purple-700/60 text-sm py-2">Nueva consulta</button>

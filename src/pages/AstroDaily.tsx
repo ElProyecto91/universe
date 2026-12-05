@@ -148,7 +148,7 @@ export default function AstroDaily() {
             <Compartir
               titulo={`Mi Astro Daily: ${signo} · ${hoy}`}
               texto={interpretacion}
-              hashtags={['AstroDaily', 'Universe', signo, 'Astrologia']} />
+              hashtags={['AstroDaily', 'Semitua', signo, 'Astrologia']} />
             {!esPremium && <CtaUpsell herramienta="guía astrológica" />}
           </>
         )}

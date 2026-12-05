@@ -195,7 +195,7 @@ export default function NumerologiaUniversal() {
           <>
             <DisclaimerIA />
             <Valoracion onValorar={handleValorar} />
-            <Compartir titulo="Numerología del Día" texto={interpretacion} hashtags={['Universe', 'NumerologiaUniversal']} />
+            <Compartir titulo="Numerología del Día" texto={interpretacion} hashtags={['Semitua', 'NumerologiaUniversal']} />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button onClick={() => navigate('/guia')} className="w-full bg-white/10 border border-white/20 text-white font-semibold py-4 rounded-full">Explorar con mi Guía IA</button>
           </>

@@ -215,7 +215,7 @@ export default function Horoscopo() {
                     <Compartir
                       titulo={`Horóscopo ${signoActual} · ${fechaHoy}`}
                       texto={interpretacion}
-                      hashtags={['Universe', 'Horoscopo', signoActual]}
+                      hashtags={['Semitua', 'Horoscopo', signoActual]}
                     />
                   </>
                 )}

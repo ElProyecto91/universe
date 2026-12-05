@@ -7,6 +7,7 @@
 // ============================================================
 
 import { supabase } from '../lib/supabase'
+import { analiticasPermitidas } from '../lib/consentimiento'
 
 // Generar o recuperar session_id anónimo
 function getSessionId(): string {
@@ -105,6 +106,8 @@ let avisoFalloEmitido = false
 // ── Función principal ────────────────────────────────────────
 export async function registrarEvento(params: RegistrarEventoParams): Promise<void> {
   try {
+    // Sin consentimiento (sin decidir o «Solo necesarias») no se guarda ningún evento de uso
+    if (!analiticasPermitidas()) return
     if (eventosEnviados >= MAX_EVENTOS_POR_SESION) return
     eventosEnviados++
 

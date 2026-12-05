@@ -1,6 +1,6 @@
 // src/components/PageLayout.tsx
 // ============================================================
-// UNIVERSE — Layout base para todas las páginas
+// Semitua — Layout base para todas las páginas
 // Fondo + overlay resueltos aquí una vez para siempre.
 // El overlay usa style inline para garantizar que funciona
 // independientemente de la configuración de Tailwind.

@@ -138,7 +138,7 @@ export default function Meditacion() {
           <>
             <DisclaimerIA />
             <Valoracion onValorar={handleValorar} />
-            <Compartir titulo="Meditación" texto={interpretacion} hashtags={['Universe', 'Meditacion']} />
+            <Compartir titulo="Meditación" texto={interpretacion} hashtags={['Semitua', 'Meditacion']} />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button onClick={() => navigate('/guia')} className="w-full bg-[#0d0015] border border-white/15 text-white font-semibold py-4 rounded-full hover:border-purple-500/50 transition">Explorar con mi Guía IA</button>
           </>

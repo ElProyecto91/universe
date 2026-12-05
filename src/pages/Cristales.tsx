@@ -266,7 +266,7 @@ export default function Cristales() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo={`Mi cristal: ${cristalKey}`} texto={interpretacion} hashtags={['Cristaloterapia', 'Universe', cristalKey]} />
+                <Compartir titulo={`Mi cristal: ${cristalKey}`} texto={interpretacion} hashtags={['Cristaloterapia', 'Semitua', cristalKey]} />
               </>
             )}
 

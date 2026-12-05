@@ -1,6 +1,6 @@
 // src/components/ErrorBoundary.tsx
 // ============================================================
-// UNIVERSE — Error Boundary global
+// Semitua — Error Boundary global
 // Captura errores de React y muestra pantalla bonita
 // ============================================================
 
@@ -26,7 +26,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('[UNIVERSE] Error capturado:', error, info)
+    console.error('[Semitua] Error capturado:', error, info)
   }
 
   render() {

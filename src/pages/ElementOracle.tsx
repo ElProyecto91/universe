@@ -174,7 +174,7 @@ export default function ElementOracle() {
           <>
             <DisclaimerIA />
             <Valoracion onValorar={handleValorar} />
-            <Compartir titulo="Oracle Elemental" texto={interpretacion} hashtags={['Universe', 'ElementOracle']} />
+            <Compartir titulo="Oracle Elemental" texto={interpretacion} hashtags={['Semitua', 'ElementOracle']} />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button onClick={() => navigate('/guia')} className="w-full bg-white/10 border border-white/20 text-white font-semibold py-4 rounded-full">Explorar con mi Guía IA</button>
           </>

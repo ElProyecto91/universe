@@ -1,6 +1,6 @@
 // src/pages/ExpertoUnirse.tsx
 // ============================================================
-// UNIVERSE — Formulario de solicitud para nuevos expertos
+// Semitua — Formulario de solicitud para nuevos expertos
 // ============================================================
 
 import { useState } from 'react'
@@ -99,7 +99,7 @@ export default function ExpertoUnirse() {
           <div>
             <p className="text-white font-bold text-2xl mb-2">¡Solicitud recibida!</p>
             <p className="text-white/90 text-sm leading-relaxed">
-              Hemos recibido tu solicitud para unirte como experto en UNIVERSE. Revisaremos tu perfil y nos pondremos en contacto en los próximos 3-5 días laborables.
+              Hemos recibido tu solicitud para unirte como experto en Semitua. Revisaremos tu perfil y nos pondremos en contacto en los próximos 3-5 días laborables.
             </p>
           </div>
           <div className="bg-[#0d0015] border border-white/15 rounded-2xl p-4 w-full text-left">
@@ -279,11 +279,11 @@ export default function ExpertoUnirse() {
             </div>
 
             <div>
-              <p className="text-white/90 text-xs mb-1">¿Por qué quieres unirte a UNIVERSE? <span className="text-white/60">(mín. 30 caracteres)</span></p>
+              <p className="text-white/90 text-xs mb-1">¿Por qué quieres unirte a Semitua? <span className="text-white/60">(mín. 30 caracteres)</span></p>
               <textarea
                 value={form.motivacion}
                 onChange={e => setForm(f => ({ ...f, motivacion: e.target.value }))}
-                placeholder="Cuéntanos qué te motiva a compartir tu don con la comunidad de UNIVERSE..."
+                placeholder="Cuéntanos qué te motiva a compartir tu don con la comunidad de Semitua..."
                 rows={4}
                 className="w-full bg-[#0d0015] border border-white/20 rounded-2xl px-4 py-3 text-white text-sm resize-none outline-none focus:border-purple-400 placeholder-white/30 leading-relaxed"
               />

@@ -1,6 +1,6 @@
 // src/pages/Historial.tsx
 // ============================================================
-// UNIVERSE — Historial de lecturas
+// Semitua — Historial de lecturas
 // Las últimas 20 lecturas del usuario guardadas en Supabase
 // ============================================================
 

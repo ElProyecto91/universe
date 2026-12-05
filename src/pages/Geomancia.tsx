@@ -353,7 +353,7 @@ export default function Geomancia() {
                 <Compartir
                   titulo={`Geomancia · ${figura.nombreLatin}`}
                   texto={`${figura.nombreLatin} (${figura.nombreArabe})\n${figura.energia}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'Geomancia', 'IlmAlRaml']}
+                  hashtags={['Semitua', 'Geomancia', 'IlmAlRaml']}
                 />
                 <button
                   onClick={() => navigate('/guia')}

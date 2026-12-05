@@ -256,7 +256,7 @@ Tema: ${hexData.tema}
                 <Compartir
                   titulo={`Mi consulta al I Ching: ${resultado.hexData.nombre}`}
                   texto={interpretacion}
-                  hashtags={['IChing', 'Universe', 'Sabiduria', 'China']} />
+                  hashtags={['IChing', 'Semitua', 'Sabiduria', 'China']} />
               </>
             )}
 

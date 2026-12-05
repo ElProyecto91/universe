@@ -43,11 +43,22 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Solo el esqueleto de la app se precarga. Las páginas (un trozo de JS cada una) se guardan
+        // al visitarlas (ver runtimeCaching): precargarlas todas costaría ~1,3 MB por visitante nuevo
+        globPatterns: ['**/*.{css,html,ico,woff2}', 'assets/index-*.js', 'icon-192.png'],
         // Los iconos grandes los descarga el navegador al instalar la app; precargarlos en el
         // service worker solo encarece la primera visita (más de medio megabyte)
         globIgnores: ['**/*.jpg', '**/*.jpeg', '**/*.webp', '**/icon-512.png', '**/icon-maskable-512.png'],
         runtimeCaching: [
+          {
+            // Los trozos llevan el hash en el nombre: nunca cambian, así que se sirven de caché
+            urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith('/assets/') && url.pathname.endsWith('.js'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'paginas-js',
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
           {
             urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
             handler: 'NetworkFirst',

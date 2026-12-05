@@ -205,7 +205,7 @@ export default function Compatibilidad() {
                 <Compartir
                   titulo={`Compatibilidad: ${resultado.persona1.nombre} y ${resultado.persona2.nombre}`}
                   texto={`Número de Conexión ${resultado.numeroConexion}: ${resultado.conexion.titulo}\n\n${interpretacion}`}
-                  hashtags={['Compatibilidad', 'Universe', 'Numerologia']}
+                  hashtags={['Compatibilidad', 'Semitua', 'Numerologia']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('datos'); setInterpretacion(''); setResultado(null); setFromCache(false); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva compatibilidad</button>

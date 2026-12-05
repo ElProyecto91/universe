@@ -286,7 +286,7 @@ export default function Tzolkin() {
             <Compartir
               titulo={`Tzolkin: Kin ${kinNatal.kin} — ${kinNatal.sello.nombre} ${kinNatal.tono.nombre}`}
               texto={interpretacion}
-              hashtags={['Universe', 'Tzolkin', 'Maya']}
+              hashtags={['Semitua', 'Tzolkin', 'Maya']}
             />
             <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
           </>

@@ -146,7 +146,7 @@ export default function Bibliomancia() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Bibliomancia" texto={`"${pasaje}"\n\n${interpretacion}`} hashtags={['Universe', 'Bibliomancia']} />
+                <Compartir titulo="Bibliomancia" texto={`"${pasaje}"\n\n${interpretacion}`} hashtags={['Semitua', 'Bibliomancia']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('preguntar'); setInterpretacion(''); setPasaje(''); setPregunta(''); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva consulta</button>
               </>

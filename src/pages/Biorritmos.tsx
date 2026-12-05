@@ -142,7 +142,7 @@ export default function Biorritmos() {
           <>
             <DisclaimerIA />
             <Valoracion onValorar={handleValorar} />
-            <Compartir titulo="Biorritmos" texto={textoCompartir} hashtags={['Universe', 'Biorritmos']} />
+            <Compartir titulo="Biorritmos" texto={textoCompartir} hashtags={['Semitua', 'Biorritmos']} />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button
               onClick={() => navigate('/guia')}

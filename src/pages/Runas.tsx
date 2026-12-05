@@ -294,7 +294,7 @@ export default function Runas() {
                 <Compartir
                   titulo={`Mi tirada de Runas: ${runas.map(r => r.simbolo).join(' ')}`}
                   texto={interpretacion}
-                  hashtags={['Runas', 'Universe', 'Norse', 'Runes']}
+                  hashtags={['Runas', 'Semitua', 'Norse', 'Runes']}
                 />
               </>
             )}

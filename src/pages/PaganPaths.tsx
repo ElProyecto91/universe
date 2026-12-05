@@ -283,7 +283,7 @@ export default function PaganPaths() {
                 <Compartir
                   titulo={`${caminoSeleccionado?.nombre}: mi consulta espiritual`}
                   texto={interpretacion}
-                  hashtags={['Universe', caminoSeleccionado?.id || 'Pagan', 'Espiritualidad']} />
+                  hashtags={['Semitua', caminoSeleccionado?.id || 'Pagan', 'Espiritualidad']} />
               </>
             )}
             <div className="flex flex-col gap-3">

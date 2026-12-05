@@ -1,6 +1,6 @@
 // src/pages/Admin.tsx
 // ============================================================
-// UNIVERSE — Panel de administración
+// Semitua — Panel de administración
 // Acceso restringido: solo esxdinero@gmail.com
 // ============================================================
 
@@ -377,7 +377,7 @@ export default function Admin() {
       <div className="relative z-10 flex items-center px-4 py-4 border-b border-white/10 backdrop-blur">
         <button onClick={() => window.location.href = '/universo'} className="text-purple-300 text-sm">← Volver</button>
         <div className="flex-1 text-center">
-          <p className="text-white font-bold text-sm">⚙️ Admin · UNIVERSE</p>
+          <p className="text-white font-bold text-sm">⚙️ Admin · Semitua</p>
           <p className="text-purple-300 text-xs">Panel de control</p>
         </div>
         <button onClick={cargarTodo} className="text-purple-300 text-xs border border-purple-500/30 rounded-full px-3 py-1">↺ Actualizar</button>

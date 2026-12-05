@@ -180,7 +180,7 @@ export default function WheelOfYear() {
         {!cargando && interpretacion && !avisoFallo && (
           <>
             <DisclaimerIA />
-            <Compartir titulo={`${sabbatActual.nombre} · Rueda del Año`} texto={interpretacion} hashtags={['RuedaDelAno', 'Universe', sabbatActual.nombre]} />
+            <Compartir titulo={`${sabbatActual.nombre} · Rueda del Año`} texto={interpretacion} hashtags={['RuedaDelAno', 'Semitua', sabbatActual.nombre]} />
           </>
         )}
 

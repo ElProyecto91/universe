@@ -108,7 +108,7 @@ export default function LunaOracle() {
             <Compartir
               titulo={`${fase.simbolo} ${fase.nombre} · ${signo}`}
               texto={textoCompartir}
-              hashtags={['LunaOracle', 'Universe', signo]}
+              hashtags={['LunaOracle', 'Semitua', signo]}
             />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button

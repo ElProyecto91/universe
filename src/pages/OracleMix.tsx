@@ -378,7 +378,7 @@ export default function OracleMix() {
                 <Compartir
                   titulo="Oracle Mix"
                   texto={`${arcano.nombre} · ${planeta.nombre} · ${numHoy}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'OracleMix', 'Tarot']}
+                  hashtags={['Semitua', 'OracleMix', 'Tarot']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-900 to-indigo-900 text-white font-semibold py-4 rounded-full hover:opacity-90 transition border border-purple-700/50">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-purple-700/60 text-sm py-2">Nueva consulta</button>

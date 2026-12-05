@@ -200,7 +200,7 @@ export default function TarotDiario() {
                 <Compartir
                   titulo={`Mi carta del día: ${carta.nombre}`}
                   texto={interpretacion}
-                  hashtags={['Tarot', 'Universe', 'CartaDelDia']}
+                  hashtags={['Tarot', 'Semitua', 'CartaDelDia']}
                 />
                 <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
                 <div className="w-full flex flex-col gap-3">

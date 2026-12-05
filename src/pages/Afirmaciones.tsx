@@ -216,7 +216,7 @@ export default function Afirmaciones() {
               <Compartir
                 titulo={`Mi afirmación de hoy: ${signo}`}
                 texto={`"${afirmacionDiaria}"\n\n${interpretacion}`}
-                hashtags={['Afirmaciones', 'Universe', signo, 'Manifestacion']}
+                hashtags={['Afirmaciones', 'Semitua', signo, 'Manifestacion']}
               />
             )}
           </div>

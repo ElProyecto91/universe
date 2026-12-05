@@ -451,7 +451,7 @@ export default function ZiWei() {
             <Compartir
               titulo={`Zi Wei: ${zodiaco.animal} de ${zodiaco.elemento} — ${PALACIOS[vidaPalacio].nombre}`}
               texto={interpretacion}
-              hashtags={['Universe', 'ZiWei', 'AstrologiaChina']}
+              hashtags={['Semitua', 'ZiWei', 'AstrologiaChina']}
             />
             <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
           </>

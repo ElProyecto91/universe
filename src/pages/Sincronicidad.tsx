@@ -131,7 +131,7 @@ export default function Sincronicidad() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Sincronicidad" texto={interpretacion} hashtags={['Universe', 'Sincronicidad']} />
+                <Compartir titulo="Sincronicidad" texto={interpretacion} hashtags={['Semitua', 'Sincronicidad']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">
                   Explorar con mi Guía IA
                 </button>

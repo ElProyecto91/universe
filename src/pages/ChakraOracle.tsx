@@ -351,7 +351,7 @@ export default function ChakraOracle() {
                 <Compartir
                   titulo={`Chakra Oracle · ${chakra.nombreSanscrito}`}
                   texto={`${chakra.nombreSanscrito} · ${chakra.simbolismo}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'ChakraOracle', chakra.nombreSanscrito]}
+                  hashtags={['Semitua', 'ChakraOracle', chakra.nombreSanscrito]}
                 />
                 <button
                   onClick={() => navigate('/guia')}

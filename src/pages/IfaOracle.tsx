@@ -228,7 +228,7 @@ export default function IfaOracle() {
                 <Compartir
                   titulo={`Ifá · ${odu.yoruba}`}
                   texto={`${odu.yoruba} — ${odu.energia}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'Ifa', 'Yoruba']}
+                  hashtags={['Semitua', 'Ifa', 'Yoruba']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-amber-300/60 text-sm py-2">Nueva consulta</button>
