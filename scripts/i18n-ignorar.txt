@@ -15,3 +15,5 @@ Situación: "{0}" {1}
 Consulta: "{0}" Combinación: {1}-{2} {3}
 {0} en {1} {2}°{3}
 Kin natal: {0} — {1} Tono {2} Kin hoy: {3} — {4} Tono {5} {6}
+no sé
+Animal: {0} de {1} Palacio de la Vida: {2} Estrella principal: {3} {4}

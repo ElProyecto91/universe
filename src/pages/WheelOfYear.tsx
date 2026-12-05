@@ -103,7 +103,7 @@ export default function WheelOfYear() {
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-2">Próximo Sabbat</p>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-white text-2xl font-bold">{sabbatActual.nombre}</h2>
-            <span className="text-purple-300 text-sm">{sabbatActual.diasHasta}d</span>
+            <span className="text-purple-300 text-sm">{sabbatActual.diasHasta} d</span>
           </div>
           <p className="text-white/50 text-xs mb-3">{sabbatActual.fecha}</p>
           <p className="text-white/70 text-sm leading-relaxed">{sabbatActual.descripcion}</p>
