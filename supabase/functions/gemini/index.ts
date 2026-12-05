@@ -272,6 +272,29 @@ serve(async (req) => {
 
     const data = await response.json()
 
+    // Diagnóstico (solo la FORMA de la respuesta, nunca el contenido): ayuda a entender por
+    // qué un cliente puede no encontrar texto aunque Gemini haya respondido bien.
+    try {
+      const cand = data?.candidates?.[0]
+      const partes = Array.isArray(cand?.content?.parts) ? cand.content.parts : []
+      console.log('[gemini] forma de la respuesta', JSON.stringify({
+        modelo,
+        candidatos: Array.isArray(data?.candidates) ? data.candidates.length : 0,
+        finishReason: cand?.finishReason ?? null,
+        partes: partes.map((p: Record<string, unknown>) => ({
+          claves: Object.keys(p),
+          longitudTexto: typeof p.text === 'string' ? p.text.length : null,
+          pensamiento: p.thought === true,
+        })),
+        tokens: {
+          entrada: data?.usageMetadata?.promptTokenCount ?? null,
+          salida: data?.usageMetadata?.candidatesTokenCount ?? null,
+          pensamiento: data?.usageMetadata?.thoughtsTokenCount ?? null,
+        },
+        bloqueo: data?.promptFeedback?.blockReason ?? null,
+      }))
+    } catch { /* el diagnóstico nunca debe romper la respuesta */ }
+
     // ── 6. Registro de uso (usuarios e invitados) ────────────
     // Los invitados se registran con user_id null: así las vistas ai_gasto_hoy y
     // ai_gasto_mes (que suman toda la tabla) incluyen su gasto y el presupuesto
