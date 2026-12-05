@@ -4,7 +4,7 @@
 // Semitua — Herramienta de traducciones
 //
 //   node scripts/i18n.mjs estado                 Cobertura por idioma y área, y los ficheros peor cubiertos
-//   node scripts/i18n.mjs lote <area> <n> [--archivos texto,otro]
+//   node scripts/i18n.mjs lote <area> <n> [--archivos texto,otro] [--excluir texto,otro]
 //                                                 Escribe las n primeras cadenas sin traducir (en algún idioma)
 //                                                 en scripts/.i18n/lote.tsv  (id <TAB> español) y las muestra
 //   node scripts/i18n.mjs fusionar <idioma> <area> <archivo.tsv>
@@ -178,7 +178,7 @@ function estado() {
   for (const [f, r] of peores) console.log(`${String(r.falta).padStart(5)} / ${String(r.total).padEnd(5)} ${f}`)
 }
 
-function lote(area, n, filtro) {
+function lote(area, n, filtro, excluir) {
   const porArea = agrupar()
   const dics = IDIOMAS.map((i) => leerDic(i, area))
   const patrones = filtro ? filtro.split(',') : null
@@ -186,6 +186,7 @@ function lote(area, n, filtro) {
   for (const [t, fs_] of porArea[area]) {
     if (dics.every((d) => traducida(d, t))) continue
     if (patrones && ![...fs_].some((f) => patrones.some((p) => f.includes(p)))) continue
+    if (excluir && [...fs_].every((f) => excluir.some((p) => f.includes(p)))) continue
     pendientes.push(t)
   }
   const elegidas = pendientes.slice(0, n)
@@ -246,7 +247,10 @@ function comprobar() {
 
 const [orden, ...args] = process.argv.slice(2)
 if (orden === 'estado') estado()
-else if (orden === 'lote') lote(args[0], Number(args[1] ?? 100), args[args.indexOf('--archivos') + 1] && args.includes('--archivos') ? args[args.indexOf('--archivos') + 1] : null)
+else if (orden === 'lote') {
+  const opcion = (nombre) => (args.includes(nombre) ? args[args.indexOf(nombre) + 1] : null)
+  lote(args[0], Number(args[1] ?? 100), opcion('--archivos'), opcion('--excluir')?.split(','))
+}
 else if (orden === 'fusionar') fusionar(args[0], args[1], args[2])
 else if (orden === 'faltan') faltan(args[0], args[1])
 else if (orden === 'comprobar') comprobar()
