@@ -5,6 +5,7 @@ import { limpiarMarkdown } from '../components/TextoIA'
 import { sacarRunas, RUNAS } from '../lib/motores/runas'
 import Compartir from '../components/Compartir'
 import Paywall from '../components/Paywall'
+import { bloqueaPlan } from '../lib/planUtils'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -97,7 +98,7 @@ export default function Runas() {
   }
 
   const lanzar = async (t: typeof TIRADAS[0]) => {
-    if (t.premium && !esPremium) {
+    if (t.premium && bloqueaPlan(esPremium)) {
       setMostrarPaywall(true)
       registrarEvento({ herramienta: 'runas', accion: 'paywall_mostrado', user_id: userId })
       return
@@ -222,7 +223,7 @@ export default function Runas() {
                       <p className="text-white font-semibold">{t.nombre}</p>
                       <p className="text-purple-300/70 text-xs mt-1">{t.descripcion}</p>
                     </div>
-                    {t.premium && !esPremium && (
+                    {t.premium && bloqueaPlan(esPremium) && (
                       <span className="text-xs bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">✨ Premium</span>
                     )}
                   </div>

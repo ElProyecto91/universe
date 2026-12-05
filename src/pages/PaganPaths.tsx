@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { limpiarMarkdown } from '../components/TextoIA'
 import Compartir from '../components/Compartir'
-import Paywall from '../components/Paywall'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -127,7 +126,7 @@ export default function PaganPaths() {
   const [fase, setFase] = useState<'elegir' | 'preguntar' | 'resultado'>('elegir')
   const [errorMsg, setErrorMsg] = useState('')
 
-  const { esPremium, userId } = useUserPlan()
+  const { userId } = useUserPlan()
   useAnalytics('pagan-paths')
 
   const nombre = localStorage.getItem('nombre') || 'viajero'
@@ -175,7 +174,6 @@ export default function PaganPaths() {
     <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
       <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0,0,0,0.80)' }} />
 
-      {!esPremium && <Paywall motivo="herramienta" herramienta="Caminos Paganos · Sabiduría de las tradiciones" />}
 
       <div className="relative z-10 w-full max-w-sm mx-auto flex flex-col px-6 py-10 gap-6">
 

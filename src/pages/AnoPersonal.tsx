@@ -1,7 +1,7 @@
 // src/pages/AnoPersonal.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -133,7 +133,6 @@ export default function AnoPersonal() {
           signo: `ap${anoPersonal.numero}`, fecha: String(new Date().getFullYear()), tipo: HERRAMIENTA,
           contenido: result.texto, tokens_used: result.tokensUsados,
         }).then(() => {})
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         await _guardarSiPrimera(result.texto)
       } else {

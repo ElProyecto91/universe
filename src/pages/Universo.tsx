@@ -142,8 +142,8 @@ export default function Universo() {
           >
             <span className="text-2xl">✨</span>
             <div className="flex-1">
-              <p className="text-white font-semibold text-sm">Desbloquea UNIVERSE Premium</p>
-              <p className="text-purple-300/70 text-xs">55+ herramientas · IA ilimitada · desde €4,17/mes</p>
+              <p className="text-white font-semibold text-sm">Descubre Semitua Premium</p>
+              <p className="text-purple-300/70 text-xs">Más consultas con IA y todas las herramientas · desde €4,17/mes</p>
             </div>
             <span className="text-purple-300/50">›</span>
           </button>
@@ -245,7 +245,7 @@ export default function Universo() {
           className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-5 rounded-full hover:opacity-90 transition"
           style={{ boxShadow: '0 0 20px rgba(139,92,246,0.4)' }}
         >
-          Explorar 55+ tradiciones espirituales
+          Explorar más de 50 tradiciones espirituales
         </button>
 
         {/* Consulta un experto */}

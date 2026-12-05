@@ -5,6 +5,7 @@ import { limpiarMarkdown } from '../components/TextoIA'
 import { getCartaSVG } from '../components/svg/TarotSVG'
 import Compartir from '../components/Compartir'
 import Paywall from '../components/Paywall'
+import { bloqueaPlan } from '../lib/planUtils'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -70,7 +71,7 @@ export default function Tarot() {
   }
 
   const iniciarTirada = (tirada: typeof TIRADAS[0]) => {
-    if (tirada.premium && !esPremium) {
+    if (tirada.premium && bloqueaPlan(esPremium)) {
       setMostrarPaywall(true)
       registrarEvento({ herramienta: 'tarot', accion: 'paywall_mostrado', user_id: userId })
       return
@@ -161,7 +162,7 @@ export default function Tarot() {
                       <p className="text-white font-semibold">{t.nombre}</p>
                       <p className="text-purple-300/70 text-xs mt-1">{t.descripcion}</p>
                     </div>
-                    {t.premium && !esPremium && (
+                    {t.premium && bloqueaPlan(esPremium) && (
                       <span className="text-xs bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">✨ Premium</span>
                     )}
                   </div>

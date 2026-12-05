@@ -4,7 +4,6 @@ import RuedaNatal from '../components/RuedaNatal'
 import { PLANETAS_INFO, CASAS_ASTROLOGICAS, calcularSignoLunaAprox, calcularVenusAprox, calcularMarteAprox, calcularMercurioAprox } from '../lib/motores/cartaNatal'
 import { getSignoSolar } from '../lib/motores/horoscopo'
 import Compartir from '../components/Compartir'
-import Paywall from '../components/Paywall'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { supabase, llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -17,15 +16,15 @@ export default function CartaNatal() {
   const [fromCache, setFromCache] = useState(false)
   const [vistaActiva, setVistaActiva] = useState<'rueda' | 'planetas' | 'casas' | 'lectura'>('rueda')
 
-  const { esPremium, userId } = useUserPlan()
+  const { userId } = useUserPlan()
   useAnalytics('carta-natal')
 
   const nombre = localStorage.getItem('nombre') || 'viajero'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const signoSolar = getSignoSolar(fechaNacimiento)
   const signoLuna = calcularSignoLunaAprox(fechaNacimiento)
-  const signoBGMercurio = calcularMercurioAprox(signoSolar)
-  const signoVenus = calcularVenusAprox(signoSolar)
+  const signoBGMercurio = calcularMercurioAprox(signoSolar, fechaNacimiento)
+  const signoVenus = calcularVenusAprox(signoSolar, fechaNacimiento)
   const signoMarte = calcularMarteAprox(fechaNacimiento)
   const cacheKey = `carta-natal-${fechaNacimiento}`
 
@@ -90,7 +89,6 @@ ${descripcionPlanetas}
     <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
       <div className="absolute inset-0 bg-black/75" />
 
-      {!esPremium && <Paywall motivo="herramienta" herramienta="Carta Natal completa" />}
 
       <div className="relative z-10 w-full max-w-sm mx-auto flex flex-col px-6 py-10 gap-6">
         <div className="flex items-center">

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -86,7 +86,6 @@ export default function Horoscopo() {
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
         setFromCache(false)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         supabase.from('horoscopo_cache').insert({
           signo: signoActual.toLowerCase(), fecha: fechaHoy, tipo: HERRAMIENTA,

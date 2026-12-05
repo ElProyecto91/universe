@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { limpiarMarkdown } from '../components/TextoIA'
 import Compartir from '../components/Compartir'
-import Paywall from '../components/Paywall'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -32,17 +31,13 @@ export default function RuedaVida() {
   const signo = localStorage.getItem('signo') || 'Leo'
   const elemento = localStorage.getItem('elemento') || 'Fuego'
 
-  const { esPremium, userId, cargando: cargandoPlan } = useUserPlan()
+  const { userId } = useUserPlan()
   useAnalytics('rueda-vida')
 
   const bgStyle = {
     backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
-  }
-
-  if (!cargandoPlan && !esPremium) {
-    return <Paywall motivo="herramienta" herramienta="Rueda de la Vida" />
   }
 
   const consultar = async () => {

@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSabbatActual, SABBATS } from '../lib/motores/ruedaDelAno'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -69,7 +69,6 @@ export default function WheelOfYear() {
 
       // Guardar en caché permanente
       supabase.from('ai_cache').insert({ cache_key: cacheKey, herramienta: HERRAMIENTA, prompt_hash: cacheKey, respuesta: texto, tokens_used: 0, expires_at: null }).then(() => {})
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
 
       if (!lecturaGuardadaRef.current) {

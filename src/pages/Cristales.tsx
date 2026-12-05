@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CRISTALES, getCristalDelDia, getCristalRecomendado } from '../lib/motores/cristales'
 import { getSignoSolar } from '../lib/motores/horoscopo'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -97,7 +97,6 @@ export default function Cristales() {
           prompt_hash: cacheKey, respuesta: result.texto,
           tokens_used: result.tokensUsados, expires_at: null,
         }).then(() => {})
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true

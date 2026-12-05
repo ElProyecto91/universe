@@ -6,6 +6,7 @@ import { TIPOS_ENTRADA, guardarEntrada, cargarEntradas, eliminarEntrada, getEsta
 import { getFaseLunar } from '../lib/motores/luna'
 import { getCartaDiaria } from '../lib/motores/tarotDiario'
 import Paywall from '../components/Paywall'
+import { bloqueaPlan } from '../lib/planUtils'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -39,7 +40,7 @@ export default function Diario() {
   useEffect(() => { setEntradas(cargarEntradas()) }, [fase])
 
   const interpretarSueno = async (contenidoSueno: string) => {
-    if (!esPremium) {
+    if (bloqueaPlan(esPremium)) {
       setMostrarPaywallSuenos(true)
       registrarEvento({ herramienta: 'diario-suenos', accion: 'paywall_mostrado', user_id: userId })
       return
@@ -203,7 +204,7 @@ export default function Diario() {
                   style={{ backgroundColor: tipoActivo === tipo.id ? undefined : 'rgba(255,255,255,0.08)' }}>
                   <span className="text-xl">{tipo.icono}</span>
                   <span className="text-xs text-white leading-tight">{tipo.nombre}</span>
-                  {tipo.id === 'sueno' && !esPremium && <span className="text-xs text-amber-300">✨</span>}
+                  {tipo.id === 'sueno' && bloqueaPlan(esPremium) && <span className="text-xs text-amber-300">✨</span>}
                 </button>
               ))}
             </div>
@@ -223,7 +224,7 @@ export default function Diario() {
                 autoFocus />
             </div>
 
-            {tipoActivo === 'sueno' && !esPremium && (
+            {tipoActivo === 'sueno' && bloqueaPlan(esPremium) && (
               <div className="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-3">
                 <p className="text-amber-300 text-xs">✨ La interpretación IA de sueños es Premium. Puedes guardar el sueño, pero la lectura requiere plan Premium.</p>
               </div>
@@ -277,7 +278,7 @@ export default function Diario() {
             {entradaVista.tipo === 'sueno' && !interpretacion && (
               <button onClick={() => interpretarSueno(entradaVista.contenido)}
                 className="w-full bg-purple-600/30 border border-purple-400/40 text-white font-semibold py-4 rounded-full">
-                {esPremium ? 'Interpretar este sueño' : '✨ Interpretar sueño (Premium)'}
+                {bloqueaPlan(esPremium) ? '✨ Interpretar sueño (Premium)' : 'Interpretar este sueño'}
               </button>
             )}
 
