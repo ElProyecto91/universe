@@ -288,6 +288,7 @@ serve(async (req) => {
 
     // ── 5. Cupo por plan ─────────────────────────────────────
     let cupo: { plan: string; restantes: number; limite: number } | null = null
+    let usadasHoy = 0
     if (esInvitado) {
       if ((invitadosR?.count ?? 0) >= INVITADOS_TOTAL_DIA || invitadoExcedido(ipDe(req))) {
         return json({
@@ -323,6 +324,7 @@ serve(async (req) => {
         }, 429, cors)
       }
       cupo = { plan, restantes: Math.max(0, limDia - dia - 1), limite: limDia }
+      usadasHoy = dia + 1
     }
 
     // ── 6. Llamada a Gemini ──────────────────────────────────
@@ -392,6 +394,15 @@ serve(async (req) => {
       coste_usd: coste,
     })
     if (errUso) console.error('[gemini] no se pudo registrar uso:', errUso.message)
+
+    // El contador que enseña la app (profiles.consultas_hoy) lo escribe el servidor, no el
+    // navegador: así no se puede manipular y no se cuenta dos veces. Día en UTC, como la base.
+    if (userId) {
+      const { error: errPerfil } = await admin.from('profiles')
+        .update({ consultas_hoy: usadasHoy, consultas_hoy_fecha: new Date().toISOString().slice(0, 10) })
+        .eq('id', userId)
+      if (errPerfil) console.error('[gemini] no se pudo actualizar el contador:', errPerfil.message)
+    }
 
     if (!texto) {
       return json({
