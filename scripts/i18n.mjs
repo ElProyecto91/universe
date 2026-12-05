@@ -56,10 +56,13 @@ const PALABRAS = /\b(el|la|los|las|un|una|de|del|que|y|en|con|para|por|tu|tus|te
 // Texto capitalizado sin acentos ni palabras de enlace («Relaciones sociales», «Crecimiento · Vida», «Caminos Paganos (6 tradiciones)»)
 const TITULO_SIMPLE = /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}(?:[ ·,()/-]+[A-Za-záéíóúñ0-9()]+)*$/
 
+// Lo mismo con número delante («3. Propiedad intelectual», «5 meditaciones guiadas · Timer integrado»)
+const TITULO_NUMERADO = /^\d+[.)]?\s+[A-Za-záéíóúñ][a-záéíóúñ]{2,}(?:[ ·,()/-]+[A-Za-záéíóúñ0-9()]+)*$/
+
 function esEspanol(s) {
   const t = s.trim()
   if (t.length < 2) return false
-  if (TITULO_SIMPLE.test(t)) return true
+  if (TITULO_SIMPLE.test(t) || TITULO_NUMERADO.test(t)) return true
   if (/^[\w\-:/.#%@${}\[\]()=<>,;'"`+*&|!?\\^~ ]*$/.test(t) && !ACENTOS.test(t) && !PALABRAS.test(t)) return false
   if (/^(https?:|\/|#|\.|bg-|text-|border-|flex|grid|rounded|w-|h-|p[xytblr]?-|m[xytblr]?-)/.test(t) && !ACENTOS.test(t)) return false
   return ACENTOS.test(t) || (t.split(/\s+/).length >= 2 && PALABRAS.test(t)) || /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(\s[A-Za-záéíóúñ]+){0,3}$/.test(t)
