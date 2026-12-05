@@ -86,7 +86,7 @@ export default function Legal() {
             </Seccion>
             <Seccion titulo="2. Datos que recogemos">
               <p><strong className="text-white">Registro:</strong> email y contraseña (Supabase Auth).</p>
-              <p className="mt-2"><strong className="text-white">Uso:</strong> fecha de nacimiento, nombre, preferencias espirituales (localStorage). Herramientas usadas, dispositivo, hora y país aproximado (analíticas).</p>
+              <p className="mt-2"><strong className="text-white">Uso:</strong> fecha de nacimiento, nombre, preferencias espirituales (localStorage). Herramientas usadas, dispositivo, hora y país aproximado, deducido del idioma de tu navegador; no guardamos tu IP ni la enviamos a terceros (analíticas).</p>
               <p className="mt-2"><strong className="text-white">Sesiones con expertos:</strong> el historial de lecturas IA se comparte con el consultor para contexto. Las conversaciones se almacenan cifradas 90 días y se eliminan automáticamente.</p>
               <p className="mt-2"><strong className="text-white">IA:</strong> los textos se envían a Google Gemini. No los almacenamos más allá de la sesión activa.</p>
             </Seccion>
