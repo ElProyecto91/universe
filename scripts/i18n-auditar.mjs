@@ -108,6 +108,14 @@ function recolectar() {
   return salida
 }
 
+// Las traducciones ya hechas no son «español sin traducir» aunque se parezcan (pt «-dades», it/fr «-ción»…)
+const cacheValores = new WeakMap()
+function valoresDe(claves) {
+  let v = cacheValores.get(claves)
+  if (!v) { v = new Set([...claves.values()].map(normalizar)); cacheValores.set(claves, v) }
+  return v
+}
+
 async function auditarRuta(contexto, base, ruta, claves) {
   const pagina = await contexto.newPage()
   try {
@@ -122,7 +130,7 @@ async function auditarRuta(contexto, base, ruta, claves) {
       if (!/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(k)) continue
       const dest = claves.get(k)
       if (dest !== undefined && dest !== k) aplicar.add(k)
-      else if (dest === undefined && pareceEspanol(k)) falta.add(k)
+      else if (dest === undefined && pareceEspanol(k) && !valoresDe(claves).has(k)) falta.add(k)
     }
     return { ruta, aplicar: [...aplicar], falta: [...falta] }
   } catch (err) {
