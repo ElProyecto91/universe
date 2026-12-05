@@ -69,8 +69,8 @@ export default function ColorOracle() {
         setInterpretacion(result.texto); setFromCache(result.fromCache)
         analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         await _guardarSiPrimera(result.texto)
-      } else { setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[ColorOracle]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[ColorOracle]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

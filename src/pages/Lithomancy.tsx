@@ -92,8 +92,8 @@ export default function Lithomancy() {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Litomancia · ${fechaHoy}`, contenido: `Pregunta: "${pregunta}"\nTirada: ${descripcionTirada}\n\n${result.texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre } })
         }
-      } else { setErrorMsg('Las piedras guardan silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Lithomancy]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'Las piedras guardan silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[Lithomancy]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

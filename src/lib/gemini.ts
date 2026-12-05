@@ -84,6 +84,14 @@ export interface CupoDetalle { plan: string; restantes: number; limite: number }
 // «sin_texto» ya lo intentó la función con dos modelos.
 const REINTENTABLES: ReadonlySet<CodigoErrorIA> = new Set<CodigoErrorIA>(['ia', 'interno', 'red'])
 
+// Un cupo agotado, una pausa o una petición no válida no se arreglan repitiendo
+const SIN_REINTENTO: ReadonlySet<string> = new Set(['limite_invitado', 'limite_dia', 'limite_hora', 'presupuesto', 'pausado', 'peticion'])
+
+/** ¿Tiene sentido ofrecer «inténtalo otra vez» tras este fallo? Lo usan las páginas. */
+export function sePuedeReintentar(codigo?: string): boolean {
+  return !codigo || !SIN_REINTENTO.has(codigo)
+}
+
 // Peticiones en curso, para que un doble toque no pague dos veces la misma consulta
 const enVuelo = new Map<string, Promise<LlamarGeminiResult>>()
 

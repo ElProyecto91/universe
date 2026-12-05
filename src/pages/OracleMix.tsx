@@ -201,7 +201,7 @@ export default function OracleMix() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -218,7 +218,7 @@ export default function OracleMix() {
       }
     } catch (err) {
       console.error('[OracleMix]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

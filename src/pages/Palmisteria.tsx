@@ -64,7 +64,7 @@ export default function Palmisteria() {
         prompt: `${base} Escribe un párrafo corto sobre qué revela la línea principal de la mano relacionada con esta área y qué energía dominante muestra.`,
         userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 200,
       })
-      if (r1.error) { setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.'); return }
+      if (r1.error) { setErrorMsg(r1.error || 'El universo guarda silencio. Inténtalo de nuevo.'); return }
 
       await new Promise(r => setTimeout(r, 500))
       const r2 = await llamarGemini({
@@ -72,7 +72,7 @@ export default function Palmisteria() {
         prompt: `${base} Continuando desde: "${r1.texto.trim()}" — escribe un párrafo corto sobre qué líneas secundarias complementan esta lectura y qué revelan sobre los talentos o desafíos de ${nombre}.`,
         userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 200,
       })
-      if (r2.error) { setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.'); return }
+      if (r2.error) { setErrorMsg(r2.error || 'El universo guarda silencio. Inténtalo de nuevo.'); return }
 
       await new Promise(r => setTimeout(r, 500))
       const r3 = await llamarGemini({
@@ -80,7 +80,7 @@ export default function Palmisteria() {
         prompt: `${base} Continuando desde: "${r1.texto.trim()} ${r2.texto.trim()}" — escribe un párrafo corto con un consejo práctico y una pregunta reflexiva de cierre para ${nombre}.`,
         userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 200,
       })
-      if (r3.error) { setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.'); return }
+      if (r3.error) { setErrorMsg(r3.error || 'El universo guarda silencio. Inténtalo de nuevo.'); return }
 
       const texto = [r1.texto, r2.texto, r3.texto].map(t => t.trim()).filter(Boolean).join('\n\n')
       setInterpretacion(texto)
@@ -98,7 +98,7 @@ export default function Palmisteria() {
       }
     } catch (err) {
       console.error('[Palmisteria]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

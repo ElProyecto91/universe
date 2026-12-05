@@ -70,7 +70,7 @@ export default function Sincronicidad() {
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Sincronicidad · ${fechaHoy}`, contenido: `Señal: "${pregunta}"\n\n${result.texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre } })
         }
       } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Sincronicidad]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[Sincronicidad]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

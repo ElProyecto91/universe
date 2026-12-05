@@ -87,7 +87,7 @@ export default function Manifestacion() {
       }
     } catch (err) {
       console.error('[Manifestacion]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

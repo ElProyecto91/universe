@@ -206,7 +206,7 @@ export default function Geomancia() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('La arena guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'La arena guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -223,7 +223,7 @@ export default function Geomancia() {
       }
     } catch (err) {
       console.error('[Geomancia]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

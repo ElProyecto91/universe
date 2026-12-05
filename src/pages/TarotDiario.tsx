@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
-import { llamarGemini } from '../lib/gemini'
+import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
 import { getCartaDiaria } from '../lib/motores/tarotDiario'
 import { getCartaSVG } from '../components/svg/TarotSVG'
 import Compartir from '../components/Compartir'
@@ -25,6 +25,10 @@ export default function TarotDiario() {
   const [cargando,       setCargando]       = useState(false)
   const [fromCache,      setFromCache]      = useState(false)
   const [errorMsg,       setErrorMsg]       = useState('')
+  // Si la IA no responde se enseña el mensaje fijo de la carta, que NO es una lectura de IA:
+  // sin aviso de «generado por IA», sin valoración y sin guardarlo en el historial.
+  const [esFallback,     setEsFallback]     = useState(false)
+  const [reintentoPosible, setReintentoPosible] = useState(false)
   const [yaValorado,     setYaValorado]     = useState(false)
   const lecturaGuardadaRef                  = useRef(false)
 
@@ -39,10 +43,20 @@ export default function TarotDiario() {
     if (!userPlan.cargando) analytics.registrarApertura()
   }, [userPlan.cargando])
 
+  // Un cupo agotado no se arregla repitiendo; lo demás sí suele arreglarse en unos segundos
+  const mostrarMensajeFijo = (aviso?: string, codigo?: string) => {
+    setInterpretacion(carta.mensaje)
+    setEsFallback(true)
+    setErrorMsg(aviso || 'Tu lectura personalizada no está disponible ahora mismo.')
+    setReintentoPosible(sePuedeReintentar(codigo))
+  }
+
   const revelarCarta = async () => {
     setRevelada(true)
     setCargando(true)
     setErrorMsg('')
+    setEsFallback(false)
+    setReintentoPosible(false)
     const t0 = Date.now()
 
     try {
@@ -81,12 +95,11 @@ export default function TarotDiario() {
           })
         }
       } else {
-        setInterpretacion(carta.mensaje) // fallback al mensaje estático
-        setErrorMsg('')
+        mostrarMensajeFijo(result.error, result.codigo)
       }
     } catch (err) {
       console.error('[TarotDiario]', err)
-      setInterpretacion(carta.mensaje) // fallback al mensaje estático
+      mostrarMensajeFijo()
     } finally {
       setCargando(false)
     }
@@ -158,8 +171,8 @@ export default function TarotDiario() {
 
             <div className="w-full bg-[#0d0015] border border-white/15 rounded-3xl p-6">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-purple-400 text-xs tracking-widest uppercase">Tu mensaje de hoy</p>
-                {fromCache && <span className="text-green-400 text-xs">⚡ Instantáneo</span>}
+                <p className="text-purple-400 text-xs tracking-widest uppercase">{esFallback && !cargando ? 'Mensaje de la carta' : 'Tu mensaje de hoy'}</p>
+                {fromCache && !esFallback && <span className="text-green-400 text-xs">⚡ Instantáneo</span>}
               </div>
               {cargando ? (
                 <div className="flex gap-2 py-2">
@@ -168,12 +181,22 @@ export default function TarotDiario() {
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               ) : <TextoIA texto={interpretacion} />}
+              {!cargando && esFallback && (
+                <div className="mt-4 pt-4 border-t border-white/15 flex flex-col gap-3">
+                  <p className="text-purple-300 text-xs">{errorMsg}</p>
+                  {reintentoPosible && (
+                    <button onClick={revelarCarta} className="self-start bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold py-2 px-5 rounded-full hover:opacity-90 transition">
+                      Pedir mi lectura personal
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {!cargando && interpretacion && (
               <>
-                <DisclaimerIA />
-                <Valoracion onValorar={handleValorar} />
+                {!esFallback && <DisclaimerIA />}
+                {!esFallback && <Valoracion onValorar={handleValorar} />}
                 <Compartir
                   titulo={`Mi carta del día: ${carta.nombre}`}
                   texto={interpretacion}

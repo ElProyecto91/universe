@@ -107,7 +107,7 @@ export default function Omikuji() {
       }
     } catch (err) {
       console.error('[Omikuji]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

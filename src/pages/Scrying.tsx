@@ -82,7 +82,7 @@ export default function Scrying() {
       }
     } catch (err) {
       console.error('[Scrying]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

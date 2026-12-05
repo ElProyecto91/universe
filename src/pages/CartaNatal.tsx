@@ -6,6 +6,8 @@ import { getSignoSolar } from '../lib/motores/horoscopo'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
+import AvisoFalloIA from '../components/AvisoFalloIA'
+import { sePuedeReintentar } from '../lib/gemini'
 import { supabase, llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import { guardarLectura } from '../hooks/useHistorial'
 
@@ -14,6 +16,7 @@ export default function CartaNatal() {
   const [cargando, setCargando] = useState(false)
   const [generado, setGenerado] = useState(false)
   const [fromCache, setFromCache] = useState(false)
+  const [fallo, setFallo] = useState<{ mensaje: string; reintentar: boolean } | null>(null)
   const [vistaActiva, setVistaActiva] = useState<'rueda' | 'planetas' | 'casas' | 'lectura'>('rueda')
 
   const { userId } = useUserPlan()
@@ -41,6 +44,7 @@ export default function CartaNatal() {
     const t0 = Date.now()
     setCargando(true)
     setGenerado(true)
+    setFallo(null)
     setVistaActiva('lectura')
 
     const descripcionPlanetas = planetas.map(p => `${p.planeta} en ${p.signo}: ${PLANETAS_INFO[p.planeta]?.enSigno(p.signo)}`).join('\n')
@@ -68,7 +72,8 @@ ${descripcionPlanetas}
         metadatos: { signo: signoSolar, fecha_nacimiento: fechaNacimiento },
       })
     } else {
-      setInterpretacion('Las estrellas guardan silencio. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: result.error || 'Las estrellas necesitan un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
     }
     setCargando(false)
   }
@@ -183,13 +188,15 @@ ${descripcionPlanetas}
                     <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                     <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                   </div>
+                ) : fallo ? (
+                  <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
                 ) : (
                   <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{interpretacion}</p>
                 )}
               </div>
             )}
 
-            {!cargando && interpretacion && (
+            {!cargando && interpretacion && !fallo && (
               <>
                 <DisclaimerIA />
                 <Valoracion herramienta="carta-natal" userId={userId} />

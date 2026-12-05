@@ -9,6 +9,7 @@ import { bloqueaPlan } from '../lib/planUtils'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import { sePuedeReintentar } from '../lib/gemini'
 import { guardarLectura } from '../hooks/useHistorial'
 
 const RUNA_SVG: Record<string, string> = {
@@ -86,6 +87,8 @@ export default function Runas() {
   const [cargando, setCargando] = useState(false)
   const [mostrarPaywall, setMostrarPaywall] = useState(false)
   const [tiradaActual, setTiradaActual] = useState<typeof TIRADAS[0] | null>(null)
+  const [avisoFallo, setAvisoFallo] = useState('')
+  const [reintentoPosible, setReintentoPosible] = useState(false)
   const nombre = localStorage.getItem('nombre') || 'viajero'
 
   const { esPremium, userId } = useUserPlan()
@@ -104,13 +107,21 @@ export default function Runas() {
       return
     }
 
-    const t0 = Date.now()
     const runasSeleccionadas = sacarRunas(t.cantidad)
     setRunas(runasSeleccionadas)
     setTiradaActual(t)
     setFase('resultado')
-    setCargando(true)
     registrarEvento({ herramienta: 'runas', accion: 'tirada_iniciada', user_id: userId })
+    await interpretar(t, runasSeleccionadas)
+  }
+
+  // Pide la interpretación de unas runas ya sacadas. Si falla, las runas se conservan para
+  // reintentar sin volver a tirar. Un fallo no se presenta nunca como lectura.
+  const interpretar = async (t: typeof TIRADAS[0], runasSeleccionadas: any[]) => {
+    const t0 = Date.now()
+    setCargando(true)
+    setAvisoFallo('')
+    setReintentoPosible(false)
 
     const descripcionRunas = runasSeleccionadas.map(r =>
       `${r.simbolo} ${r.nombre}${r.estaInvertida ? ' (invertida)' : ''}: ${r.keywords}`
@@ -145,7 +156,10 @@ export default function Runas() {
         metadatos: { tirada: t.id, runas: runasSeleccionadas.map(r => ({ nombre: r.nombre, simbolo: r.simbolo, invertida: r.estaInvertida })) },
       })
     } else {
-      setInterpretacion('Las runas guardan silencio. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setAvisoFallo(result.error || 'Las runas necesitan un momento. Inténtalo de nuevo en unos segundos.')
+      // Un cupo agotado no se arregla repitiendo; lo demás suele arreglarse en segundos
+      setReintentoPosible(sePuedeReintentar(result.codigo))
     }
     setCargando(false)
   }
@@ -258,12 +272,22 @@ export default function Runas() {
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
+              ) : avisoFallo ? (
+                <div className="flex flex-col gap-3">
+                  <p className="text-white/50 text-sm leading-relaxed">{avisoFallo}</p>
+                  {reintentoPosible && tiradaActual && (
+                    <button onClick={() => interpretar(tiradaActual, runas)}
+                      className="self-start bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold py-2 px-5 rounded-full hover:opacity-90 transition">
+                      Pedir la interpretación otra vez
+                    </button>
+                  )}
+                </div>
               ) : (
                 <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{interpretacion}</p>
               )}
             </div>
 
-            {!cargando && interpretacion && !interpretacion.startsWith('Las runas guardan') && (
+            {!cargando && interpretacion && !avisoFallo && (
               <>
                 <DisclaimerIA />
                 <Valoracion herramienta="runas" userId={userId} />
@@ -280,7 +304,7 @@ export default function Runas() {
                 className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full">
                 Explorar con mi Guía IA
               </button>
-              <button onClick={() => { setFase('elegir'); setRunas([]); setInterpretacion('') }}
+              <button onClick={() => { setFase('elegir'); setRunas([]); setInterpretacion(''); setAvisoFallo('') }}
                 className="w-full text-purple-300/60 text-sm py-2">
                 Nueva tirada
               </button>

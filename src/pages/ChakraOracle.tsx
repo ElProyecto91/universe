@@ -227,7 +227,7 @@ export default function ChakraOracle() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El chakra guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El chakra guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -244,7 +244,7 @@ export default function ChakraOracle() {
       }
     } catch (err) {
       console.error('[ChakraOracle]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

@@ -83,7 +83,7 @@ export default function TestArquetipo() {
         lecturaGuardadaRef.current = true
         await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Arquetipo · ${fechaHoy}`, contenido: `Situación: "${pregunta}"\n\n${texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre, signo } })
       }
-    } catch (err) { console.error('[TestArquetipo]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[TestArquetipo]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

@@ -102,8 +102,8 @@ export default function OghamOracle() {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Ogham ${oghamSeleccionado.nombre} · ${fechaHoy}`, contenido: `Ogham: ${oghamSeleccionado.nombre}\n\n${result.texto}`, metadatos: { ogham: oghamSeleccionado.nombre, fecha: fechaHoy, nombre } })
         }
-      } else { setErrorMsg('Los druidas guardan silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[OghamOracle]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'Los druidas guardan silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[OghamOracle]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

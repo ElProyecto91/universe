@@ -110,7 +110,7 @@ export default function TibetanMo() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('Manjushri guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'Manjushri guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -127,7 +127,7 @@ export default function TibetanMo() {
       }
     } catch (err) {
       console.error('[TibetanMo]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

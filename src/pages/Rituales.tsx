@@ -68,7 +68,7 @@ export default function Rituales() {
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Ritual · ${fechaHoy}`, contenido: `Intención: "${pregunta}"\n\n${result.texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre, signo } })
         }
       } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Rituales]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[Rituales]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

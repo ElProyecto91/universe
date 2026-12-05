@@ -5,7 +5,7 @@ import { getSabbatActual, SABBATS } from '../lib/motores/ruedaDelAno'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
-import { llamarGemini } from '../lib/gemini'
+import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
 import Compartir from '../components/Compartir'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
@@ -22,6 +22,9 @@ export default function WheelOfYear() {
   const [cargando,       setCargando]       = useState(false)
   const [generado,       setGenerado]       = useState(false)
   const [fromCache,      setFromCache]      = useState(false)
+  // Un fallo no se presenta nunca como lectura: se explica y se ofrece reintentar
+  const [avisoFallo,     setAvisoFallo]     = useState('')
+  const [reintentoPosible, setReintentoPosible] = useState(false)
   const lecturaGuardadaRef                  = useRef(false)
 
   const nombre       = localStorage.getItem('nombre') || 'viajero'
@@ -35,6 +38,8 @@ export default function WheelOfYear() {
   const generarLectura = async () => {
     setCargando(true)
     setGenerado(true)
+    setAvisoFallo('')
+    setReintentoPosible(false)
     const t0 = Date.now()
 
     try {
@@ -53,7 +58,10 @@ export default function WheelOfYear() {
         herramienta: HERRAMIENTA, prompt, userId: userPlan.userId,
         usarLite: true, cacheable: true, cacheExpiraHoras: 24 * 14, maxTokens: 700,
       })
-      if (r.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
+      if (r.error) {
+        mostrarFallo(r.error, r.codigo)
+        return
+      }
 
       const texto = r.texto.trim()
       setInterpretacion(texto)
@@ -66,10 +74,17 @@ export default function WheelOfYear() {
       }
     } catch (err) {
       console.error('[WheelOfYear]', err)
-      setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.')
+      mostrarFallo()
     } finally {
       setCargando(false)
     }
+  }
+
+  // Un cupo agotado no se arregla repitiendo; lo demás suele arreglarse en segundos
+  const mostrarFallo = (aviso?: string, codigo?: string) => {
+    setInterpretacion('')
+    setAvisoFallo(aviso || 'La rueda necesita un momento. Inténtalo de nuevo en unos segundos.')
+    setReintentoPosible(sePuedeReintentar(codigo))
   }
 
   return (
@@ -148,11 +163,21 @@ export default function WheelOfYear() {
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
+            ) : avisoFallo ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-white/50 text-sm leading-relaxed">{avisoFallo}</p>
+                {reintentoPosible && (
+                  <button onClick={generarLectura}
+                    className="self-start bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold py-2 px-5 rounded-full hover:opacity-90 transition">
+                    Pedir mi guía otra vez
+                  </button>
+                )}
+              </div>
             ) : <TextoIA texto={interpretacion} />}
           </div>
         )}
 
-        {!cargando && interpretacion && (
+        {!cargando && interpretacion && !avisoFallo && (
           <>
             <DisclaimerIA />
             <Compartir titulo={`${sabbatActual.nombre} · Rueda del Año`} texto={interpretacion} hashtags={['RuedaDelAno', 'Universe', sabbatActual.nombre]} />

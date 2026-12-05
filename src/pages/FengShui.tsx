@@ -78,7 +78,7 @@ export default function FengShui() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El Chi guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El Chi guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -95,7 +95,7 @@ export default function FengShui() {
       }
     } catch (err) {
       console.error('[FengShui]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

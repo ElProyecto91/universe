@@ -80,8 +80,8 @@ export default function Meditacion() {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Meditación · ${signo} · ${fechaHoy}`, contenido: result.texto, metadatos: { signo, fecha: fechaHoy, nombre } })
         }
-      } else { setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Meditacion]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[Meditacion]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

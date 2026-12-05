@@ -91,7 +91,7 @@ export default function DiceOracle() {
       }
     } catch (err) {
       console.error('[DiceOracle]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

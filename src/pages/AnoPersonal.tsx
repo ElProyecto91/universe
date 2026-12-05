@@ -120,11 +120,11 @@ export default function AnoPersonal() {
         analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         await _guardarSiPrimera(result.texto)
       } else {
-        setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.')
       }
     } catch (err) {
       console.error('[AnoPersonal]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

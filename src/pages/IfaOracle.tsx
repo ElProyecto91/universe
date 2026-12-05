@@ -79,7 +79,7 @@ export default function IfaOracle() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('Ifá guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'Ifá guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -96,7 +96,7 @@ export default function IfaOracle() {
       }
     } catch (err) {
       console.error('[IfaOracle]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

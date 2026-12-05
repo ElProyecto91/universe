@@ -68,7 +68,7 @@ export default function VisionBoard() {
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Vision Board · ${fechaHoy}`, contenido: `Intención: "${pregunta}"\n\n${result.texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre, signo } })
         }
       } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[VisionBoard]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[VisionBoard]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

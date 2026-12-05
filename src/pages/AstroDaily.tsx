@@ -7,6 +7,8 @@ import Compartir from '../components/Compartir'
 import CtaUpsell from '../components/CtaUpsell'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
+import AvisoFalloIA from '../components/AvisoFalloIA'
+import { sePuedeReintentar } from '../lib/gemini'
 import { supabase, llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 
 export default function AstroDaily() {
@@ -14,6 +16,7 @@ export default function AstroDaily() {
   const [cargando, setCargando] = useState(false)
   const [generado, setGenerado] = useState(false)
   const [fromCache, setFromCache] = useState(false)
+  const [fallo, setFallo] = useState<{ mensaje: string; reintentar: boolean } | null>(null)
 
   const { esPremium, userId } = useUserPlan()
   useAnalytics('astro-daily')
@@ -35,6 +38,7 @@ export default function AstroDaily() {
     const t0 = Date.now()
     setCargando(true)
     setGenerado(true)
+    setFallo(null)
 
     const result = await llamarGemini({
       herramienta: 'astro-daily',
@@ -66,7 +70,8 @@ export default function AstroDaily() {
       registrarEvento({ herramienta: 'astro-daily', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, signo, user_id: userId })
 
     } else {
-      setInterpretacion('Las estrellas guardan silencio hoy. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: result.error || 'Las estrellas necesitan un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
     }
     setCargando(false)
   }
@@ -128,13 +133,15 @@ export default function AstroDaily() {
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
+            ) : fallo ? (
+              <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
             ) : (
               <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{interpretacion}</p>
             )}
           </div>
         )}
 
-        {!cargando && interpretacion && (
+        {!cargando && interpretacion && !fallo && (
           <>
             <DisclaimerIA />
             <Valoracion herramienta="astro-daily" userId={userId} />

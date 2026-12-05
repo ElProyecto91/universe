@@ -6,6 +6,8 @@ import Compartir from '../components/Compartir'
 import CtaUpsell from '../components/CtaUpsell'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
+import AvisoFalloIA from '../components/AvisoFalloIA'
+import { sePuedeReintentar } from '../lib/gemini'
 import { llamarGemini, supabase, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 
 const ARBOLES_CELTAS = [
@@ -47,6 +49,7 @@ export default function HoroscopoCeltico() {
   const [cargando, setCargando] = useState(false)
   const [generado, setGenerado] = useState(false)
   const [fromCache, setFromCache] = useState(false)
+  const [fallo, setFallo] = useState<{ mensaje: string; reintentar: boolean } | null>(null)
 
   const nombre = localStorage.getItem('nombre') || 'viajero'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
@@ -68,6 +71,7 @@ export default function HoroscopoCeltico() {
     const t0 = Date.now()
     setCargando(true)
     setGenerado(true)
+    setFallo(null)
 
     const result = await llamarGemini({
       herramienta: 'horoscopo-celtico',
@@ -98,7 +102,8 @@ export default function HoroscopoCeltico() {
       setFromCache(result.fromCache)
       registrarEvento({ herramienta: 'horoscopo-celtico', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
     } else {
-      setInterpretacion('El bosque guarda silencio hoy. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: result.error || 'El bosque necesita un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
     }
     setCargando(false)
   }
@@ -179,13 +184,15 @@ export default function HoroscopoCeltico() {
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
+            ) : fallo ? (
+              <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
             ) : (
               <p className="text-white text-sm leading-relaxed whitespace-pre-wrap">{interpretacion}</p>
             )}
           </div>
         )}
 
-        {!cargando && interpretacion && interpretacion !== 'El bosque guarda silencio hoy. Inténtalo de nuevo.' && (
+        {!cargando && interpretacion && !fallo && (
           <>
             <DisclaimerIA />
             <Valoracion herramienta="horoscopo-celtico" userId={userId} />

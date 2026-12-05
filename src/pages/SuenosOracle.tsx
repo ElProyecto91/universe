@@ -68,7 +68,7 @@ export default function SuenosOracle() {
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Sueño · ${fechaHoy}`, contenido: `Sueño: "${sueno}"\n\n${result.texto}`, metadatos: { sueno, fecha: fechaHoy, nombre, signo } })
         }
       } else { setErrorMsg(result.error || 'El oráculo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[SuenosOracle]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[SuenosOracle]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

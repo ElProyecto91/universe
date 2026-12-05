@@ -6,7 +6,8 @@ import { getSignoSolar } from '../lib/motores/horoscopo'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
-import { llamarGemini } from '../lib/gemini'
+import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
+import AvisoFalloIA from '../components/AvisoFalloIA'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
@@ -27,6 +28,7 @@ export default function Cristales() {
   const [fase,           setFase]           = useState<'elegir' | 'resultado'>('elegir')
   const [fromCache,      setFromCache]      = useState(false)
   const [yaValorado,     setYaValorado]     = useState(false)
+  const [fallo,          setFallo]          = useState<{ mensaje: string; reintentar: boolean } | null>(null)
   const lecturaGuardadaRef                  = useRef(false)
 
   const nombre          = localStorage.getItem('nombre')          || 'viajero'
@@ -45,6 +47,7 @@ export default function Cristales() {
     setFase('resultado')
     setCargando(true)
     setFromCache(false)
+    setFallo(null)
     lecturaGuardadaRef.current = false
     const cristal = CRISTALES[key]
     const t0 = Date.now()
@@ -89,11 +92,13 @@ export default function Cristales() {
           })
         }
       } else {
-        setInterpretacion('El cristal guarda silencio. Inténtalo de nuevo.')
+        setInterpretacion('')
+        setFallo({ mensaje: result.error || 'El cristal necesita un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
       }
     } catch (err) {
       console.error('[Cristales]', err)
-      setInterpretacion('Error inesperado. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: 'El cristal necesita un momento. Inténtalo de nuevo en unos segundos.', reintentar: true })
     } finally {
       setCargando(false)
     }
@@ -252,10 +257,12 @@ export default function Cristales() {
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
+              ) : fallo ? (
+                <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? () => explorar(cristalKey) : undefined} />
               ) : <TextoIA texto={interpretacion} />}
             </div>
 
-            {!cargando && interpretacion && (
+            {!cargando && interpretacion && !fallo && (
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />

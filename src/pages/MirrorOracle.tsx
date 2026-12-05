@@ -61,7 +61,7 @@ export default function MirrorOracle() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -78,7 +78,7 @@ export default function MirrorOracle() {
       }
     } catch (err) {
       console.error('[MirrorOracle]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

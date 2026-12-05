@@ -227,7 +227,7 @@ export default function BaZi() {
       }
     } catch (err) {
       console.error('[BaZi]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

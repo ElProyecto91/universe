@@ -237,7 +237,7 @@ export default function Tarot78() {
       }
     } catch (err) {
       console.error('[Tarot78]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }

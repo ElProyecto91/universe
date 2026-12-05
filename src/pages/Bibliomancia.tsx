@@ -84,8 +84,8 @@ export default function Bibliomancia() {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Bibliomancia · ${fechaHoy}`, contenido: `Pregunta: "${pregunta}"\nPasaje: "${pasaje}"\n\n${result.texto}`, metadatos: { pregunta, pasaje, fecha: fechaHoy, nombre } })
         }
-      } else { setErrorMsg('El libro guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Bibliomancia]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'El libro guarda silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[Bibliomancia]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 

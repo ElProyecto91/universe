@@ -257,7 +257,7 @@ export default function PlantOracle() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El jardín guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El jardín guarda silencio. Inténtalo de nuevo.')
         return
       }
 
@@ -274,7 +274,7 @@ export default function PlantOracle() {
       }
     } catch (err) {
       console.error('[PlantOracle]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
