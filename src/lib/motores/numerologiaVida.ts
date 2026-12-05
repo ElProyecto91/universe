@@ -100,7 +100,7 @@ export const NUMEROS_VIDA: Record<number, {
   9: {
     titulo: 'El Humanitario',
     descripcion: 'Eres el más universal de todos los números. Tu misión es servir a la humanidad desde la compasión, la sabiduría y el amor incondicional.',
-    fortalezas: ['Compasión', 'Sabiduría', 'Generosidad', 'Idealism', 'Creatividad'],
+    fortalezas: ['Compasión', 'Sabiduría', 'Generosidad', 'Idealismo', 'Creatividad'],
     desafios: ['Impracticabilidad', 'Desilusión', 'Sacrificio excesivo', 'Dificultad para recibir'],
     proposito: 'Servir a la humanidad con amor y compasión, dejando el mundo mejor de como lo encontraste.',
     relaciones: 'Buscas amor profundo y con propósito. Mejores compatibilidades: 3, 6, 7.',
