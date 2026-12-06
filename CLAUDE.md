@@ -30,6 +30,7 @@ src/i18n/                        Motor de idiomas (motor.ts), instrucción de id
 scripts/                         i18n.mjs (herramienta de traducción) e i18n-auditar.mjs (auditoría en navegador).
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, AvisoFalloIA, etc.
 public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
+public/portada/                  Fotos de la portada (Unsplash), recortadas y con un mismo tono. Los créditos van en Landing.tsx.
 assets-src/                      Originales en alta resolución (tarot y fondo). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
@@ -125,6 +126,8 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
 - El nombre del producto es **Semitua**; no vuelvas a escribir «UNIVERSE» en textos visibles.
 - La IA genera reflexión, nunca predicciones ("vas a enfermar", "tu pareja te engaña" están prohibidas).
 - Marca: fondo `#0d0015`, morado `#a855f7`, dorado `#C8980A`.
+- Los títulos de la portada usan Cormorant Garamond (`font-display`), autoalojada con `@fontsource`. Nunca cargues
+  fuentes desde Google Fonts: el navegador del visitante pediría datos a un tercero.
 
 ## Trabajo con el dueño
 - Responde en español, sin rodeos. Si algo es incierto, dilo y marca el nivel de certeza.

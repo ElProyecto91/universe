@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Portada: entrada suave del texto y altura del héroe */
+@keyframes portada-entrada {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.portada-entrada { animation: portada-entrada 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.portada-heroe { min-height: 86vh; }
+@supports (height: 1svh) {
+  .portada-heroe { min-height: 86svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada-entrada { animation: none; }
+}

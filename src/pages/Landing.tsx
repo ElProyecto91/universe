@@ -1,101 +1,226 @@
+import { Link } from 'react-router-dom'
+import '@fontsource/cormorant-garamond/latin-500.css'
+import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import { LIMITES } from '../lib/planUtils'
 import SelectorIdioma from '../components/SelectorIdioma'
 
+// Fotografías de Unsplash, recortadas y con un mismo tono para que formen una serie.
+// Se sirven desde /public/portada (nunca desde servicios externos).
+const HERRAMIENTAS = [
+  { ruta: '/tarot', nombre: 'Tarot', detalle: 'Cartas y símbolos', foto: '/portada/tarot.webp' },
+  { ruta: '/iching', nombre: 'I Ching', detalle: 'El libro de los cambios', foto: '/portada/iching.webp' },
+  { ruta: '/luna', nombre: 'Luna', detalle: 'Fases y ritmos', foto: '/portada/luna.webp' },
+  { ruta: '/runas', nombre: 'Runas', detalle: 'Un alfabeto antiguo', foto: '/portada/runas.webp' },
+  { ruta: '/numerologia', nombre: 'Numerología', detalle: 'Números y ciclos', foto: '/portada/numerologia.webp' },
+  { ruta: '/tradiciones', nombre: 'Oráculos', detalle: 'Más de 30 tradiciones', foto: '/portada/oraculos.webp' },
+]
+
+// Desplazamiento vertical de cada foto, para que la cuadrícula no sea una tabla.
+// Móvil: 2 columnas (se bajan las de la derecha). Escritorio: 3 columnas (se baja la del centro).
+const DESPLAZAMIENTO = [
+  ['translate-y-0', 'md:translate-y-0'],
+  ['translate-y-8', 'md:translate-y-10'],
+  ['translate-y-0', 'md:translate-y-0'],
+  ['translate-y-8', 'md:translate-y-0'],
+  ['translate-y-0', 'md:translate-y-10'],
+  ['translate-y-8', 'md:translate-y-0'],
+]
+
+const CREDITOS = [
+  { nombre: 'VFP Fineart', usuario: 'vfp' },
+  { nombre: 'Content Pixie', usuario: 'contentpixie' },
+  { nombre: 'Laura Cleffmann', usuario: 'cloudett' },
+  { nombre: 'Håkan Sundblad', usuario: 'hakansundblad' },
+  { nombre: 'The Cleveland Museum of Art', usuario: 'clevelandart' },
+  { nombre: 'Louis Maniquet', usuario: 'louis_mna' },
+]
+
+const UTM = 'utm_source=semitua&utm_medium=referral'
+const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8980A]'
+
+function Flecha() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 12h15M13 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+function Botones({ className = '' }: { className?: string }) {
+  return (
+    <div className={`flex flex-col items-start gap-5 ${className}`}>
+      <Link
+        to="/auth"
+        className={`inline-flex w-full items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-4 text-base font-medium tracking-wide text-white transition hover:brightness-110 sm:w-auto sm:min-w-[19rem] ${FOCO}`}
+      >
+        <span>Explorar mi Universo</span>
+        <Flecha />
+      </Link>
+      <Link
+        to="/onboarding"
+        className={`text-sm text-purple-300 underline decoration-[#C8980A]/60 underline-offset-[6px] transition hover:text-white ${FOCO}`}
+      >
+        Continuar sin cuenta →
+      </Link>
+    </div>
+  )
+}
+
 export default function Landing() {
   return (
-    <div
-      className="min-h-screen text-white flex flex-col items-center justify-center px-6 text-center relative"
-      style={{
-        backgroundImage: 'url(/fondo-estrellas.webp)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
-      <div className="absolute inset-0 bg-black/65" />
+    <main className="min-h-screen overflow-x-clip bg-[#0d0015] text-white">
 
-      <SelectorIdioma compacto className="absolute top-4 right-4 z-20" />
+      {/* ── Portada ─────────────────────────────────────────── */}
+      <section className="portada-heroe relative isolate flex flex-col overflow-hidden">
+        <img
+          src="/portada/cielo-1280.webp"
+          srcSet="/portada/cielo-720.webp 720w, /portada/cielo-1280.webp 1280w"
+          sizes="100vw"
+          width={1280}
+          height={1707}
+          alt=""
+          decoding="async"
+          {...{ fetchpriority: 'high' }}
+          className="absolute inset-x-0 bottom-0 -z-10 h-[125%] w-full object-cover object-[50%_0%] md:inset-0 md:h-full md:object-[50%_50%]"
+        />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-[#0d0015]/80 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0d0015] via-[#0d0015]/55 to-transparent" />
 
-      <div className="relative z-10 flex flex-col items-center w-full max-w-sm">
+        <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 pt-[max(1.25rem,env(safe-area-inset-top))]">
+          <span aria-hidden="true" className="font-display text-xs font-medium uppercase tracking-[0.4em] text-white">
+            Semitua
+          </span>
+          <SelectorIdioma compacto />
+        </header>
 
-        <div className="mb-6 text-7xl" style={{ filter: 'drop-shadow(0 0 30px rgba(192,132,252,1))' }}>✨</div>
+        <div className="mx-auto mt-auto w-full max-w-5xl px-6 pb-12 pt-32">
+          <div className="max-w-xl">
+            <h1
+              className="portada-entrada font-display text-[clamp(2.25rem,12vw,5rem)] font-medium uppercase leading-none tracking-[0.16em] text-white"
+              style={{ animationDelay: '0.05s' }}
+            >
+              Semitua
+            </h1>
 
-        <h1 className="text-6xl font-bold mb-3" style={{
-          background: 'linear-gradient(to right, #c084fc, #f9a8d4, #e0c3fc)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          filter: 'drop-shadow(0 2px 12px rgba(192,132,252,1))'
-        }}>
-          SEMITUA
-        </h1>
+            <p
+              className="portada-entrada mt-6 text-balance font-display text-[1.75rem] font-medium italic leading-[1.2] text-white md:text-4xl"
+              style={{ animationDelay: '0.15s' }}
+            >
+              Mira hacia arriba, escucha hacia dentro.
+            </p>
 
-        <p className="text-white/90 text-lg mb-2 font-light tracking-wide" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}>
-          Tu guía personal de astrología,
-        </p>
-        <p className="text-white/90 text-lg mb-10 font-light tracking-wide" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}>
-          tarot y autodescubrimiento con IA.
-        </p>
+            <p
+              className="portada-entrada mt-5 text-sm leading-relaxed text-purple-300"
+              style={{ animationDelay: '0.25s' }}
+            >
+              <span className="block">Tu guía personal de astrología,</span>
+              <span className="block">tarot y autodescubrimiento con IA.</span>
+            </p>
 
-        {/* Estadísticas */}
-        <div className="flex gap-6 mb-10">
+            <Botones className="portada-entrada mt-9" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Cifras ──────────────────────────────────────────── */}
+      <section className="border-y border-white/15">
+        <div className="mx-auto grid max-w-5xl grid-cols-3 divide-x divide-white/15">
           {[
             { numero: '30+', label: 'Tradiciones' },
             { numero: String(LIMITES.free.porDia), label: 'Lecturas IA al día' },
             { numero: '24/7', label: 'Disponible' },
           ].map(item => (
-            <div key={item.label} className="text-center">
-              <p className="text-2xl font-bold text-purple-300">{item.numero}</p>
-              <p className="text-white/50 text-xs">{item.label}</p>
+            <div key={item.label} className="px-3 py-7 text-center md:py-9">
+              <p className="font-display text-4xl font-medium text-[#C8980A] md:text-5xl">{item.numero}</p>
+              <p className="mt-1 text-xs text-white/50">{item.label}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        <button
-          onClick={() => window.location.href = '/auth'}
-          className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-5 rounded-full text-lg hover:opacity-90 transition mb-4 shadow-lg"
-          style={{ boxShadow: '0 0 30px rgba(139,92,246,0.5)' }}
-        >
-          Explorar mi Universo
-        </button>
+      {/* ── Herramientas ────────────────────────────────────── */}
+      <section className="mx-auto max-w-5xl px-6 pb-16 pt-16 md:pt-24">
+        <p className="text-xs uppercase tracking-[0.3em] text-[#C8980A]">Por dónde empezar</p>
+        <h2 className="mt-3 max-w-md text-balance font-display text-[2rem] font-medium italic leading-[1.15] text-white md:text-5xl">
+          Un camino para cada pregunta
+        </h2>
 
-        <button
-          onClick={() => window.location.href = '/onboarding'}
-          className="text-white/50 text-sm mb-10 hover:text-white/80 transition"
-        >
-          Continuar sin cuenta →
-        </button>
+        <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-4 pb-10 md:grid-cols-3 md:gap-x-6 md:gap-y-6">
+          {HERRAMIENTAS.map((h, i) => (
+            <li key={h.ruta} className={DESPLAZAMIENTO[i].join(' ')}>
+              <Link
+                to={h.ruta}
+                className={`group relative block aspect-[4/5] overflow-hidden rounded-2xl border border-white/15 bg-[#0d0015] ${FOCO}`}
+              >
+                <img
+                  src={h.foto}
+                  width={520}
+                  height={650}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0d0015] from-5% via-[#0d0015]/30 via-50% to-transparent" />
+                <span aria-hidden="true" className="absolute left-3 top-3 font-display text-lg italic text-[#C8980A] [text-shadow:0_1px_8px_rgba(13,0,21,0.95)]">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div className="absolute inset-x-0 bottom-0 p-3 md:p-4">
+                  <h3 className="font-display text-[1.35rem] font-medium leading-tight text-white [hyphens:auto] [overflow-wrap:anywhere] md:text-3xl">{h.nombre}</h3>
+                  <p className="mt-1 text-xs leading-snug text-purple-300">{h.detalle}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        {/* Categorías */}
-        <div className="grid grid-cols-3 gap-3 w-full mb-8">
-          {[
-            { icono: '🃏', label: 'Tarot' },
-            { icono: '☯', label: 'I Ching' },
-            { icono: '🌙', label: 'Luna' },
-            { icono: 'ᚠ', label: 'Runas' },
-            { icono: '∞', label: 'Numerología' },
-            { icono: '🔮', label: 'Oráculos' },
-          ].map(item => (
-            <div
-              key={item.label}
-              className="bg-white/10 border border-white/20 rounded-2xl py-3 flex flex-col items-center gap-1 backdrop-blur"
+      {/* ── Cierre ──────────────────────────────────────────── */}
+      <section className="border-t border-white/15">
+        <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
+          <h2 className="max-w-lg text-balance font-display text-[2rem] font-medium italic leading-[1.15] text-white md:text-5xl">
+            Una pregunta basta para empezar
+          </h2>
+          <Botones className="mt-9" />
+        </div>
+      </section>
+
+      {/* ── Pie ─────────────────────────────────────────────── */}
+      <footer className="border-t border-white/15">
+        <div className="mx-auto max-w-5xl px-6 py-10">
+          <p className="max-w-md text-xs leading-relaxed text-white/50">
+            Solo para entretenimiento y reflexión personal. Las lecturas no constituyen asesoramiento profesional de ningún tipo.
+          </p>
+          <Link to="/legal" className={`mt-3 inline-block text-xs text-purple-300 underline underline-offset-4 transition hover:text-white ${FOCO}`}>
+            Aviso Legal completo
+          </Link>
+
+          <p className="mt-8 text-[11px] leading-relaxed text-white/50">
+            <span>Fotografías:</span>{' '}
+            {CREDITOS.map((c, i) => (
+              <span key={c.usuario}>
+                <a
+                  href={`https://unsplash.com/@${c.usuario}?${UTM}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-white/25 underline-offset-2 hover:text-white"
+                >
+                  {c.nombre}
+                </a>
+                {i < CREDITOS.length - 1 ? ', ' : ' · '}
+              </span>
+            ))}
+            <a
+              href={`https://unsplash.com/?${UTM}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-white/25 underline-offset-2 hover:text-white"
             >
-              <span className="text-xl">{item.icono}</span>
-              <span className="text-white/70 text-xs">{item.label}</span>
-            </div>
-          ))}
+              Unsplash
+            </a>
+          </p>
         </div>
-
-        <p className="text-white/30 text-xs text-center leading-relaxed max-w-xs">
-          Solo para entretenimiento y reflexión personal. Las lecturas no constituyen asesoramiento profesional de ningún tipo.
-        </p>
-
-        <button
-          onClick={() => window.location.href = '/legal'}
-          className="text-white/25 text-xs mt-2 underline"
-        >
-          Aviso Legal completo
-        </button>
-
-      </div>
-    </div>
+      </footer>
+    </main>
   )
 }

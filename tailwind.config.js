@@ -10,6 +10,10 @@ export default {
       backgroundColor: {
         'page': '#080010',
       },
+      fontFamily: {
+        // Solo la portada la usa (se descarga desde nuestro propio dominio, no desde Google Fonts)
+        display: ['"Cormorant Garamond"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
     },
   },
   plugins: [],
