@@ -110,12 +110,16 @@ export default function Admin() {
         .select('*', { count: 'exact', head: true })
         .eq('plan', 'premium')
 
-      // Consultas hoy
+      // Llamadas a la IA hoy (día UTC, igual que el contador del servidor). Se cuentan en ai_usage, que
+      // escribe solo la Edge Function: no depende del consentimiento de analítica ni cuenta visitas a
+      // pantallas. Las respuestas servidas desde la caché no llaman a Gemini y no aparecen aquí.
+      // Los fallos con gasto llevan el sufijo «/fallo» y no son consultas servidas.
       const hoy = new Date().toISOString().split('T')[0]
       const { count: consultasHoy } = await supabase
-        .from('analytics_eventos')
+        .from('ai_usage')
         .select('*', { count: 'exact', head: true })
         .gte('created_at', hoy)
+        .not('herramienta', 'like', '%/fallo')
 
       // Gasto IA
       const { data: gastoHoyData } = await supabase
@@ -416,7 +420,7 @@ export default function Admin() {
               {[
                 { label: 'Usuarios totales', val: resumen.totalUsuarios, icon: '👤', color: 'text-white' },
                 { label: 'Usuarios premium', val: resumen.usuariosPremium, icon: '✨', color: 'text-amber-300' },
-                { label: 'Consultas hoy', val: resumen.consultasHoy, icon: '💬', color: 'text-purple-300' },
+                { label: 'Llamadas IA hoy', val: resumen.consultasHoy, icon: '💬', color: 'text-purple-300' },
                 { label: 'Cache ratio hoy', val: `${cacheRatio}%`, icon: '⚡', color: 'text-green-300' },
               ].map((k, i) => (
                 <div key={i} className="bg-white/8 border border-white/20 rounded-2xl p-4 backdrop-blur" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
