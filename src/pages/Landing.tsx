@@ -38,6 +38,47 @@ const CREDITOS = [
   { nombre: 'Prophsee Journals', usuario: 'prophsee' },
   { nombre: 'Marc Sendra Martorell', usuario: 'marcsm' },
   { nombre: 'Daniel Olah', usuario: 'danesduet' },
+  { nombre: 'Meritt Thomas', usuario: 'merittthomas' },
+  { nombre: 'Habila Mazawaje', usuario: 'habeelz' },
+  { nombre: 'Viva Luna Studios', usuario: 'vivalunastudios' },
+  { nombre: 'Tyler Mower', usuario: 'tyler_mower' },
+  { nombre: 'Luo Lei', usuario: 'luolei' },
+  { nombre: 'Jeremy Bishop', usuario: 'jeremybishop' },
+  { nombre: 'Hans-Peter Traunig', usuario: 'hanspetertraunig' },
+  { nombre: 'Immo Wegmann', usuario: 'tinkerman' },
+  { nombre: 'Priyansh Patidar', usuario: 'priyanshh32' },
+  { nombre: 'Jessica Fadel', usuario: 'jessicalfadel' },
+  { nombre: 'Riccardo Ginevri', usuario: 'doctorgyprons' },
+  { nombre: 'Heng Chiu', usuario: 'chiuchuuu' },
+  { nombre: 'The New York Public Library', usuario: 'nypl' },
+  { nombre: 'Алла Лялюшко', usuario: 'alla_home_vintage' },
+  { nombre: 'Behnam Norouzi', usuario: 'behy_studio' },
+  { nombre: 'Tony Litvyak', usuario: 'justatony' },
+  { nombre: 'Farrinni', usuario: 'farrinni' },
+  { nombre: 'Raychan', usuario: 'wx1993' },
+  { nombre: 'Jakub Tomasik', usuario: 'jakubeq' },
+  { nombre: 'Cody Hiscox', usuario: 'codyhiscox' },
+  { nombre: 'Tiago Wolf', usuario: 'tiagowolf' },
+  { nombre: 'Nathan Dumlao', usuario: 'nate_dumlao' },
+  { nombre: 'Kit Ko', usuario: 'kokit1202' },
+  { nombre: "Megan O'Hanlon", usuario: 'megohanlon' },
+  { nombre: 'AARN GIRI', usuario: 'aarngiri' },
+  { nombre: 'Ngoc Nguyen Phuong', usuario: 'natalienpngoc' },
+  { nombre: 'Zuzana Kacerová', usuario: 'attic_in_my_mind' },
+  { nombre: 'thom masat', usuario: 'tomterifx' },
+  { nombre: 'Sander Dewerte', usuario: 'sanderdw' },
+  { nombre: 'Anton Kotlovskii', usuario: 'asbey' },
+  { nombre: 'Geronimo Giqueaux', usuario: 'ggiqueaux' },
+  { nombre: 'Robert Anasch', usuario: 'diesektion' },
+  { nombre: 'Tijana Drndarski', usuario: 'izgubljenausvemiru' },
+  { nombre: 'Ahmet Yüksek', usuario: 'ahmetyuksek' },
+  { nombre: 'Mary Skrynnikova', usuario: 'mary_skr' },
+  { nombre: 'Sandra Seitamaa', usuario: 'seitamaaphotography' },
+  { nombre: 'Fiona Murray-deGraaff', usuario: 'fionamurrayphoto' },
+  { nombre: 'Jen Theodore', usuario: 'jentheodore' },
+  { nombre: 'Andrey Soldatov', usuario: 'andrilliardbond' },
+  { nombre: 'Ayla Meinberg', usuario: 'aylameinberg' },
+  { nombre: 'Jarek Šedý', usuario: 'jareksedy' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'
@@ -200,30 +241,32 @@ export default function Landing() {
             Aviso Legal completo
           </Link>
 
-          <p className="mt-8 text-[11px] leading-relaxed text-white/50">
-            <span>Fotografías:</span>{' '}
-            {CREDITOS.map((c, i) => (
-              <span key={c.usuario}>
-                <a
-                  href={`https://unsplash.com/@${c.usuario}?${UTM}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-white/25 underline-offset-2 hover:text-white"
-                >
-                  {c.nombre}
-                </a>
-                {i < CREDITOS.length - 1 ? ', ' : ' · '}
-              </span>
-            ))}
-            <a
-              href={`https://unsplash.com/?${UTM}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-white/25 underline-offset-2 hover:text-white"
-            >
-              Unsplash
-            </a>
-          </p>
+          <details className="mt-8 text-[11px] leading-relaxed text-white/50">
+            <summary className={`cursor-pointer select-none transition hover:text-white ${FOCO}`}>Créditos de las fotografías</summary>
+            <p className="mt-2">
+              {CREDITOS.map(c => (
+                <span key={c.usuario}>
+                  <a
+                    href={`https://unsplash.com/@${c.usuario}?${UTM}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-white/25 underline-offset-2 hover:text-white"
+                  >
+                    {c.nombre}
+                  </a>
+                  {', '}
+                </span>
+              ))}
+              <a
+                href={`https://unsplash.com/?${UTM}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/25 underline-offset-2 hover:text-white"
+              >
+                Unsplash
+              </a>
+            </p>
+          </details>
         </div>
       </footer>
     </main>
