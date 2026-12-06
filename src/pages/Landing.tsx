@@ -5,7 +5,7 @@ import { LIMITES } from '../lib/planUtils'
 import SelectorIdioma from '../components/SelectorIdioma'
 
 // Fotografías de Unsplash, recortadas y con un mismo tono para que formen una serie.
-// Se sirven desde /public/portada (nunca desde servicios externos).
+// Se sirven desde /public/portada y /public/fotos (nunca desde servicios externos).
 const HERRAMIENTAS = [
   { ruta: '/tarot', nombre: 'Tarot', detalle: 'Cartas y símbolos', foto: '/portada/tarot.webp' },
   { ruta: '/iching', nombre: 'I Ching', detalle: 'El libro de los cambios', foto: '/portada/iching.webp' },
@@ -33,6 +33,11 @@ const CREDITOS = [
   { nombre: 'Håkan Sundblad', usuario: 'hakansundblad' },
   { nombre: 'The Cleveland Museum of Art', usuario: 'clevelandart' },
   { nombre: 'Louis Maniquet', usuario: 'louis_mna' },
+  { nombre: 'Daniel Carmona', usuario: 'danicarber' },
+  { nombre: 'Billy Pasco', usuario: 'billy_pasco' },
+  { nombre: 'Prophsee Journals', usuario: 'prophsee' },
+  { nombre: 'Marc Sendra Martorell', usuario: 'marcsm' },
+  { nombre: 'Daniel Olah', usuario: 'danesduet' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'
