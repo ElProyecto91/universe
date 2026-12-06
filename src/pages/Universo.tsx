@@ -1,4 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import '@fontsource/cormorant-garamond/latin-500.css'
+import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import { getCartaDiaria } from '../lib/motores/tarotDiario'
 import { getFaseLunar } from '../lib/motores/luna'
 import { getSignoSolar } from '../lib/motores/horoscopo'
@@ -10,10 +13,55 @@ import { supabase } from '../lib/supabase'
 import { localeActual } from '../i18n/motor'
 import SelectorIdioma from '../components/SelectorIdioma'
 
+const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8980A]'
+const TARJETA = 'rounded-3xl border border-white/15 bg-[#0d0015]'
+const ETIQUETA = 'text-xs font-medium uppercase tracking-[0.3em] text-[#C8980A]'
+
+const SIMBOLOS_SIGNOS: Record<string, string> = {
+  Aries: '♈', Tauro: '♉', Géminis: '♊', Cáncer: '♋',
+  Leo: '♌', Virgo: '♍', Libra: '♎', Escorpio: '♏',
+  Sagitario: '♐', Capricornio: '♑', Acuario: '♒', Piscis: '♓',
+}
+
+/** Iconos de línea propios (en lugar de emojis, que cada móvil dibuja a su manera). */
+const ICONOS: Record<string, ReactNode> = {
+  carta: <><rect x="6" y="3" width="12" height="18" rx="2" /><circle cx="12" cy="12" r="2.4" /></>,
+  horoscopo: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.5" /><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4" /></>,
+  luna: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
+  mix: <><circle cx="9" cy="12" r="5.5" /><circle cx="15" cy="12" r="5.5" /></>,
+  brillo: <path d="M12 3c.7 5.3 3.7 8.3 9 9-5.3.7-8.3 3.7-9 9-.7-5.3-3.7-8.3-9-9 5.3-.7 8.3-3.7 9-9z" />,
+  diario: <><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" /></>,
+  transitos: <><circle cx="12" cy="12" r="4" /><ellipse cx="12" cy="12" rx="9.5" ry="3.2" transform="rotate(-20 12 12)" /></>,
+  cristal: <><path d="M6 4h12l3 5-9 11L3 9z" /><path d="M3 9h18M9 4l-1.5 5L12 20M15 4l1.5 5L12 20" /></>,
+}
+
+function Icono({ nombre, className = 'h-6 w-6' }: { nombre: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      {ICONOS[nombre]}
+    </svg>
+  )
+}
+
+const ACCESOS_RAPIDOS = [
+  { icono: 'carta', label: 'Carta del Día', ruta: '/tarot-diario' },
+  { icono: 'horoscopo', label: 'Horóscopo', ruta: '/horoscopo' },
+  { icono: 'luna', label: 'Luna', ruta: '/luna' },
+  { icono: 'mix', label: 'Oracle Mix', ruta: '/oracle-mix' },
+  { icono: 'brillo', label: 'Afirmaciones', ruta: '/afirmaciones' },
+  { icono: 'diario', label: 'Diario', ruta: '/diario' },
+  { icono: 'transitos', label: 'Tránsitos', ruta: '/transitos' },
+  { icono: 'cristal', label: 'Cristales', ruta: '/cristales' },
+]
+
+function leer(clave: string): string | null {
+  try { return localStorage.getItem(clave) } catch { return null }
+}
+
 export default function Universo() {
-  const nombre = localStorage.getItem('nombre') || 'Viajero'
-  const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
-  const signo = localStorage.getItem('signo') || getSignoSolar(fechaNacimiento)
+  const nombre = leer('nombre') || 'Viajero'
+  const fechaNacimiento = leer('fechaNacimiento') || '1991-08-15'
+  const signo = leer('signo') || getSignoSolar(fechaNacimiento)
   const carta = getCartaDiaria()
   const faseLunar = getFaseLunar()
   const afirmacion = getAfirmacionDelDia(signo)
@@ -21,30 +69,7 @@ export default function Universo() {
   const [racha, setRacha] = useState<number | null>(null)
   const [esPremium, setEsPremium] = useState(false)
 
-  const SIMBOLOS_SIGNOS: Record<string, string> = {
-    Aries: '♈', Tauro: '♉', Géminis: '♊', Cáncer: '♋',
-    Leo: '♌', Virgo: '♍', Libra: '♎', Escorpio: '♏',
-    Sagitario: '♐', Capricornio: '♑', Acuario: '♒', Piscis: '♓',
-  }
-
   const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
-
-  const bgStyle = {
-    backgroundImage: 'url(/fondo-estrellas.webp)',
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-  }
-
-  const ACCESOS_RAPIDOS = [
-    { icono: '🃏', label: 'Carta del Día', ruta: '/tarot-diario' },
-    { icono: '📊', label: 'Horóscopo', ruta: '/horoscopo' },
-    { icono: '🌙', label: 'Luna', ruta: '/luna' },
-    { icono: '🔮', label: 'Oracle Mix', ruta: '/oracle-mix' },
-    { icono: '✨', label: 'Afirmaciones', ruta: '/afirmaciones' },
-    { icono: '📖', label: 'Diario', ruta: '/diario' },
-    { icono: '🪐', label: 'Tránsitos', ruta: '/transitos' },
-    { icono: '💎', label: 'Cristales', ruta: '/cristales' },
-  ]
 
   // Cargar racha de días y plan
   useEffect(() => {
@@ -90,193 +115,198 @@ export default function Universo() {
 
       setRacha(rachaActual)
     }
-    cargar()
+    cargar().catch(() => { /* sin red o sin sesión: la pantalla funciona igual */ })
   }, [])
 
   return (
-    <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
-      <div className="absolute inset-0 bg-black/75" />
+    <div className="relative isolate min-h-screen overflow-x-clip bg-[#0d0015] text-white">
 
-      <div className="relative z-10 w-full max-w-sm mx-auto flex flex-col px-4 py-8 gap-6">
+      {/* Foto del cielo: se funde con el fondo hacia abajo */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[26rem]">
+        <img
+          src="/portada/cielo-720.webp"
+          srcSet="/portada/cielo-720.webp 720w, /portada/cielo-1280.webp 1280w"
+          sizes="100vw"
+          width={1280}
+          height={1707}
+          alt=""
+          className="h-full w-full object-cover object-[30%_40%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0d0015]/55 via-[#0d0015]/25 to-[#0d0015]" />
+      </div>
 
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-white/50 text-xs first-letter:uppercase">{hoy}</p>
-            <p className="text-white text-xl font-bold">Hola, {nombre} ✨</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <SelectorIdioma compacto />
-            <button
-              onClick={() => window.location.href = '/guia'}
-              className="bg-purple-600/40 border border-purple-400/50 rounded-full px-4 py-2 text-purple-300 text-xs font-semibold"
-            >
-              Guía IA
-            </button>
-            <button
-              onClick={() => window.location.href = '/perfil'}
-              className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-base hover:bg-white/20 transition"
-            >
-              {nombre.charAt(0).toUpperCase()}
-            </button>
-          </div>
+      <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] md:max-w-3xl">
+
+        {/* Cabecera */}
+        <header className="flex flex-wrap items-center justify-end gap-2">
+          <SelectorIdioma compacto />
+          <Link
+            to="/guia"
+            className={`whitespace-nowrap rounded-full border border-purple-500/50 bg-[#0d0015] px-4 py-2 text-xs font-semibold text-purple-300 transition hover:text-white ${FOCO}`}
+          >
+            Guía IA
+          </Link>
+          <Link
+            to="/perfil"
+            aria-label="Mi perfil"
+            className={`flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0d0015] text-sm text-white transition hover:border-purple-500/50 ${FOCO}`}
+          >
+            <span aria-hidden="true" translate="no">{nombre.charAt(0).toUpperCase()}</span>
+          </Link>
+        </header>
+
+        <div className="mb-2 mt-12">
+          <p className="text-sm text-white [text-shadow:0_1px_12px_rgba(13,0,21,0.95)] first-letter:uppercase">{hoy}</p>
+          <h1 className="mt-2 break-words font-display text-[clamp(2.25rem,10vw,3rem)] font-medium italic leading-[1.08] text-white [text-shadow:0_2px_28px_rgba(13,0,21,0.95)]">
+            Hola, {nombre}
+          </h1>
         </div>
 
         {/* Racha de días */}
         {racha !== null && racha > 0 && (
-          <div className="bg-amber-500/15 border border-amber-400/30 rounded-2xl p-3 backdrop-blur flex items-center gap-3">
-            <span className="text-2xl">🔥</span>
+          <div className="flex items-center gap-3 rounded-3xl border border-[#C8980A]/50 bg-[#0d0015] p-4">
             <div>
-              <p className="text-amber-300 text-sm font-semibold">
+              <p className="text-sm font-semibold text-[#C8980A]">
                 {racha} {racha === 1 ? 'día' : 'días'} seguidos
               </p>
-              <p className="text-white/50 text-xs">Mantén tu racha espiritual</p>
+              <p className="mt-0.5 text-xs text-white/50">Mantén tu racha espiritual</p>
             </div>
-            {racha >= 7 && <span className="ml-auto text-amber-400 text-xs font-bold">🏆 Semana</span>}
-            {racha >= 30 && <span className="ml-auto text-amber-400 text-xs font-bold">👑 Mes</span>}
+            {racha >= 30
+              ? <span className="ml-auto text-xs font-semibold text-[#C8980A]">👑 Mes</span>
+              : racha >= 7 && <span className="ml-auto text-xs font-semibold text-[#C8980A]">🏆 Semana</span>}
           </div>
         )}
 
         {/* Banner premium si es free */}
         {!esPremium && (
-          <button
-            onClick={() => window.location.href = '/premium'}
-            className="bg-gradient-to-r from-purple-900/60 to-pink-900/60 border border-purple-400/30 rounded-2xl p-4 text-left flex items-center gap-3"
+          <Link
+            to="/premium"
+            className={`flex items-center gap-3 rounded-3xl border border-purple-500/50 bg-[#0d0015] p-4 text-left transition hover:border-purple-400 ${FOCO}`}
           >
-            <span className="text-2xl">✨</span>
+            <Icono nombre="brillo" className="h-6 w-6 flex-shrink-0 text-[#C8980A]" />
             <div className="flex-1">
-              <p className="text-white font-semibold text-sm">Descubre Semitua Premium</p>
-              <p className="text-purple-300/70 text-xs">Más consultas con IA y todas las herramientas · desde €4,17/mes</p>
+              <p className="text-sm font-semibold text-white">Descubre Semitua Premium</p>
+              <p className="mt-0.5 text-xs text-purple-300">Más consultas con IA y todas las herramientas · desde €4,17/mes</p>
             </div>
-            <span className="text-purple-300/50">›</span>
-          </button>
+            <span aria-hidden="true" className="text-purple-300">›</span>
+          </Link>
         )}
 
         {/* Alerta retrógrado */}
         {retrogradosActivos.length > 0 && (
-          <div className="bg-amber-500/15 border border-amber-500/30 rounded-2xl p-3 backdrop-blur">
-            <p className="text-amber-300 text-xs font-semibold">
-              ⚠️ {retrogradosActivos.map(r => `${r.planeta} Retrógrado`).join(' · ')}
+          <div className="rounded-2xl border border-[#C8980A]/50 bg-[#0d0015] p-4">
+            <p className="text-sm font-semibold text-[#C8980A]">
+              {retrogradosActivos.map(r => `${r.planeta} Retrógrado`).join(' · ')}
             </p>
-            <p className="text-white/50 text-xs mt-0.5">{retrogradosActivos[0]?.consejo}</p>
+            <p className="mt-1 text-xs leading-relaxed text-white/50">{retrogradosActivos[0]?.consejo}</p>
           </div>
         )}
 
-        {/* Carta del día */}
-        <button
-          onClick={() => window.location.href = '/tarot-diario'}
-          className="bg-white/8 border border-white/20 rounded-3xl p-5 backdrop-blur text-left hover:bg-white/12 transition"
-          style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
-        >
-          <p className="text-purple-300 text-xs tracking-widest uppercase mb-2">Carta del día</p>
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-20 rounded-lg overflow-hidden flex-shrink-0"
-              style={{ boxShadow: '0 0 15px rgba(192,132,252,0.3)' }}>
-              <img
-                src={getImagenCarta(carta.nombre)}
-                alt={carta.nombre}
-                className="w-full h-full object-cover"
-                crossOrigin="anonymous"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = 'https://www.sacred-texts.com/tarot/pkt/img/ar01.jpg'
-                }}
-              />
+        {/* Carta del día + afirmación */}
+        <div className="flex flex-col gap-4 md:grid md:grid-cols-2">
+          <Link
+            to="/tarot-diario"
+            className={`${TARJETA} flex flex-wrap items-center gap-5 p-5 text-left transition hover:border-purple-500/50 ${FOCO}`}
+          >
+            <img
+              src={getImagenCarta(carta.nombre)}
+              alt={carta.nombre}
+              width={400}
+              height={686}
+              decoding="async"
+              className="h-32 w-auto flex-shrink-0 rounded-xl border border-white/15 object-cover"
+              style={{ boxShadow: '0 0 24px rgba(168,85,247,0.3)' }}
+            />
+            <div className="min-w-[11rem] flex-1">
+              <h2 className={ETIQUETA}>Carta del día</h2>
+              <p className="mt-2 break-words font-display text-2xl font-medium leading-tight text-white">{carta.nombre}</p>
+              <p className="mt-1 text-xs text-white/50">{carta.keywords}</p>
+              <p className="mt-3 text-sm text-purple-300">Ver interpretación →</p>
             </div>
-            <div>
-              <p className="text-white font-bold text-lg">{carta.nombre}</p>
-              <p className="text-white/50 text-xs mt-1">{carta.keywords}</p>
-              <p className="text-purple-300 text-xs mt-2">Ver interpretación →</p>
-            </div>
-          </div>
-        </button>
+          </Link>
 
-        {/* Afirmación del día */}
-        <div className="bg-purple-600/20 border border-purple-400/30 rounded-2xl p-4 backdrop-blur">
-          <p className="text-purple-300 text-xs tracking-widest uppercase mb-2">Afirmación · {signo}</p>
-          <p className="text-white text-sm leading-relaxed italic">"{afirmacion}"</p>
+          <div className={`${TARJETA} flex flex-col justify-center p-5`}>
+            <h2 className={ETIQUETA}>Afirmación · {signo}</h2>
+            <p className="mt-3 font-display text-2xl font-medium italic leading-snug text-white">“{afirmacion}”</p>
+          </div>
         </div>
 
-        {/* Luna y Signo */}
+        {/* Luna y signo */}
         <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => window.location.href = '/luna'}
-            className="bg-white/8 border border-white/20 rounded-2xl p-4 backdrop-blur text-center hover:bg-white/12 transition"
-            style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
+          <Link
+            to="/luna"
+            className={`rounded-2xl border border-white/15 bg-[#0d0015] p-4 text-center transition hover:border-purple-500/50 ${FOCO}`}
           >
-            <p className="text-3xl mb-1">{faseLunar.simbolo}</p>
-            <p className="text-white font-semibold text-sm">{faseLunar.nombre}</p>
-            <p className="text-white/40 text-xs mt-0.5">
+            <p className="text-3xl" aria-hidden="true">{faseLunar.simbolo}</p>
+            <p className="mt-2 text-sm font-semibold text-white">{faseLunar.nombre}</p>
+            <p className="mt-0.5 text-xs text-white/50">
               {faseLunar.diasHastaLunaLlena > 0
                 ? `${faseLunar.diasHastaLunaLlena}d para luna llena`
                 : '¡Luna llena hoy!'}
             </p>
-          </button>
-          <button
-            onClick={() => window.location.href = '/horoscopo'}
-            className="bg-white/8 border border-white/20 rounded-2xl p-4 backdrop-blur text-center hover:bg-white/12 transition"
-            style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
+          </Link>
+          <Link
+            to="/horoscopo"
+            className={`rounded-2xl border border-white/15 bg-[#0d0015] p-4 text-center transition hover:border-purple-500/50 ${FOCO}`}
           >
-            <p className="text-3xl mb-1" style={{ fontFamily: 'serif' }}>
-              {SIMBOLOS_SIGNOS[signo] || '♌'}
+            <p className="font-display text-4xl leading-none text-[#C8980A]" aria-hidden="true">
+              {(SIMBOLOS_SIGNOS[signo] || '♌') + '︎'}
             </p>
-            <p className="text-white font-semibold text-sm">{signo}</p>
-            <p className="text-white/40 text-xs mt-0.5">Tu horóscopo →</p>
-          </button>
+            <p className="mt-2 text-sm font-semibold text-white">{signo}</p>
+            <p className="mt-0.5 text-xs text-white/50">Tu horóscopo →</p>
+          </Link>
         </div>
 
         {/* Accesos rápidos */}
-        <div>
-          <p className="text-white/60 text-xs tracking-widest uppercase mb-3">Accesos rápidos</p>
-          <div className="grid grid-cols-4 gap-2">
+        <section className="mt-2">
+          <h2 className={`${ETIQUETA} mb-3`}>Accesos rápidos</h2>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2">
             {ACCESOS_RAPIDOS.map(item => (
-              <button
+              <Link
                 key={item.ruta}
-                onClick={() => window.location.href = item.ruta}
-                className="bg-white/8 border border-white/20 rounded-2xl py-3 flex flex-col items-center gap-1 hover:bg-white/15 transition backdrop-blur"
-                style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
+                to={item.ruta}
+                className={`flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0d0015] px-4 py-3.5 transition hover:border-purple-500/50 ${FOCO}`}
               >
-                <span className="text-xl">{item.icono}</span>
-                <span className="text-white/60 text-xs leading-tight text-center">{item.label}</span>
-              </button>
+                <Icono nombre={item.icono} className="h-6 w-6 flex-shrink-0 text-[#C8980A]" />
+                <span className="min-w-0 break-words text-sm text-white">{item.label}</span>
+              </Link>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Explorar */}
-        <button
-          onClick={() => window.location.href = '/tradiciones'}
-          className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-5 rounded-full hover:opacity-90 transition"
-          style={{ boxShadow: '0 0 20px rgba(139,92,246,0.4)' }}
+        <Link
+          to="/tradiciones"
+          className={`mt-2 flex w-full items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-5 text-base font-medium text-white transition hover:brightness-110 ${FOCO}`}
         >
-          Explorar más de 50 tradiciones espirituales
-        </button>
+          <span>Explorar más de 50 tradiciones espirituales</span>
+          <span aria-hidden="true">→</span>
+        </Link>
 
         {/* Consulta un experto */}
-        <button
-          onClick={() => window.location.href = '/expertos'}
-          className="bg-white/8 border border-white/20 rounded-3xl p-5 backdrop-blur text-left hover:bg-white/12 transition"
-          style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-white font-semibold">Consulta con un Experto</p>
-              <p className="text-white/50 text-xs mt-1">Tarotistas y astrólogos reales · Chat en tiempo real</p>
-            </div>
-            <span className="text-purple-300 text-lg ml-3">›</span>
+        <Link
+          to="/expertos"
+          className={`${TARJETA} flex items-center justify-between gap-3 p-5 text-left transition hover:border-purple-500/50 ${FOCO}`}
+        >
+          <div>
+            <p className="font-display text-2xl font-medium leading-tight text-white">Consulta con un Experto</p>
+            <p className="mt-1 text-xs text-white/50">Tarotistas y astrólogos reales · Chat en tiempo real</p>
           </div>
-        </button>
+          <span aria-hidden="true" className="text-xl text-purple-300">›</span>
+        </Link>
 
-        {/* Footer */}
-        <div className="flex justify-center gap-6 text-white/60 text-xs">
-          <button onClick={() => window.location.href = '/perfil'} className="hover:text-white transition">Mi perfil</button>
-          <button onClick={() => window.location.href = '/historial'} className="hover:text-white transition">Historial</button>
-          <button onClick={() => window.location.href = '/diario'} className="hover:text-white transition">Diario</button>
-          <button onClick={() => window.location.href = '/legal'} className="hover:text-white transition">Legal</button>
+        {/* Pie */}
+        <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/50">
+          <Link to="/perfil" className={`transition hover:text-white ${FOCO}`}>Mi perfil</Link>
+          <Link to="/historial" className={`transition hover:text-white ${FOCO}`}>Historial</Link>
+          <Link to="/diario" className={`transition hover:text-white ${FOCO}`}>Diario</Link>
+          <Link to="/legal" className={`transition hover:text-white ${FOCO}`}>Legal</Link>
         </div>
 
-      </div>
+      </main>
 
       {/* PWA Install Prompt */}
       <PWAInstallPrompt />
     </div>
   )
-} 
+}
