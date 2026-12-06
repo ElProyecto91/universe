@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { cargaPerezosa } from './lib/cargaPerezosa'
 import { aplicarSeo } from './lib/seo'
+import { aplicarVersionNuevaAlNavegar } from './lib/actualizacion'
 import { EVENTO_IDIOMA_LISTO } from './i18n/motor'
 import Landing from './pages/Landing'
 import PuertaPlan from './components/PuertaPlan'
@@ -92,10 +93,23 @@ function SeoRuta() {
   return null
 }
 
+// Si hay una versión nueva de la app esperando, se aplica al cambiar de pantalla (nunca a mitad de una lectura)
+function ActualizarAlNavegar() {
+  const { pathname } = useLocation()
+  const anterior = useRef(pathname)
+  useEffect(() => {
+    if (anterior.current === pathname) return
+    anterior.current = pathname
+    aplicarVersionNuevaAlNavegar()
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <SeoRuta />
+      <ActualizarAlNavegar />
       <CookieBanner />
       <Suspense fallback={<div className="min-h-screen" style={{ backgroundColor: '#0d0015' }} />}>
         <Routes>
