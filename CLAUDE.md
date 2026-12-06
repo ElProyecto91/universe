@@ -31,6 +31,7 @@ scripts/                         i18n.mjs (herramienta de traducción) e i18n-au
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, AvisoFalloIA, etc.
 public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
 public/portada/                  Fotos de la portada (Unsplash), recortadas y con un mismo tono. Los créditos van en Landing.tsx.
+public/fotos/                    Fotos por herramienta (Unsplash), 4:5, 520×650 WebP y con el mismo tono. Créditos en Landing.tsx.
 assets-src/                      Originales en alta resolución (tarot y fondo). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```

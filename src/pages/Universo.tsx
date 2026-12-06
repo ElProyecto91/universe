@@ -23,35 +23,26 @@ const SIMBOLOS_SIGNOS: Record<string, string> = {
   Sagitario: '♐', Capricornio: '♑', Acuario: '♒', Piscis: '♓',
 }
 
-/** Iconos de línea propios (en lugar de emojis, que cada móvil dibuja a su manera). */
-const ICONOS: Record<string, ReactNode> = {
-  carta: <><rect x="6" y="3" width="12" height="18" rx="2" /><circle cx="12" cy="12" r="2.4" /></>,
-  horoscopo: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.5" /><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4" /></>,
-  luna: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
-  mix: <><circle cx="9" cy="12" r="5.5" /><circle cx="15" cy="12" r="5.5" /></>,
-  brillo: <path d="M12 3c.7 5.3 3.7 8.3 9 9-5.3.7-8.3 3.7-9 9-.7-5.3-3.7-8.3-9-9 5.3-.7 8.3-3.7 9-9z" />,
-  diario: <><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" /></>,
-  transitos: <><circle cx="12" cy="12" r="4" /><ellipse cx="12" cy="12" rx="9.5" ry="3.2" transform="rotate(-20 12 12)" /></>,
-  cristal: <><path d="M6 4h12l3 5-9 11L3 9z" /><path d="M3 9h18M9 4l-1.5 5L12 20M15 4l1.5 5L12 20" /></>,
-}
-
-function Icono({ nombre, className = 'h-6 w-6' }: { nombre: string; className?: string }) {
+/** Destello dorado del banner Premium (icono de línea propio: los emojis cambian de aspecto según el móvil). */
+function Destello({ className = 'h-6 w-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      {ICONOS[nombre]}
+      <path d="M12 3c.7 5.3 3.7 8.3 9 9-5.3.7-8.3 3.7-9 9-.7-5.3-3.7-8.3-9-9 5.3-.7 8.3-3.7 9-9z" />
     </svg>
   )
 }
 
+// Fotografías de Unsplash con el mismo tono que las de la portada. Se sirven desde /public
+// (/portada y /fotos); los créditos van en Landing.tsx.
 const ACCESOS_RAPIDOS = [
-  { icono: 'carta', label: 'Carta del Día', ruta: '/tarot-diario' },
-  { icono: 'horoscopo', label: 'Horóscopo', ruta: '/horoscopo' },
-  { icono: 'luna', label: 'Luna', ruta: '/luna' },
-  { icono: 'mix', label: 'Oracle Mix', ruta: '/oracle-mix' },
-  { icono: 'brillo', label: 'Afirmaciones', ruta: '/afirmaciones' },
-  { icono: 'diario', label: 'Diario', ruta: '/diario' },
-  { icono: 'transitos', label: 'Tránsitos', ruta: '/transitos' },
-  { icono: 'cristal', label: 'Cristales', ruta: '/cristales' },
+  { foto: '/portada/tarot.webp', label: 'Carta del Día', ruta: '/tarot-diario' },
+  { foto: '/fotos/horoscopo.webp', label: 'Horóscopo', ruta: '/horoscopo' },
+  { foto: '/portada/luna.webp', label: 'Luna', ruta: '/luna' },
+  { foto: '/portada/oraculos.webp', label: 'Oracle Mix', ruta: '/oracle-mix' },
+  { foto: '/fotos/afirmaciones.webp', label: 'Afirmaciones', ruta: '/afirmaciones' },
+  { foto: '/fotos/diario.webp', label: 'Diario', ruta: '/diario' },
+  { foto: '/fotos/transitos.webp', label: 'Tránsitos', ruta: '/transitos' },
+  { foto: '/fotos/cristales.webp', label: 'Cristales', ruta: '/cristales' },
 ]
 
 function leer(clave: string): string | null {
@@ -183,7 +174,7 @@ export default function Universo() {
             to="/premium"
             className={`flex items-center gap-3 rounded-3xl border border-purple-500/50 bg-[#0d0015] p-4 text-left transition hover:border-purple-400 ${FOCO}`}
           >
-            <Icono nombre="brillo" className="h-6 w-6 flex-shrink-0 text-[#C8980A]" />
+            <Destello className="h-6 w-6 flex-shrink-0 text-[#C8980A]" />
             <div className="flex-1">
               <p className="text-sm font-semibold text-white">Descubre Semitua Premium</p>
               <p className="mt-0.5 text-xs text-purple-300">Más consultas con IA y todas las herramientas · desde €4,17/mes</p>
@@ -260,18 +251,33 @@ export default function Universo() {
         {/* Accesos rápidos */}
         <section className="mt-2">
           <h2 className={`${ETIQUETA} mb-3`}>Accesos rápidos</h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2">
-            {ACCESOS_RAPIDOS.map(item => (
-              <Link
-                key={item.ruta}
-                to={item.ruta}
-                className={`flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0d0015] px-4 py-3.5 transition hover:border-purple-500/50 ${FOCO}`}
-              >
-                <Icono nombre={item.icono} className="h-6 w-6 flex-shrink-0 text-[#C8980A]" />
-                <span className="min-w-0 break-words text-sm text-white">{item.label}</span>
-              </Link>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-3 pb-7 md:grid-cols-4">
+            {ACCESOS_RAPIDOS.map((item, i) => (
+              <li key={item.ruta} className={i % 2 ? 'translate-y-6' : ''}>
+                <Link
+                  to={item.ruta}
+                  className={`group relative block aspect-[4/5] overflow-hidden rounded-2xl border border-white/15 bg-[#0d0015] ${FOCO}`}
+                >
+                  <img
+                    src={item.foto}
+                    width={520}
+                    height={650}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0d0015] from-5% via-[#0d0015]/30 via-50% to-transparent" />
+                  <span aria-hidden="true" className="absolute left-3 top-3 font-display text-lg italic text-[#C8980A] [text-shadow:0_1px_8px_rgba(13,0,21,0.95)]">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="absolute inset-x-0 bottom-0 p-3 font-display text-[1.35rem] font-medium leading-tight text-white [hyphens:auto] [overflow-wrap:anywhere]">
+                    {item.label}
+                  </h3>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
         {/* Explorar */}
