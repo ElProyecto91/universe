@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -110,12 +110,11 @@ export default function TibetanMo() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('Manjushri guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'Manjushri guarda silencio. Inténtalo de nuevo.')
         return
       }
 
       setInterpretacion(result.texto)
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -128,7 +127,7 @@ export default function TibetanMo() {
       }
     } catch (err) {
       console.error('[TibetanMo]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -296,7 +295,7 @@ export default function TibetanMo() {
                 <Compartir
                   titulo={`Mo Tibetano · ${resultado.silaba1}-${resultado.silaba2}`}
                   texto={`${resultado.silaba1} · ${resultado.silaba2}\n${resultado.combinacion.energia}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'TibetanMo', 'Manjushri']}
+                  hashtags={['Semitua', 'TibetanMo', 'Manjushri']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-indigo-950 to-purple-900 text-white font-semibold py-4 rounded-full hover:opacity-90 transition border border-purple-800/50">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-purple-700/60 text-sm py-2">Nueva consulta</button>

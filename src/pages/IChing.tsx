@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { limpiarMarkdown } from '../components/TextoIA'
 import { HEXAGRAMAS, lanzarMonedas, lineasAHexagrama } from '../lib/motores/iching'
 import Compartir from '../components/Compartir'
-import Paywall from '../components/Paywall'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -110,11 +109,11 @@ export default function IChing() {
   const [errorMsg, setErrorMsg] = useState('')
   const nombre = localStorage.getItem('nombre') || 'viajero'
 
-  const { esPremium, userId } = useUserPlan()
+  const { userId } = useUserPlan()
   useAnalytics('iching')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -172,9 +171,6 @@ Tema: ${hexData.tema}
     <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
       <div className="absolute inset-0 bg-black/75" />
 
-      {!esPremium && fase === 'pregunta' && (
-        <Paywall motivo="herramienta" herramienta="I Ching · El Libro de los Cambios" />
-      )}
 
       <div className="relative z-10 w-full max-w-sm mx-auto flex flex-col px-6 py-10 gap-6">
         <div className="flex items-center">
@@ -260,7 +256,7 @@ Tema: ${hexData.tema}
                 <Compartir
                   titulo={`Mi consulta al I Ching: ${resultado.hexData.nombre}`}
                   texto={interpretacion}
-                  hashtags={['IChing', 'Universe', 'Sabiduria', 'China']} />
+                  hashtags={['IChing', 'Semitua', 'Sabiduria', 'China']} />
               </>
             )}
 

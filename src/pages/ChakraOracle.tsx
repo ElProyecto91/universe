@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -227,12 +227,11 @@ export default function ChakraOracle() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El chakra guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El chakra guarda silencio. Inténtalo de nuevo.')
         return
       }
 
       setInterpretacion(result.texto)
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -245,7 +244,7 @@ export default function ChakraOracle() {
       }
     } catch (err) {
       console.error('[ChakraOracle]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -352,7 +351,7 @@ export default function ChakraOracle() {
                 <Compartir
                   titulo={`Chakra Oracle · ${chakra.nombreSanscrito}`}
                   texto={`${chakra.nombreSanscrito} · ${chakra.simbolismo}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'ChakraOracle', chakra.nombreSanscrito]}
+                  hashtags={['Semitua', 'ChakraOracle', chakra.nombreSanscrito]}
                 />
                 <button
                   onClick={() => navigate('/guia')}

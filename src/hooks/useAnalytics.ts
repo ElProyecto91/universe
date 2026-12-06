@@ -1,11 +1,13 @@
 // src/hooks/useAnalytics.ts
 // ============================================================
-// UNIVERSE — Hook de analíticas
-// Registra eventos de uso en analytics_eventos
-// Compatible con RGPD — sin contenido personal ni IP
+// Semitua — Hook de analíticas
+// Registra eventos de uso en analytics_eventos.
+// Compatible con RGPD: sin contenido personal y sin enviar la IP a terceros (el país se deduce
+// del idioma del navegador, no de una consulta externa).
 // ============================================================
 
 import { supabase } from '../lib/supabase'
+import { analiticasPermitidas } from '../lib/consentimiento'
 
 // Generar o recuperar session_id anónimo
 function getSessionId(): string {
@@ -46,18 +48,11 @@ function getRangoEdad(fechaNacimiento: string): string {
   return '55+'
 }
 
-// Obtener país por IP (usando API gratuita, sin almacenar IP)
-let paisCache: string | null = null
-async function getPais(): Promise<string> {
-  if (paisCache) return paisCache
-  try {
-    const res = await fetch('https://ipapi.co/country/', { signal: AbortSignal.timeout(2000) })
-    if (res.ok) {
-      paisCache = (await res.text()).trim()
-      return paisCache
-    }
-  } catch { /* silencioso */ }
-  return ''
+// País aproximado: la región del idioma del navegador (es-MX → MX). No se consulta a ningún
+// tercero ni se usa la IP; si el idioma no trae región, queda vacío.
+function getPais(): string {
+  const m = /[-_]([A-Za-z]{2})$/.exec(navigator.language || '')
+  return m ? m[1].toUpperCase() : ''
 }
 
 // ── Tipos de eventos ─────────────────────────────────────────
@@ -70,7 +65,7 @@ type TipoEvento =
   | 'limite_alcanzado'
 
 interface RegistrarEventoParams {
-  evento: TipoEvento
+  evento?: TipoEvento
   herramienta?: string
   esPremium?: boolean
   desdCache?: boolean
@@ -81,12 +76,44 @@ interface RegistrarEventoParams {
   limiteAlcanzado?: boolean
   completoLectura?: boolean
   herramientaAnterior?: string
+
+  // Forma antigua, que aún usan varias páginas. Se traduce a la actual; el resto de campos
+  // sueltos (signo, user_id…) se ignoran: el usuario sale de la sesión.
+  accion?: string
+  desde_cache?: boolean
+  tiempo_respuesta_ms?: number
+  [otro: string]: unknown
 }
+
+// La tabla exige `evento` (NOT NULL): antes, las llamadas con `accion` fallaban sin avisar y
+// esos eventos no llegaban nunca.
+const ACCION_A_EVENTO: Record<string, string> = {
+  paywall_mostrado: 'paywall_alcanzado',
+}
+
+function nombreDeEvento(p: RegistrarEventoParams, desdeCache: boolean): string {
+  if (p.evento) return p.evento
+  if (p.accion === 'lectura_ia') return desdeCache ? 'lectura_cacheada' : 'lectura_completada'
+  if (p.accion) return (ACCION_A_EVENTO[p.accion] ?? p.accion).slice(0, 40)
+  return 'desconocido'
+}
+
+// Tope por pestaña: un bucle con un fallo no debe llenar la tabla
+const MAX_EVENTOS_POR_SESION = 300
+let eventosEnviados = 0
+let avisoFalloEmitido = false
 
 // ── Función principal ────────────────────────────────────────
 export async function registrarEvento(params: RegistrarEventoParams): Promise<void> {
   try {
-    const { data: { user } } = await supabase.auth.getUser()
+    // Sin consentimiento (sin decidir o «Solo necesarias») no se guarda ningún evento de uso
+    if (!analiticasPermitidas()) return
+    if (eventosEnviados >= MAX_EVENTOS_POR_SESION) return
+    eventosEnviados++
+
+    // La sesión se lee del almacenamiento local: getUser() hacía una llamada de red por evento
+    const { data: { session } } = await supabase.auth.getSession()
+    const userId = session?.user?.id ?? null
 
     // Datos del perfil del usuario
     const fechaNacimiento = localStorage.getItem('fechaNacimiento') || ''
@@ -100,40 +127,48 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
 
     const now = new Date()
 
-    // País (async, no bloqueante)
-    const pais = await getPais()
+    const desdeCache = params.desdCache ?? params.desde_cache ?? false
+    const evento = nombreDeEvento(params, desdeCache)
+    const tiempo = params.tiempoMs ?? params.tiempo_respuesta_ms
+    const esLectura = evento === 'lectura_completada' || evento === 'lectura_cacheada'
 
-    await supabase.from('analytics_eventos').insert({
-      user_id:              user?.id ?? null,
+    const { error } = await supabase.from('analytics_eventos').insert({
+      user_id:              userId,
       session_id:           getSessionId(),
       es_nuevo_usuario:     esNuevoUsuario,
       num_sesion:           numSesion,
       es_premium:           params.esPremium ?? false,
 
-      evento:               params.evento,
+      evento,
       herramienta:          params.herramienta ?? null,
       herramienta_anterior: params.herramientaAnterior ?? localStorage.getItem('universe_ultima_herramienta'),
 
-      desde_cache:          params.desdCache ?? false,
-      tiempo_ms:            params.tiempoMs ?? null,
+      desde_cache:          desdeCache,
+      tiempo_ms:            typeof tiempo === 'number' && Number.isFinite(tiempo) ? Math.round(tiempo) : null,
       modelo_ia:            params.modeloIa ?? null,
 
       valoracion:           params.valoracion ?? null,
-      llego_paywall:        params.llegoPaywall ?? false,
+      llego_paywall:        params.llegoPaywall ?? evento === 'paywall_alcanzado',
       limite_alcanzado:     params.limiteAlcanzado ?? false,
-      completo_lectura:     params.completoLectura ?? false,
+      completo_lectura:     params.completoLectura ?? esLectura,
 
       signo_zodiacal:       signo || null,
       rango_edad:           getRangoEdad(fechaNacimiento) || null,
       intencion:            intencion || null,
 
-      pais_iso:             pais || null,
+      pais_iso:             getPais() || null,
       dispositivo:          getDispositivo(),
       navegador:            getNavegador(),
       idioma:               navigator.language?.substring(0, 2) || null,
       hora_dia:             now.getUTCHours(),
       dia_semana:           now.getDay(),
     })
+
+    // Supabase no lanza: devuelve el fallo. Se avisa una vez por pestaña para que se vea en consola.
+    if (error && !avisoFalloEmitido) {
+      avisoFalloEmitido = true
+      console.warn('[analytics] no se pudo registrar el evento:', error.message)
+    }
 
     // Actualizar última herramienta visitada
     if (params.herramienta) {

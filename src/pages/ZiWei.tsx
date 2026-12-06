@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -279,7 +279,6 @@ export default function ZiWei() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
@@ -295,7 +294,7 @@ export default function ZiWei() {
       }
     } catch (err) {
       console.error('[ZiWei]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -452,7 +451,7 @@ export default function ZiWei() {
             <Compartir
               titulo={`Zi Wei: ${zodiaco.animal} de ${zodiaco.elemento} — ${PALACIOS[vidaPalacio].nombre}`}
               texto={interpretacion}
-              hashtags={['Universe', 'ZiWei', 'AstrologiaChina']}
+              hashtags={['Semitua', 'ZiWei', 'AstrologiaChina']}
             />
             <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
           </>

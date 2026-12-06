@@ -7,13 +7,17 @@ import Compartir from '../components/Compartir'
 import CtaUpsell from '../components/CtaUpsell'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
+import AvisoFalloIA from '../components/AvisoFalloIA'
+import { sePuedeReintentar } from '../lib/gemini'
 import { supabase, llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import { localeActual } from '../i18n/motor'
 
 export default function AstroDaily() {
   const [interpretacion, setInterpretacion] = useState('')
   const [cargando, setCargando] = useState(false)
   const [generado, setGenerado] = useState(false)
   const [fromCache, setFromCache] = useState(false)
+  const [fallo, setFallo] = useState<{ mensaje: string; reintentar: boolean } | null>(null)
 
   const { esPremium, userId } = useUserPlan()
   useAnalytics('astro-daily')
@@ -22,11 +26,11 @@ export default function AstroDaily() {
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const signo = getSignoSolar(fechaNacimiento)
   const mensajes = getMensajeDiario(signo)
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const fechaHoy = new Date().toISOString().split('T')[0]
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -35,26 +39,7 @@ export default function AstroDaily() {
     const t0 = Date.now()
     setCargando(true)
     setGenerado(true)
-
-    try {
-      const { data: cached } = await supabase
-        .from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', signo.toLowerCase())
-        .eq('fecha', fechaHoy)
-        .eq('tipo', 'astro-daily')
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(`${nombre}, ${cached.contenido}`)
-        setFromCache(true)
-        setCargando(false)
-        registrarEvento({ herramienta: 'astro-daily', accion: 'lectura_ia', desde_cache: true, tiempo_respuesta_ms: Date.now() - t0, signo, user_id: userId })
-        return
-      }
-    } catch (err) {
-      console.warn('[AstroDaily] Error caché:', err)
-    }
+    setFallo(null)
 
     const result = await llamarGemini({
       herramienta: 'astro-daily',
@@ -74,22 +59,20 @@ export default function AstroDaily() {
       ].join('\n'),
       userId,
       usarLite: true,
-      cacheable: false,
+      cacheable: true,
+      cacheExpiraHoras: 24,
       maxTokens: 800,
     })
 
     if (!result.error && result.texto) {
       const texto = limpiarMarkdown(`${nombre}, ${result.texto}`)
       setInterpretacion(texto)
-      setFromCache(false)
-      registrarEvento({ herramienta: 'astro-daily', accion: 'lectura_ia', desde_cache: false, tiempo_respuesta_ms: Date.now() - t0, signo, user_id: userId })
+      setFromCache(result.fromCache)
+      registrarEvento({ herramienta: 'astro-daily', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, signo, user_id: userId })
 
-      supabase.from('horoscopo_cache').insert({
-        signo: signo.toLowerCase(), fecha: fechaHoy, tipo: 'astro-daily',
-        contenido: result.texto, tokens_used: result.tokensUsados,
-      }).then(() => {})
     } else {
-      setInterpretacion('Las estrellas guardan silencio hoy. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: result.error || 'Las estrellas necesitan un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
     }
     setCargando(false)
   }
@@ -104,7 +87,7 @@ export default function AstroDaily() {
           <button onClick={() => window.location.href = '/universo'} className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Astro Daily</p>
-            <p className="text-purple-300 text-xs capitalize">{hoy}</p>
+            <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
 
@@ -151,20 +134,22 @@ export default function AstroDaily() {
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
+            ) : fallo ? (
+              <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
             ) : (
               <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{interpretacion}</p>
             )}
           </div>
         )}
 
-        {!cargando && interpretacion && (
+        {!cargando && interpretacion && !fallo && (
           <>
             <DisclaimerIA />
             <Valoracion herramienta="astro-daily" userId={userId} />
             <Compartir
               titulo={`Mi Astro Daily: ${signo} · ${hoy}`}
               texto={interpretacion}
-              hashtags={['AstroDaily', 'Universe', signo, 'Astrologia']} />
+              hashtags={['AstroDaily', 'Semitua', signo, 'Astrologia']} />
             {!esPremium && <CtaUpsell herramienta="guía astrológica" />}
           </>
         )}

@@ -7,6 +7,8 @@ import { getRetrogradosActivos } from '../lib/motores/transitos'
 import { getImagenCarta } from '../components/svg/TarotSVG'
 import PWAInstallPrompt from '../components/PWAInstallPrompt'
 import { supabase } from '../lib/supabase'
+import { localeActual } from '../i18n/motor'
+import SelectorIdioma from '../components/SelectorIdioma'
 
 export default function Universo() {
   const nombre = localStorage.getItem('nombre') || 'Viajero'
@@ -25,10 +27,10 @@ export default function Universo() {
     Sagitario: '♐', Capricornio: '♑', Acuario: '♒', Piscis: '♓',
   }
 
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -100,10 +102,11 @@ export default function Universo() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-white/50 text-xs capitalize">{hoy}</p>
+            <p className="text-white/50 text-xs first-letter:uppercase">{hoy}</p>
             <p className="text-white text-xl font-bold">Hola, {nombre} ✨</p>
           </div>
           <div className="flex items-center gap-2">
+            <SelectorIdioma compacto />
             <button
               onClick={() => window.location.href = '/guia'}
               className="bg-purple-600/40 border border-purple-400/50 rounded-full px-4 py-2 text-purple-300 text-xs font-semibold"
@@ -142,8 +145,8 @@ export default function Universo() {
           >
             <span className="text-2xl">✨</span>
             <div className="flex-1">
-              <p className="text-white font-semibold text-sm">Desbloquea UNIVERSE Premium</p>
-              <p className="text-purple-300/70 text-xs">55+ herramientas · IA ilimitada · desde €4,17/mes</p>
+              <p className="text-white font-semibold text-sm">Descubre Semitua Premium</p>
+              <p className="text-purple-300/70 text-xs">Más consultas con IA y todas las herramientas · desde €4,17/mes</p>
             </div>
             <span className="text-purple-300/50">›</span>
           </button>
@@ -245,7 +248,7 @@ export default function Universo() {
           className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-5 rounded-full hover:opacity-90 transition"
           style={{ boxShadow: '0 0 20px rgba(139,92,246,0.4)' }}
         >
-          Explorar 55+ tradiciones espirituales
+          Explorar más de 50 tradiciones espirituales
         </button>
 
         {/* Consulta un experto */}

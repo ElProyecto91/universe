@@ -1,7 +1,7 @@
 // src/pages/Bibliomancia.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -79,14 +79,13 @@ export default function Bibliomancia() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Bibliomancia · ${fechaHoy}`, contenido: `Pregunta: "${pregunta}"\nPasaje: "${pasaje}"\n\n${result.texto}`, metadatos: { pregunta, pasaje, fecha: fechaHoy, nombre } })
         }
-      } else { setErrorMsg('El libro guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Bibliomancia]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'El libro guarda silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[Bibliomancia]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 
@@ -147,7 +146,7 @@ export default function Bibliomancia() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Bibliomancia" texto={`"${pasaje}"\n\n${interpretacion}`} hashtags={['Universe', 'Bibliomancia']} />
+                <Compartir titulo="Bibliomancia" texto={`"${pasaje}"\n\n${interpretacion}`} hashtags={['Semitua', 'Bibliomancia']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('preguntar'); setInterpretacion(''); setPasaje(''); setPregunta(''); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva consulta</button>
               </>

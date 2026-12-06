@@ -41,7 +41,7 @@ export const HEXAGRAMAS = [
   { numero: 40, nombre: 'La Liberación', chino: '解', keywords: 'Alivio · Liberación · Movimiento', tema: 'La tensión se libera. Es tiempo de soltar lo que ya no sirve y avanzar.' },
   { numero: 41, nombre: 'La Disminución', chino: '損', keywords: 'Simplificación · Ofrenda · Esencia', tema: 'Reducir puede ser ganar. Simplifica y encuentra la esencia.' },
   { numero: 42, nombre: 'El Aumento', chino: '益', keywords: 'Abundancia · Generosidad · Crecimiento', tema: 'Tiempo de crecimiento y expansión. Actúa con generosidad y verás multiplicarse los frutos.' },
-  { numero: 43, nombre: 'El Breakthrough', chino: '夬', keywords: 'Resolución · Decisión · Claridad', tema: 'Es momento de hablar claro y resolver. La indecisión es el mayor enemigo ahora.' },
+  { numero: 43, nombre: 'La Irrupción', chino: '夬', keywords: 'Resolución · Decisión · Claridad', tema: 'Es momento de hablar claro y resolver. La indecisión es el mayor enemigo ahora.' },
   { numero: 44, nombre: 'El Encuentro', chino: '姤', keywords: 'Encuentro · Tentación · Vigilancia', tema: 'Una influencia inesperada aparece. Discernir entre oportunidad y tentación es esencial.' },
   { numero: 45, nombre: 'La Reunión', chino: '萃', keywords: 'Congregación · Liderazgo · Propósito', tema: 'Las fuerzas se congregan. Un propósito común puede mover montañas.' },
   { numero: 46, nombre: 'El Ascenso', chino: '升', keywords: 'Progreso · Esfuerzo · Gradualidad', tema: 'El ascenso es posible mediante esfuerzo constante y paso a paso.' },

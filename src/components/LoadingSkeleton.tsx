@@ -1,6 +1,6 @@
 // src/components/LoadingSkeleton.tsx
 // ============================================================
-// UNIVERSE — Skeletons de carga
+// Semitua — Skeletons de carga
 // Muestra placeholders animados mientras cargan los datos
 // ============================================================
 

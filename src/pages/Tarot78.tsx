@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -14,88 +14,88 @@ const HERRAMIENTA = 'tarot78'
 
 const IMAGEN_CARTA: Record<string, string> = {
   // ARCANOS MAYORES — minúsculas
-  'El Loco':                '/tarot/fool.jpg',
-  'El Mago':                '/tarot/magician.jpg',
-  'La Sacerdotisa':         '/tarot/priestess.jpg',
-  'La Emperatriz':          '/tarot/empress.jpg',
-  'El Emperador':           '/tarot/emperor.jpg',
-  'El Sumo Sacerdote':      '/tarot/hierophant.jpg',
-  'Los Amantes':            '/tarot/lovers.jpg',
-  'El Carro':               '/tarot/chariot.jpg',
-  'La Fuerza':              '/tarot/strength.jpg',
-  'El Ermitaño':            '/tarot/hermit.jpg',
-  'La Rueda de la Fortuna': '/tarot/wheel.jpg',
-  'La Justicia':            '/tarot/justice.jpg',
-  'El Colgado':             '/tarot/hanged.jpg',
-  'La Muerte':              '/tarot/death.jpg',
-  'La Templanza':           '/tarot/temperance.jpg',
-  'El Diablo':              '/tarot/devil.jpg',
-  'La Torre':               '/tarot/tower.jpg',
-  'La Estrella':            '/tarot/star.jpg',
-  'La Luna':                '/tarot/moon.jpg',
-  'El Sol':                 '/tarot/sun.jpg',
-  'El Juicio':              '/tarot/judgement.jpg',
-  'El Mundo':               '/tarot/world.jpg',
+  'El Loco':                '/tarot/m/fool.webp',
+  'El Mago':                '/tarot/m/magician.webp',
+  'La Sacerdotisa':         '/tarot/m/priestess.webp',
+  'La Emperatriz':          '/tarot/m/empress.webp',
+  'El Emperador':           '/tarot/m/emperor.webp',
+  'El Sumo Sacerdote':      '/tarot/m/hierophant.webp',
+  'Los Amantes':            '/tarot/m/lovers.webp',
+  'El Carro':               '/tarot/m/chariot.webp',
+  'La Fuerza':              '/tarot/m/strength.webp',
+  'El Ermitaño':            '/tarot/m/hermit.webp',
+  'La Rueda de la Fortuna': '/tarot/m/wheel.webp',
+  'La Justicia':            '/tarot/m/justice.webp',
+  'El Colgado':             '/tarot/m/hanged.webp',
+  'La Muerte':              '/tarot/m/death.webp',
+  'La Templanza':           '/tarot/m/temperance.webp',
+  'El Diablo':              '/tarot/m/devil.webp',
+  'La Torre':               '/tarot/m/tower.webp',
+  'La Estrella':            '/tarot/m/star.webp',
+  'La Luna':                '/tarot/m/moon.webp',
+  'El Sol':                 '/tarot/m/sun.webp',
+  'El Juicio':              '/tarot/m/judgement.webp',
+  'El Mundo':               '/tarot/m/world.webp',
   // BASTOS — mayúscula inicial
-  'As de Bastos':           '/tarot/Wands01.jpg',
-  'Dos de Bastos':          '/tarot/Wands02.jpg',
-  'Tres de Bastos':         '/tarot/Wands03.jpg',
-  'Cuatro de Bastos':       '/tarot/Wands04.jpg',
-  'Cinco de Bastos':        '/tarot/Wands05.jpg',
-  'Seis de Bastos':         '/tarot/Wands06.jpg',
-  'Siete de Bastos':        '/tarot/Wands07.jpg',
-  'Ocho de Bastos':         '/tarot/Wands08.jpg',
-  'Nueve de Bastos':        '/tarot/Wands09.jpg',
-  'Diez de Bastos':         '/tarot/Wands10.jpg',
-  'Sota de Bastos':         '/tarot/Wands11.jpg',
-  'Caballero de Bastos':    '/tarot/Wands12.jpg',
-  'Reina de Bastos':        '/tarot/Wands13.jpg',
-  'Rey de Bastos':          '/tarot/Wands14.jpg',
+  'As de Bastos':           '/tarot/m/Wands01.webp',
+  'Dos de Bastos':          '/tarot/m/Wands02.webp',
+  'Tres de Bastos':         '/tarot/m/Wands03.webp',
+  'Cuatro de Bastos':       '/tarot/m/Wands04.webp',
+  'Cinco de Bastos':        '/tarot/m/Wands05.webp',
+  'Seis de Bastos':         '/tarot/m/Wands06.webp',
+  'Siete de Bastos':        '/tarot/m/Wands07.webp',
+  'Ocho de Bastos':         '/tarot/m/Wands08.webp',
+  'Nueve de Bastos':        '/tarot/m/Wands09.webp',
+  'Diez de Bastos':         '/tarot/m/Wands10.webp',
+  'Sota de Bastos':         '/tarot/m/Wands11.webp',
+  'Caballero de Bastos':    '/tarot/m/Wands12.webp',
+  'Reina de Bastos':        '/tarot/m/Wands13.webp',
+  'Rey de Bastos':          '/tarot/m/Wands14.webp',
   // COPAS
-  'As de Copas':            '/tarot/Cups01.jpg',
-  'Dos de Copas':           '/tarot/Cups02.jpg',
-  'Tres de Copas':          '/tarot/Cups03.jpg',
-  'Cuatro de Copas':        '/tarot/Cups04.jpg',
-  'Cinco de Copas':         '/tarot/Cups05.jpg',
-  'Seis de Copas':          '/tarot/Cups06.jpg',
-  'Siete de Copas':         '/tarot/Cups07.jpg',
-  'Ocho de Copas':          '/tarot/Cups08.jpg',
-  'Nueve de Copas':         '/tarot/Cups09.jpg',
-  'Diez de Copas':          '/tarot/Cups10.jpg',
-  'Sota de Copas':          '/tarot/Cups11.jpg',
-  'Caballero de Copas':     '/tarot/Cups12.jpg',
-  'Reina de Copas':         '/tarot/Cups13.jpg',
-  'Rey de Copas':           '/tarot/Cups14.jpg',
+  'As de Copas':            '/tarot/m/Cups01.webp',
+  'Dos de Copas':           '/tarot/m/Cups02.webp',
+  'Tres de Copas':          '/tarot/m/Cups03.webp',
+  'Cuatro de Copas':        '/tarot/m/Cups04.webp',
+  'Cinco de Copas':         '/tarot/m/Cups05.webp',
+  'Seis de Copas':          '/tarot/m/Cups06.webp',
+  'Siete de Copas':         '/tarot/m/Cups07.webp',
+  'Ocho de Copas':          '/tarot/m/Cups08.webp',
+  'Nueve de Copas':         '/tarot/m/Cups09.webp',
+  'Diez de Copas':          '/tarot/m/Cups10.webp',
+  'Sota de Copas':          '/tarot/m/Cups11.webp',
+  'Caballero de Copas':     '/tarot/m/Cups12.webp',
+  'Reina de Copas':         '/tarot/m/Cups13.webp',
+  'Rey de Copas':           '/tarot/m/Cups14.webp',
   // ESPADAS
-  'As de Espadas':          '/tarot/Swords01.jpg',
-  'Dos de Espadas':         '/tarot/Swords02.jpg',
-  'Tres de Espadas':        '/tarot/Swords03.jpg',
-  'Cuatro de Espadas':      '/tarot/Swords04.jpg',
-  'Cinco de Espadas':       '/tarot/Swords05.jpg',
-  'Seis de Espadas':        '/tarot/Swords06.jpg',
-  'Siete de Espadas':       '/tarot/Swords07.jpg',
-  'Ocho de Espadas':        '/tarot/Swords08.jpg',
-  'Nueve de Espadas':       '/tarot/Swords09.jpg',
-  'Diez de Espadas':        '/tarot/Swords10.jpg',
-  'Sota de Espadas':        '/tarot/Swords11.jpg',
-  'Caballero de Espadas':   '/tarot/Swords12.jpg',
-  'Reina de Espadas':       '/tarot/Swords13.jpg',
-  'Rey de Espadas':         '/tarot/Swords14.jpg',
+  'As de Espadas':          '/tarot/m/Swords01.webp',
+  'Dos de Espadas':         '/tarot/m/Swords02.webp',
+  'Tres de Espadas':        '/tarot/m/Swords03.webp',
+  'Cuatro de Espadas':      '/tarot/m/Swords04.webp',
+  'Cinco de Espadas':       '/tarot/m/Swords05.webp',
+  'Seis de Espadas':        '/tarot/m/Swords06.webp',
+  'Siete de Espadas':       '/tarot/m/Swords07.webp',
+  'Ocho de Espadas':        '/tarot/m/Swords08.webp',
+  'Nueve de Espadas':       '/tarot/m/Swords09.webp',
+  'Diez de Espadas':        '/tarot/m/Swords10.webp',
+  'Sota de Espadas':        '/tarot/m/Swords11.webp',
+  'Caballero de Espadas':   '/tarot/m/Swords12.webp',
+  'Reina de Espadas':       '/tarot/m/Swords13.webp',
+  'Rey de Espadas':         '/tarot/m/Swords14.webp',
   // OROS
-  'As de Oros':             '/tarot/Pents01.jpg',
-  'Dos de Oros':            '/tarot/Pents02.jpg',
-  'Tres de Oros':           '/tarot/Pents03.jpg',
-  'Cuatro de Oros':         '/tarot/Pents04.jpg',
-  'Cinco de Oros':          '/tarot/Pents05.jpg',
-  'Seis de Oros':           '/tarot/Pents06.jpg',
-  'Siete de Oros':          '/tarot/Pents07.jpg',
-  'Ocho de Oros':           '/tarot/Pents08.jpg',
-  'Nueve de Oros':          '/tarot/Pents09.jpg',
-  'Diez de Oros':           '/tarot/Pents10.jpg',
-  'Sota de Oros':           '/tarot/Pents11.jpg',
-  'Caballero de Oros':      '/tarot/Pents12.jpg',
-  'Reina de Oros':          '/tarot/Pents13.jpg',
-  'Rey de Oros':            '/tarot/Pents14.jpg',
+  'As de Oros':             '/tarot/m/Pents01.webp',
+  'Dos de Oros':            '/tarot/m/Pents02.webp',
+  'Tres de Oros':           '/tarot/m/Pents03.webp',
+  'Cuatro de Oros':         '/tarot/m/Pents04.webp',
+  'Cinco de Oros':          '/tarot/m/Pents05.webp',
+  'Seis de Oros':           '/tarot/m/Pents06.webp',
+  'Siete de Oros':          '/tarot/m/Pents07.webp',
+  'Ocho de Oros':           '/tarot/m/Pents08.webp',
+  'Nueve de Oros':          '/tarot/m/Pents09.webp',
+  'Diez de Oros':           '/tarot/m/Pents10.webp',
+  'Sota de Oros':           '/tarot/m/Pents11.webp',
+  'Caballero de Oros':      '/tarot/m/Pents12.webp',
+  'Reina de Oros':          '/tarot/m/Pents13.webp',
+  'Rey de Oros':            '/tarot/m/Pents14.webp',
 }
 
 const CARTAS_VALIDAS = Object.keys(IMAGEN_CARTA)
@@ -222,7 +222,6 @@ export default function Tarot78() {
 
       if (!resultLectura.error && resultLectura.texto) {
         setInterpretacion(resultLectura.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: resultLectura.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
@@ -238,7 +237,7 @@ export default function Tarot78() {
       }
     } catch (err) {
       console.error('[Tarot78]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -341,7 +340,7 @@ export default function Tarot78() {
                 <Compartir
                   titulo={`Tarot 78: ${cartaNombre}`}
                   texto={`${cartaNombre}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'Tarot78']}
+                  hashtags={['Semitua', 'Tarot78']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-purple-300/60 text-sm py-2">Nueva consulta</button>

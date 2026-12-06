@@ -1,7 +1,7 @@
 // src/pages/OghamOracle.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -97,14 +97,13 @@ export default function OghamOracle() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Ogham ${oghamSeleccionado.nombre} · ${fechaHoy}`, contenido: `Ogham: ${oghamSeleccionado.nombre}\n\n${result.texto}`, metadatos: { ogham: oghamSeleccionado.nombre, fecha: fechaHoy, nombre } })
         }
-      } else { setErrorMsg('Los druidas guardan silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[OghamOracle]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'Los druidas guardan silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[OghamOracle]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 
@@ -179,7 +178,7 @@ export default function OghamOracle() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo={`Ogham ${oghamSeleccionado.nombre}`} texto={interpretacion} hashtags={['Universe', 'OghamOracle']} />
+                <Compartir titulo={`Ogham ${oghamSeleccionado.nombre}`} texto={interpretacion} hashtags={['Semitua', 'OghamOracle']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('elegir'); setInterpretacion(''); setPregunta(''); setOghamSeleccionado(null); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva tirada</button>
               </>

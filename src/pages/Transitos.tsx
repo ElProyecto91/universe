@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -9,6 +9,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'transitos'
 
@@ -207,7 +208,6 @@ export default function Transitos() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
@@ -223,7 +223,7 @@ export default function Transitos() {
       }
     } catch (err) {
       console.error('[Transitos]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -251,7 +251,7 @@ export default function Transitos() {
         <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-4 text-center">
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-1">Posiciones planetarias</p>
           <p className="text-white/50 text-xs">
-            {hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            {hoy.toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
 
@@ -310,7 +310,7 @@ export default function Transitos() {
             <Compartir
               titulo={`Tránsitos Astrales · ${signo}`}
               texto={interpretacion}
-              hashtags={['Universe', 'Transitos', 'Astrologia']}
+              hashtags={['Semitua', 'Transitos', 'Astrologia']}
             />
             <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
           </>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -12,6 +12,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { idiomaActual, localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'horoscopo'
 
@@ -35,7 +36,7 @@ export default function Horoscopo() {
   const signoActual     = signoViendo || signoUsuario
   const horoscopo       = getHoroscopoDiario(signoActual)
   const fechaHoy        = new Date().toISOString().split('T')[0]
-  const hoy             = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy             = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()
@@ -46,12 +47,16 @@ export default function Horoscopo() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', signoActual.toLowerCase())
-        .eq('fecha', fechaHoy)
-        .eq('tipo', HERRAMIENTA)
-        .maybeSingle()
+      // El horóscopo diario precalculado por el cron está solo en español: en otro idioma se
+      // pide a la IA (la caché compartida del servidor evita repetir la misma consulta)
+      const { data: cached } = idiomaActual() === 'es'
+        ? await supabase.from('horoscopo_cache')
+            .select('contenido')
+            .eq('signo', signoActual.toLowerCase())
+            .eq('fecha', fechaHoy)
+            .eq('tipo', HERRAMIENTA)
+            .maybeSingle()
+        : { data: null }
 
       if (cached?.contenido) {
         setInterpretacion(cached.contenido)
@@ -80,18 +85,13 @@ export default function Horoscopo() {
           'Tono positivo, evocador y práctico. Termina en punto.',
         ].join('\n'),
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 300,
+        cacheable: true, cacheExpiraHoras: 24, maxTokens: 300,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('horoscopo_cache').insert({
-          signo: signoActual.toLowerCase(), fecha: fechaHoy, tipo: HERRAMIENTA,
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({
@@ -106,7 +106,7 @@ export default function Horoscopo() {
       }
     } catch (err) {
       console.error('[Horoscopo]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -134,7 +134,7 @@ export default function Horoscopo() {
           >← {signoViendo ? `Volver a mi signo (${signoUsuario})` : 'Volver'}</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Horóscopo</p>
-            <p className="text-purple-300 text-xs capitalize">{hoy}</p>
+            <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
 
@@ -220,7 +220,7 @@ export default function Horoscopo() {
                     <Compartir
                       titulo={`Horóscopo ${signoActual} · ${fechaHoy}`}
                       texto={interpretacion}
-                      hashtags={['Universe', 'Horoscopo', signoActual]}
+                      hashtags={['Semitua', 'Horoscopo', signoActual]}
                     />
                   </>
                 )}

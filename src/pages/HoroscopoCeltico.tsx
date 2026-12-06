@@ -6,7 +6,10 @@ import Compartir from '../components/Compartir'
 import CtaUpsell from '../components/CtaUpsell'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
+import AvisoFalloIA from '../components/AvisoFalloIA'
+import { sePuedeReintentar } from '../lib/gemini'
 import { llamarGemini, supabase, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import { localeActual } from '../i18n/motor'
 
 const ARBOLES_CELTAS = [
   { nombre: 'Abedul',   imagen: '/arboles/abedul.jpg',  color: '#a3e635', fechas: 'Dec 24 – Jan 20', keywords: ['Nuevo comienzo', 'Pureza', 'Resiliencia'],   elemento: 'Tierra',  planeta: 'Venus',    descripcion: 'El Abedul es el árbol del amanecer, el primero en florecer tras el invierno. Representa el valor de empezar de nuevo y la belleza en la sencillez.' },
@@ -47,11 +50,12 @@ export default function HoroscopoCeltico() {
   const [cargando, setCargando] = useState(false)
   const [generado, setGenerado] = useState(false)
   const [fromCache, setFromCache] = useState(false)
+  const [fallo, setFallo] = useState<{ mensaje: string; reintentar: boolean } | null>(null)
 
   const nombre = localStorage.getItem('nombre') || 'viajero'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const fechaHoy = new Date().toISOString().split('T')[0]
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const { esPremium, userId } = useUserPlan()
   useAnalytics('horoscopo-celtico')
@@ -59,7 +63,7 @@ export default function HoroscopoCeltico() {
   const arbol = getArbol(fechaNacimiento)
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -68,24 +72,7 @@ export default function HoroscopoCeltico() {
     const t0 = Date.now()
     setCargando(true)
     setGenerado(true)
-
-    try {
-      const { data: cached } = await supabase
-        .from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', arbol.nombre.toLowerCase())
-        .eq('fecha', fechaHoy)
-        .eq('tipo', 'horoscopo-celtico')
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        setCargando(false)
-        registrarEvento({ herramienta: 'horoscopo-celtico', accion: 'lectura_ia', desde_cache: true, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
-        return
-      }
-    } catch (err) { console.warn('[HoroscopoCeltico]', err) }
+    setFallo(null)
 
     const result = await llamarGemini({
       herramienta: 'horoscopo-celtico',
@@ -105,21 +92,19 @@ export default function HoroscopoCeltico() {
         'Tono: poético, profundo, nunca predictivo. Habla del árbol como ser vivo y sabio. Máximo 200 palabras.',
       ].join('\n'),
       userId,
-      usarLite: false,
-      cacheable: false,
-      maxTokens: 2200,
+      usarLite: true,
+      cacheable: true,
+      cacheExpiraHoras: 24,
+      maxTokens: 900,
     })
 
     if (!result.error && result.texto) {
       setInterpretacion(limpiarMarkdown(result.texto))
-      setFromCache(false)
-      registrarEvento({ herramienta: 'horoscopo-celtico', accion: 'lectura_ia', desde_cache: false, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
-      supabase.from('horoscopo_cache').insert({
-        signo: arbol.nombre.toLowerCase(), fecha: fechaHoy,
-        tipo: 'horoscopo-celtico', contenido: result.texto, tokens_used: result.tokensUsados,
-      }).then(() => {})
+      setFromCache(result.fromCache)
+      registrarEvento({ herramienta: 'horoscopo-celtico', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
     } else {
-      setInterpretacion('El bosque guarda silencio hoy. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: result.error || 'El bosque necesita un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
     }
     setCargando(false)
   }
@@ -151,7 +136,7 @@ export default function HoroscopoCeltico() {
             <div className="absolute bottom-0 left-0 right-0 p-5">
               <p className="text-white font-bold text-3xl tracking-wide">{arbol.nombre}</p>
               <p className="text-sm font-medium mt-1" style={{ color: arbol.color }}>{arbol.fechas}</p>
-              <p className="text-white/60 text-xs mt-1 capitalize">{hoy}</p>
+              <p className="text-white/60 text-xs mt-1 first-letter:uppercase">{hoy}</p>
             </div>
           </div>
           <div className="px-5 py-3 flex gap-2 flex-wrap" style={{ backgroundColor: `${arbol.color}15` }}>
@@ -200,20 +185,22 @@ export default function HoroscopoCeltico() {
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
+            ) : fallo ? (
+              <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
             ) : (
               <p className="text-white text-sm leading-relaxed whitespace-pre-wrap">{interpretacion}</p>
             )}
           </div>
         )}
 
-        {!cargando && interpretacion && interpretacion !== 'El bosque guarda silencio hoy. Inténtalo de nuevo.' && (
+        {!cargando && interpretacion && !fallo && (
           <>
             <DisclaimerIA />
             <Valoracion herramienta="horoscopo-celtico" userId={userId} />
             <Compartir
               titulo={`Mi árbol celta: ${arbol.nombre}`}
               texto={interpretacion}
-              hashtags={['HoroscopoCeltico', 'Universe', arbol.nombre, 'Druida']} />
+              hashtags={['HoroscopoCeltico', 'Semitua', arbol.nombre, 'Druida']} />
             {!esPremium && <CtaUpsell herramienta="horóscopo celta" />}
             <button onClick={() => window.location.href = '/guia'}
               className="w-full bg-black/50 border border-white/25 text-white font-semibold py-4 rounded-full">

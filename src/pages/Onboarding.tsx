@@ -44,7 +44,7 @@ export default function Onboarding() {
   const [guardando, setGuardando] = useState(false)
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -64,15 +64,22 @@ export default function Onboarding() {
     if (paso < totalPasos) {
       setPaso(p => p + 1)
     } else {
-      // Último paso — guardar en Supabase si hay usuario
-      setGuardando(true)
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        await guardarPerfil(user.id, nuevaData)
-      }
-      setGuardando(false)
-      window.location.href = '/universo'
+      await terminar(nuevaData)
     }
+  }
+
+  // Guarda lo recogido hasta ahora y entra. Se usa al acabar y al omitir las preguntas
+  // opcionales: solo el nombre y la fecha de nacimiento son necesarios.
+  const terminar = async (datos: Record<string, string>) => {
+    setGuardando(true)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) await guardarPerfil(user.id, datos)
+    } catch (err) {
+      console.error('[Onboarding] no se pudo guardar el perfil', err)
+    }
+    setGuardando(false)
+    window.location.href = '/universo'
   }
 
   const pasoActual = paso <= pasos.length
@@ -115,7 +122,7 @@ export default function Onboarding() {
             />
             <button
               onClick={() => guardarYseguir()}
-              disabled={guardando}
+              disabled={guardando || (paso <= 2 && !valor.trim())}
               className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full text-lg hover:opacity-90 transition disabled:opacity-40"
             >
               {guardando ? 'Guardando...' : 'Continuar'}
@@ -145,6 +152,16 @@ export default function Onboarding() {
               </button>
             ))}
           </div>
+        )}
+
+        {paso >= 3 && (
+          <button
+            onClick={() => terminar(data)}
+            disabled={guardando}
+            className="w-full text-white/50 text-sm text-center mt-6 py-2 disabled:opacity-40"
+          >
+            Omitir el resto y entrar
+          </button>
         )}
 
       </div>

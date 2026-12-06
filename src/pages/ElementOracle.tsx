@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -10,7 +10,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
-import { supabase } from '../lib/supabase'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'element-oracle'
 
@@ -60,33 +60,18 @@ export default function ElementOracle() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', signo)
-        .eq('fecha', fechaHoy)
-        .eq('tipo', HERRAMIENTA)
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
-
       const prompt = [
         'Eres un experto en los cinco elementos de la tradición china — Fuego, Agua, Tierra, Madera y Metal.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',
         'No empieces nunca el texto con el nombre del usuario ni con saludos.',
         'Cada párrafo tiene máximo 3 frases cortas. Es obligatorio completar los 3 párrafos.',
         '',
-        `El usuario se llama ${nombre}, su signo es ${signo} (elemento natal: ${elementoSigno}).`,
+        `El signo del usuario es ${signo} (elemento natal: ${elementoSigno}).`,
         `Hoy el elemento dominante del día es: ${elementoDia.nombre}.`,
         '',
         'Escribe exactamente 3 párrafos separados por línea en blanco.',
         `Párrafo 1: la energía y cualidades del elemento ${elementoDia.nombre} según la tradición china hoy.`,
-        `Párrafo 2: cómo interactúa el elemento ${elementoDia.nombre} de hoy con el elemento natal ${elementoSigno} de ${nombre}.`,
+        `Párrafo 2: cómo interactúa el elemento ${elementoDia.nombre} de hoy con el elemento natal ${elementoSigno} del usuario.`,
         'Párrafo 3: una práctica concreta y sencilla para trabajar con esta energía elemental durante el día.',
         '',
         'Tono cálido y evocador. Termina en punto.',
@@ -95,18 +80,13 @@ export default function ElementOracle() {
       const result = await llamarGemini({
         herramienta: HERRAMIENTA, prompt,
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 400,
+        cacheable: true, cacheExpiraHoras: 24, maxTokens: 400,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('horoscopo_cache').insert({
-          signo, fecha: fechaHoy, tipo: HERRAMIENTA,
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({
@@ -121,7 +101,7 @@ export default function ElementOracle() {
       }
     } catch (err) {
       console.error('[ElementOracle]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -163,7 +143,7 @@ export default function ElementOracle() {
             {signo.charAt(0).toUpperCase() + signo.slice(1)} · elemento natal: <span className="text-purple-300">{elementoSigno}</span>
           </p>
           <p className="text-white/40 text-xs mt-1">
-            {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
 
@@ -195,7 +175,7 @@ export default function ElementOracle() {
           <>
             <DisclaimerIA />
             <Valoracion onValorar={handleValorar} />
-            <Compartir titulo="Oracle Elemental" texto={interpretacion} hashtags={['Universe', 'ElementOracle']} />
+            <Compartir titulo="Oracle Elemental" texto={interpretacion} hashtags={['Semitua', 'ElementOracle']} />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button onClick={() => navigate('/guia')} className="w-full bg-white/10 border border-white/20 text-white font-semibold py-4 rounded-full">Explorar con mi Guía IA</button>
           </>

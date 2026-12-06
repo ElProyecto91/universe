@@ -4,9 +4,10 @@ import RuedaNatal from '../components/RuedaNatal'
 import { PLANETAS_INFO, CASAS_ASTROLOGICAS, calcularSignoLunaAprox, calcularVenusAprox, calcularMarteAprox, calcularMercurioAprox } from '../lib/motores/cartaNatal'
 import { getSignoSolar } from '../lib/motores/horoscopo'
 import Compartir from '../components/Compartir'
-import Paywall from '../components/Paywall'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
+import AvisoFalloIA from '../components/AvisoFalloIA'
+import { sePuedeReintentar } from '../lib/gemini'
 import { supabase, llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import { guardarLectura } from '../hooks/useHistorial'
 
@@ -15,19 +16,19 @@ export default function CartaNatal() {
   const [cargando, setCargando] = useState(false)
   const [generado, setGenerado] = useState(false)
   const [fromCache, setFromCache] = useState(false)
+  const [fallo, setFallo] = useState<{ mensaje: string; reintentar: boolean } | null>(null)
   const [vistaActiva, setVistaActiva] = useState<'rueda' | 'planetas' | 'casas' | 'lectura'>('rueda')
 
-  const { esPremium, userId } = useUserPlan()
+  const { userId } = useUserPlan()
   useAnalytics('carta-natal')
 
   const nombre = localStorage.getItem('nombre') || 'viajero'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const signoSolar = getSignoSolar(fechaNacimiento)
   const signoLuna = calcularSignoLunaAprox(fechaNacimiento)
-  const signoBGMercurio = calcularMercurioAprox(signoSolar)
-  const signoVenus = calcularVenusAprox(signoSolar)
+  const signoBGMercurio = calcularMercurioAprox(signoSolar, fechaNacimiento)
+  const signoVenus = calcularVenusAprox(signoSolar, fechaNacimiento)
   const signoMarte = calcularMarteAprox(fechaNacimiento)
-  const cacheKey = `carta-natal-${fechaNacimiento}`
 
   const planetas = [
     { planeta: 'Sol', signo: signoSolar },
@@ -37,24 +38,14 @@ export default function CartaNatal() {
     { planeta: 'Marte', signo: signoMarte },
   ]
 
-  const bgStyle = { backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }
+  const bgStyle = { backgroundImage: 'url(/fondo-estrellas.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }
 
   const generarLectura = async () => {
     const t0 = Date.now()
     setCargando(true)
     setGenerado(true)
+    setFallo(null)
     setVistaActiva('lectura')
-
-    try {
-      const { data: cached } = await supabase.from('ai_cache').select('respuesta').eq('cache_key', cacheKey).maybeSingle()
-      if (cached?.respuesta) {
-        setInterpretacion(`${nombre}, ${cached.respuesta}`)
-        setFromCache(true)
-        setCargando(false)
-        registrarEvento({ herramienta: 'carta-natal', accion: 'lectura_ia', desde_cache: true, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
-        return
-      }
-    } catch (err) { console.warn('[CartaNatal] Error caché:', err) }
 
     const descripcionPlanetas = planetas.map(p => `${p.planeta} en ${p.signo}: ${PLANETAS_INFO[p.planeta]?.enSigno(p.signo)}`).join('\n')
 
@@ -62,26 +53,27 @@ export default function CartaNatal() {
       herramienta: 'carta-natal',
       prompt: `Astróloga experta en astrología natal occidental.
 
-Nombre: ${nombre} · Nacimiento: ${fechaNacimiento}
+Nacimiento: ${fechaNacimiento}
 Posiciones:
 ${descripcionPlanetas}
 
 4-5 párrafos: trío Sol/Luna/Ascendente, Mercurio/Venus/Marte como perfil diario, aspectos clave de personalidad, propósito de vida emergente. Menciona que para máxima precisión se necesita hora de nacimiento. Específico, poético, profundo.`,
-      userId, usarLite: false, cacheable: false, maxTokens: 1800,
+      userId, usarLite: false, cacheable: true, cacheExpiraHoras: 0, maxTokens: 1800,
     })
 
     if (!result.error && result.texto) {
       setInterpretacion(limpiarMarkdown(`${nombre}, ${result.texto}`))
-      registrarEvento({ herramienta: 'carta-natal', accion: 'lectura_ia', desde_cache: false, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
+      setFromCache(result.fromCache)
+      registrarEvento({ herramienta: 'carta-natal', accion: 'lectura_ia', desde_cache: result.fromCache, tiempo_respuesta_ms: Date.now() - t0, user_id: userId })
       guardarLectura({
         herramienta: 'carta-natal',
         titulo: `Carta Natal · ${signoSolar} · ${fechaNacimiento}`,
         contenido: result.texto,
         metadatos: { signo: signoSolar, fecha_nacimiento: fechaNacimiento },
       })
-      supabase.from('ai_cache').insert({ cache_key: cacheKey, herramienta: 'carta-natal', prompt_hash: cacheKey, respuesta: result.texto, tokens_used: result.tokensUsados, expires_at: null }).then(() => {})
     } else {
-      setInterpretacion('Las estrellas guardan silencio. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: result.error || 'Las estrellas necesitan un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
     }
     setCargando(false)
   }
@@ -90,7 +82,6 @@ ${descripcionPlanetas}
     <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
       <div className="absolute inset-0 bg-black/75" />
 
-      {!esPremium && <Paywall motivo="herramienta" herramienta="Carta Natal completa" />}
 
       <div className="relative z-10 w-full max-w-sm mx-auto flex flex-col px-6 py-10 gap-6">
         <div className="flex items-center">
@@ -197,17 +188,19 @@ ${descripcionPlanetas}
                     <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                     <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                   </div>
+                ) : fallo ? (
+                  <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
                 ) : (
                   <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{interpretacion}</p>
                 )}
               </div>
             )}
 
-            {!cargando && interpretacion && (
+            {!cargando && interpretacion && !fallo && (
               <>
                 <DisclaimerIA />
                 <Valoracion herramienta="carta-natal" userId={userId} />
-                <Compartir titulo={`Mi Carta Natal · ${signoSolar}`} texto={interpretacion} hashtags={['CartaNatal', 'Universe', signoSolar, 'Astrologia']} />
+                <Compartir titulo={`Mi Carta Natal · ${signoSolar}`} texto={interpretacion} hashtags={['CartaNatal', 'Semitua', signoSolar, 'Astrologia']} />
               </>
             )}
             {generado && !cargando && (

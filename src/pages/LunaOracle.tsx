@@ -9,6 +9,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'luna-oracle'
 
@@ -21,7 +22,7 @@ export default function LunaOracle() {
   const [yaValorado, setYaValorado] = useState(false)
 
   const signo  = localStorage.getItem('signo') || 'Leo'
-  const hoy    = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy    = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const fase   = getFaseLunar(signo)
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export default function LunaOracle() {
           <button onClick={() => navigate('/tradiciones')} className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Luna Oracle</p>
-            <p className="text-purple-300 text-xs capitalize">{hoy}</p>
+            <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
 
@@ -108,7 +109,7 @@ export default function LunaOracle() {
             <Compartir
               titulo={`${fase.simbolo} ${fase.nombre} · ${signo}`}
               texto={textoCompartir}
-              hashtags={['LunaOracle', 'Universe', signo]}
+              hashtags={['LunaOracle', 'Semitua', signo]}
             />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button

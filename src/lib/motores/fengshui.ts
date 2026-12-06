@@ -127,7 +127,7 @@ export const AREAS_BAGUA: AreaBagua[] = [
     colorHex: '#6b7280',
     trigrama: 'Cielo',
     posicion: 'Esquina inferior derecha',
-    descripcion: 'El área de las personas que te ayudan, los viajes y las oportunidades que llegan a través de otros. Governa la sincronía, el apoyo externo y la capacidad de recibir ayuda cuando la necesitas.',
+    descripcion: 'El área de las personas que te ayudan, los viajes y las oportunidades que llegan a través de otros. Gobierna la sincronía, el apoyo externo y la capacidad de recibir ayuda cuando la necesitas.',
     activadores: ['Fotografías de lugares que quieres visitar', 'Objetos metálicos o plateados', 'Imágenes de mentores o figuras inspiradoras', 'Colores grises y blancos', 'Globos terráqueos o mapas'],
   },
 ]

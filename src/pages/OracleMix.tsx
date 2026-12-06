@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -201,12 +201,11 @@ export default function OracleMix() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.')
         return
       }
 
       setInterpretacion(result.texto)
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -219,7 +218,7 @@ export default function OracleMix() {
       }
     } catch (err) {
       console.error('[OracleMix]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -379,7 +378,7 @@ export default function OracleMix() {
                 <Compartir
                   titulo="Oracle Mix"
                   texto={`${arcano.nombre} · ${planeta.nombre} · ${numHoy}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'OracleMix', 'Tarot']}
+                  hashtags={['Semitua', 'OracleMix', 'Tarot']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-900 to-indigo-900 text-white font-semibold py-4 rounded-full hover:opacity-90 transition border border-purple-700/50">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-purple-700/60 text-sm py-2">Nueva consulta</button>

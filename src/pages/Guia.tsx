@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { limpiarMarkdown } from '../components/TextoIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
-import Paywall from '../components/Paywall'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import AvisoIA from '../components/AvisoIA'
@@ -20,12 +19,12 @@ export default function Guia() {
   const animal = localStorage.getItem('animal') || 'Águila'
   const intencion = localStorage.getItem('intencion') || 'Espiritualidad'
 
-  const { esPremium, userId } = useUserPlan()
+  const { userId } = useUserPlan()
   useAnalytics('guia-ia')
 
   const systemPrompt = [
     'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
-    'Eres una guía espiritual sabia, profunda y empática llamada UNIVERSE.',
+    'Eres una guía espiritual sabia, profunda y empática llamada Semitua.',
     'Tu manera de comunicarte es cálida, poética y significativa. Nunca eres superficial.',
     'Siempre conectas tus respuestas con el cosmos, la energía y el camino interior del usuario.',
     '',
@@ -69,12 +68,12 @@ export default function Guia() {
     registrarEvento({ herramienta: 'guia-ia', accion: 'mensaje_enviado', user_id: userId })
 
     const historialTexto = nuevosMensajes.map(m =>
-      `${m.rol === 'usuario' ? 'Usuario' : 'UNIVERSE'}: ${m.contenido}`
+      `${m.rol === 'usuario' ? 'Usuario' : 'Semitua'}: ${m.contenido}`
     ).join('\n\n')
 
     const result = await llamarGemini({
       herramienta: 'guia-ia',
-      prompt: `${systemPrompt}\n\n---\n\n${historialTexto}\n\nUNIVERSE:`,
+      prompt: `${systemPrompt}\n\n---\n\n${historialTexto}\n\nSemitua:`,
       userId,
       usarLite: false,
       cacheable: false,
@@ -91,7 +90,7 @@ export default function Guia() {
   }
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -100,12 +99,11 @@ export default function Guia() {
     <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
       <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0,0,0,0.75)' }} />
 
-      {!esPremium && <Paywall motivo="herramienta" herramienta="Guía IA · Consultas ilimitadas" />}
 
       <div className="relative z-10 flex items-center gap-3 px-4 py-4 border-b border-white/10 backdrop-blur">
         <button onClick={() => window.location.href = '/universo'} className="text-purple-300 text-sm">← Volver</button>
         <div className="flex-1 text-center">
-          <p className="text-white font-semibold text-sm">Guía IA · UNIVERSE</p>
+          <p className="text-white font-semibold text-sm">Guía IA · Semitua</p>
           <p className="text-purple-300 text-xs">Disponible 24/7</p>
         </div>
         <button onClick={() => window.location.href = '/tarot'}

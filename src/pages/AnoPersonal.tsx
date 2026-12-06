@@ -1,17 +1,17 @@
 // src/pages/AnoPersonal.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'ano-personal'
 
@@ -67,7 +67,7 @@ export default function AnoPersonal() {
   const signo           = localStorage.getItem('signo')           || 'Leo'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
   const fechaHoy        = new Date().toISOString().split('T')[0]
-  const hoy             = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy             = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const anoPersonal     = calcularAnoPersonal(fechaNacimiento)
 
   useEffect(() => {
@@ -89,26 +89,14 @@ export default function AnoPersonal() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache').select('contenido')
-        .eq('signo', `ap${anoPersonal.numero}`).eq('fecha', String(new Date().getFullYear())).eq('tipo', HERRAMIENTA).maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        await _guardarSiPrimera(cached.contenido)
-        setCargando(false)
-        return
-      }
-
       // Año Personal calculado en frontend — la IA solo interpreta
       const prompt = [
         'Eres una experta en numerología. Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
         '',
-        `El usuario se llama ${nombre} y su Año Personal numerológico ya está calculado: es el número ${anoPersonal.numero}, que representa ${anoPersonal.descripcion}.`,
+        `El Año Personal numerológico del usuario ya está calculado: es el número ${anoPersonal.numero}, que representa ${anoPersonal.descripcion}.`,
         '',
-        `Escribe exactamente 4 párrafos dirigiéndote a ${nombre} directamente. Sin introducción genérica, empieza directo.`,
-        `Párrafo 1: qué arquetipo y energía trae el Año Personal ${anoPersonal.numero} y cómo se manifiesta en la vida de ${nombre}.`,
+        'Escribe exactamente 4 párrafos dirigiéndote al usuario de tú, sin nombrarlo. Sin introducción genérica, empieza directo.',
+        `Párrafo 1: qué arquetipo y energía trae el Año Personal ${anoPersonal.numero} y cómo se manifiesta en la vida del usuario.`,
         `Párrafo 2: qué oportunidades específicas se abren en este ciclo numerológico.`,
         `Párrafo 3: qué desafíos o lecciones puede encontrar y cómo navegarlos.`,
         `Párrafo 4: un consejo práctico y concreto para aprovechar al máximo este Año ${anoPersonal.numero}.`,
@@ -121,27 +109,23 @@ export default function AnoPersonal() {
         prompt,
         userId: userPlan.userId,
         usarLite: true,
-        cacheable: false,
+        cacheable: true,
+        cacheExpiraHoras: 24 * 30,
         maxTokens: 1000,
         temperatura: 0.7,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        supabase.from('horoscopo_cache').insert({
-          signo: `ap${anoPersonal.numero}`, fecha: String(new Date().getFullYear()), tipo: HERRAMIENTA,
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         await _guardarSiPrimera(result.texto)
       } else {
-        setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.')
       }
     } catch (err) {
       console.error('[AnoPersonal]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -232,7 +216,7 @@ export default function AnoPersonal() {
             <Compartir
               titulo={`Mi Año Personal es el ${anoPersonal.numero}`}
               texto={interpretacion}
-              hashtags={['Universe', 'AnoPersonal', 'Numerologia']}
+              hashtags={['Semitua', 'AnoPersonal', 'Numerologia']}
             />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button onClick={() => navigate('/guia')}

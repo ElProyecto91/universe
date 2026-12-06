@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -10,7 +10,6 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import { calcularCompatibilidad } from '../lib/motores/compatibilidad'
-import { supabase } from '../lib/supabase'
 
 const HERRAMIENTA = 'compatibilidad'
 
@@ -52,25 +51,6 @@ export default function Compatibilidad() {
     const t0 = Date.now()
 
     try {
-      const fechasOrdenadas = [fecha1, fecha2].sort().join('-')
-      const cacheKey = `compatibilidad-${fechasOrdenadas}`
-
-      const { data: cached } = await supabase.from('ai_cache')
-        .select('respuesta')
-        .eq('cache_key', cacheKey)
-        .maybeSingle()
-
-      if (cached?.respuesta) {
-        const textoPersonalizado = cached.respuesta
-          .replace(/Persona 1/g, nombre1)
-          .replace(/Persona 2/g, nombre2)
-        setInterpretacion(textoPersonalizado)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
-
       const prompt = [
         'Eres una experta en numerología y compatibilidad entre personas.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',
@@ -96,18 +76,13 @@ export default function Compatibilidad() {
       const result = await llamarGemini({
         herramienta: HERRAMIENTA, prompt,
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 500,
+        cacheable: true, cacheExpiraHoras: 0, maxTokens: 500,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('ai_cache').insert({
-          cache_key: cacheKey, herramienta: HERRAMIENTA,
-          prompt_hash: cacheKey, respuesta: result.texto,
-          tokens_used: result.tokensUsados, expires_at: null,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({
@@ -122,7 +97,7 @@ export default function Compatibilidad() {
       }
     } catch (err) {
       console.error('[Compatibilidad]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -230,7 +205,7 @@ export default function Compatibilidad() {
                 <Compartir
                   titulo={`Compatibilidad: ${resultado.persona1.nombre} y ${resultado.persona2.nombre}`}
                   texto={`Número de Conexión ${resultado.numeroConexion}: ${resultado.conexion.titulo}\n\n${interpretacion}`}
-                  hashtags={['Compatibilidad', 'Universe', 'Numerologia']}
+                  hashtags={['Compatibilidad', 'Semitua', 'Numerologia']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('datos'); setInterpretacion(''); setResultado(null); setFromCache(false); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva compatibilidad</button>

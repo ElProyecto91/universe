@@ -1,7 +1,7 @@
 // src/pages/Geomancia.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -206,12 +206,11 @@ export default function Geomancia() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('La arena guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'La arena guarda silencio. Inténtalo de nuevo.')
         return
       }
 
       setInterpretacion(result.texto)
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -224,7 +223,7 @@ export default function Geomancia() {
       }
     } catch (err) {
       console.error('[Geomancia]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -354,7 +353,7 @@ export default function Geomancia() {
                 <Compartir
                   titulo={`Geomancia · ${figura.nombreLatin}`}
                   texto={`${figura.nombreLatin} (${figura.nombreArabe})\n${figura.energia}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'Geomancia', 'IlmAlRaml']}
+                  hashtags={['Semitua', 'Geomancia', 'IlmAlRaml']}
                 />
                 <button
                   onClick={() => navigate('/guia')}

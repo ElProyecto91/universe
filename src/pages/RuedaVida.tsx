@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { limpiarMarkdown } from '../components/TextoIA'
 import Compartir from '../components/Compartir'
-import Paywall from '../components/Paywall'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -32,17 +31,13 @@ export default function RuedaVida() {
   const signo = localStorage.getItem('signo') || 'Leo'
   const elemento = localStorage.getItem('elemento') || 'Fuego'
 
-  const { esPremium, userId, cargando: cargandoPlan } = useUserPlan()
+  const { userId } = useUserPlan()
   useAnalytics('rueda-vida')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
-  }
-
-  if (!cargandoPlan && !esPremium) {
-    return <Paywall motivo="herramienta" herramienta="Rueda de la Vida" />
   }
 
   const consultar = async () => {
@@ -185,7 +180,7 @@ export default function RuedaVida() {
                 <Compartir
                   titulo={`Rueda de la Vida: ${areaSeleccionada.label}`}
                   texto={interpretacion}
-                  hashtags={['Universe', 'RuedaVida', 'DesarrolloPersonal']} />
+                  hashtags={['Semitua', 'RuedaVida', 'DesarrolloPersonal']} />
                 <div className="flex flex-col gap-3">
                   <button onClick={() => window.location.href = '/guia'}
                     className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full">

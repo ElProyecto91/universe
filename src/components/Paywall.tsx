@@ -1,4 +1,6 @@
 // src/components/Paywall.tsx
+import { LIMITES } from '../lib/planUtils'
+
 interface PaywallProps {
   motivo?: 'herramienta' | 'limite' | 'general'
   herramienta?: string
@@ -6,11 +8,11 @@ interface PaywallProps {
 }
 
 export default function Paywall({ motivo = 'general', herramienta, onCerrar }: PaywallProps) {
-  const bgStyle = { backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }
+  const bgStyle = { backgroundImage: 'url(/fondo-estrellas.webp)', backgroundSize: 'cover', backgroundPosition: 'center' }
   const mensajes = {
     herramienta: { titulo: '✨ Herramienta Premium', subtitulo: herramienta ? `${herramienta} está disponible en el plan Premium` : 'Esta herramienta está disponible en el plan Premium' },
-    limite: { titulo: '🌙 Has agotado tus consultas de hoy', subtitulo: 'El plan gratuito incluye 5 consultas diarias. Hazte Premium para consultas ilimitadas.' },
-    general: { titulo: '✨ Desbloquea UNIVERSE completo', subtitulo: 'Accede a las 55+ herramientas, memoria persistente, informes y mucho más.' },
+    limite: { titulo: '🌙 Has agotado tus consultas de hoy', subtitulo: `El plan gratuito incluye ${LIMITES.free.porDia} consultas con IA al día. Premium sube el límite a ${LIMITES.premium.porDia}.` },
+    general: { titulo: '✨ Desbloquea Semitua completo', subtitulo: 'Accede a todas las herramientas Premium y amplía tu cupo diario de consultas con IA.' },
   }
   const { titulo, subtitulo } = mensajes[motivo]
 
@@ -26,7 +28,7 @@ export default function Paywall({ motivo = 'general', herramienta, onCerrar }: P
             {onCerrar && <button onClick={onCerrar} className="text-white/30 text-2xl ml-4 leading-none">✕</button>}
           </div>
           <div className="flex flex-col gap-2">
-            {['55+ herramientas espirituales desbloqueadas','Consultas ilimitadas con IA','Memoria persistente entre sesiones','Carta natal completa + tránsitos','Diario espiritual con IA','Informes semanales y mensuales personalizados'].map((b, i) => (
+            {['Todas las herramientas Premium desbloqueadas', `Hasta ${LIMITES.premium.porDia} consultas con IA al día (gratis: ${LIMITES.free.porDia})`, 'Tiradas completas de Tarot y Runas', 'Carta natal completa + tránsitos', 'Diario espiritual con interpretación de sueños'].map((b, i) => (
               <div key={i} className="flex items-center gap-2">
                 <span className="text-purple-400 text-sm">✓</span>
                 <p className="text-white/80 text-sm">{b}</p>

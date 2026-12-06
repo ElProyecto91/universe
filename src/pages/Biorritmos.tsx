@@ -8,6 +8,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'biorritmos'
 
@@ -35,7 +36,7 @@ export default function Biorritmos() {
 
   const signo           = localStorage.getItem('signo')           || 'Leo'
   const fechaNacimiento = localStorage.getItem('fechaNacimiento') || '1991-08-15'
-  const hoy             = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy             = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const { fases, valores } = calcularBiorritmos(fechaNacimiento)
   const lectura            = getLecturaBiorritmos(fechaNacimiento)
@@ -75,7 +76,7 @@ export default function Biorritmos() {
           <button onClick={() => navigate('/tradiciones')} className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Biorritmos</p>
-            <p className="text-purple-300 text-xs capitalize">{hoy}</p>
+            <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
 
@@ -142,7 +143,7 @@ export default function Biorritmos() {
           <>
             <DisclaimerIA />
             <Valoracion onValorar={handleValorar} />
-            <Compartir titulo="Biorritmos" texto={textoCompartir} hashtags={['Universe', 'Biorritmos']} />
+            <Compartir titulo="Biorritmos" texto={textoCompartir} hashtags={['Semitua', 'Biorritmos']} />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button
               onClick={() => navigate('/guia')}

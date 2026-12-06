@@ -218,7 +218,7 @@ export default function PanelExperto() {
   const [respuestaEmail, setRespuestaEmail] = useState('')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover', backgroundPosition: 'center',
   }
 
@@ -475,7 +475,7 @@ export default function PanelExperto() {
               <div className="flex flex-col gap-2">
                 {[
                   { label: 'Facturación bruta', val: `€${(ingresosTotal / 0.7).toFixed(2)}` },
-                  { label: 'Comisión UNIVERSE 30%', val: `-€${(ingresosTotal / 0.7 * 0.3).toFixed(2)}`, neg: true },
+                  { label: 'Comisión Semitua 30%', val: `-€${(ingresosTotal / 0.7 * 0.3).toFixed(2)}`, neg: true },
                   { label: 'Comisión Stripe ~2%', val: `-€${(ingresosTotal / 0.7 * 0.02).toFixed(2)}`, neg: true },
                   { label: 'Tus ingresos netos', val: `€${ingresosTotal.toFixed(2)}`, bold: true },
                 ].map((s, i) => (

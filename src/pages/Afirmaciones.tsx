@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
 import { getSignoSolar } from '../lib/motores/horoscopo'
 import { AFIRMACIONES_TEMATICAS, getAfirmacionDelDia, getAfirmacionTematica } from '../lib/motores/afirmaciones'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'afirmaciones'
 
@@ -46,7 +46,7 @@ export default function Afirmaciones() {
   const signo           = getSignoSolar(fechaNacimiento)
   const afirmacionDiaria = getAfirmacionDelDia(signo)
   const afirmacionTema   = getAfirmacionTematica(temaActivo)
-  const hoy     = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy     = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
   const fechaHoy = new Date().toISOString().split('T')[0]
 
   useEffect(() => {
@@ -66,20 +66,6 @@ export default function Afirmaciones() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase
-        .from('horoscopo_cache').select('contenido')
-        .eq('signo', signo.toLowerCase()).eq('fecha', fechaHoy).eq('tipo', 'afirmaciones')
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0 })
-        await _guardarSiPrimera(cached.contenido)
-        setCargando(false)
-        return
-      }
-
       const result = await llamarGemini({
         herramienta: HERRAMIENTA,
         prompt: [
@@ -94,26 +80,22 @@ export default function Afirmaciones() {
         ].join('\n'),
         userId: userPlan.userId,
         usarLite: true,
-        cacheable: false,
+        cacheable: true,
+        cacheExpiraHoras: 24,
         maxTokens: 150,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        supabase.from('horoscopo_cache').insert({
-          signo: signo.toLowerCase(), fecha: fechaHoy, tipo: 'afirmaciones',
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
         await _guardarSiPrimera(result.texto)
       } else {
-        setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.')
       }
     } catch (err) {
       console.error('[Afirmaciones]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -145,7 +127,7 @@ export default function Afirmaciones() {
           <button onClick={() => navigate('/universo')} className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Afirmaciones</p>
-            <p className="text-purple-300 text-xs capitalize">{hoy}</p>
+            <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
           {!userPlan.cargando && !userPlan.esPremium && (
             <p className="text-white/40 text-xs">
@@ -235,7 +217,7 @@ export default function Afirmaciones() {
               <Compartir
                 titulo={`Mi afirmación de hoy: ${signo}`}
                 texto={`"${afirmacionDiaria}"\n\n${interpretacion}`}
-                hashtags={['Afirmaciones', 'Universe', signo, 'Manifestacion']}
+                hashtags={['Afirmaciones', 'Semitua', signo, 'Manifestacion']}
               />
             )}
           </div>

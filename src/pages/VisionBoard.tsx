@@ -1,7 +1,7 @@
 // src/pages/VisionBoard.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -62,14 +62,13 @@ export default function VisionBoard() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Vision Board · ${fechaHoy}`, contenido: `Intención: "${pregunta}"\n\n${result.texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre, signo } })
         }
       } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[VisionBoard]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[VisionBoard]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 
@@ -115,7 +114,7 @@ export default function VisionBoard() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Vision Board" texto={interpretacion} hashtags={['Universe', 'VisionBoard']} />
+                <Compartir titulo="Vision Board" texto={interpretacion} hashtags={['Semitua', 'VisionBoard']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('preguntar'); setInterpretacion(''); setErrorMsg(''); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva visión</button>
               </>

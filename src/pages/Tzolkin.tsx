@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -9,6 +9,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'tzolkin'
 
@@ -164,7 +165,6 @@ export default function Tzolkin() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
@@ -180,7 +180,7 @@ export default function Tzolkin() {
       }
     } catch (err) {
       console.error('[Tzolkin]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -242,7 +242,7 @@ export default function Tzolkin() {
         {/* Kin del día */}
         <div className="bg-[#0d0015] border border-purple-500/30 rounded-3xl p-5">
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-3">
-            Kin de hoy · {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+            Kin de hoy · {new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
           <div className="flex items-center gap-4">
             <ImagenSello sello={kinHoy.sello} size="md" />
@@ -287,7 +287,7 @@ export default function Tzolkin() {
             <Compartir
               titulo={`Tzolkin: Kin ${kinNatal.kin} — ${kinNatal.sello.nombre} ${kinNatal.tono.nombre}`}
               texto={interpretacion}
-              hashtags={['Universe', 'Tzolkin', 'Maya']}
+              hashtags={['Semitua', 'Tzolkin', 'Maya']}
             />
             <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
           </>

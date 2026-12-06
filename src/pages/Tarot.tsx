@@ -5,6 +5,7 @@ import { limpiarMarkdown } from '../components/TextoIA'
 import { getCartaSVG } from '../components/svg/TarotSVG'
 import Compartir from '../components/Compartir'
 import Paywall from '../components/Paywall'
+import { bloqueaPlan } from '../lib/planUtils'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
@@ -64,13 +65,13 @@ export default function Tarot() {
   const signo = localStorage.getItem('signo') || 'Leo'
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
 
   const iniciarTirada = (tirada: typeof TIRADAS[0]) => {
-    if (tirada.premium && !esPremium) {
+    if (tirada.premium && bloqueaPlan(esPremium)) {
       setMostrarPaywall(true)
       registrarEvento({ herramienta: 'tarot', accion: 'paywall_mostrado', user_id: userId })
       return
@@ -138,7 +139,7 @@ export default function Tarot() {
       <div className="relative z-10 flex items-center px-4 py-4 border-b border-white/10">
         <button onClick={() => window.location.href = '/universo'} className="text-purple-300 text-sm">← Volver</button>
         <div className="flex-1 text-center">
-          <p className="text-white font-semibold text-sm">Tarot · UNIVERSE</p>
+          <p className="text-white font-semibold text-sm">Tarot · Semitua</p>
         </div>
       </div>
 
@@ -161,7 +162,7 @@ export default function Tarot() {
                       <p className="text-white font-semibold">{t.nombre}</p>
                       <p className="text-purple-300/70 text-xs mt-1">{t.descripcion}</p>
                     </div>
-                    {t.premium && !esPremium && (
+                    {t.premium && bloqueaPlan(esPremium) && (
                       <span className="text-xs bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full">✨ Premium</span>
                     )}
                   </div>
@@ -246,7 +247,7 @@ export default function Tarot() {
                 <Compartir
                   titulo={`Mi tirada de Tarot: ${cartas.map(c => c.nombre).join(', ')}`}
                   texto={interpretacion}
-                  hashtags={['Tarot', 'Universe', 'Lectura', 'Astrologia']} />
+                  hashtags={['Tarot', 'Semitua', 'Lectura', 'Astrologia']} />
               </div>
             )}
 

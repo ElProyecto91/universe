@@ -22,9 +22,13 @@ jobs:
         with:
           version: latest
 
+      # --no-verify-jwt: la plataforma solo entiende las claves JWT antiguas y rechaza las
+      # claves publicables nuevas (sb_publishable_…) con «Invalid JWT». La propia función
+      # autoriza al usuario (JWT de sesión) o al invitado (clave de proyecto válida).
       - name: Deploy gemini function
         run: |
           supabase functions deploy gemini \
+            --no-verify-jwt \
             --project-ref ${{ secrets.SUPABASE_PROJECT_ID }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

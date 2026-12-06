@@ -1,6 +1,6 @@
 // src/components/Valoracion.tsx
 // ============================================================
-// UNIVERSE — Componente de valoración 👍👎
+// Semitua — Componente de valoración 👍👎
 // Se muestra al final de cada lectura completada
 // ============================================================
 

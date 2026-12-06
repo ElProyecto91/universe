@@ -3,11 +3,11 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CRISTALES, getCristalDelDia, getCristalRecomendado } from '../lib/motores/cristales'
 import { getSignoSolar } from '../lib/motores/horoscopo'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
-import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
+import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
+import AvisoFalloIA from '../components/AvisoFalloIA'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
@@ -28,6 +28,7 @@ export default function Cristales() {
   const [fase,           setFase]           = useState<'elegir' | 'resultado'>('elegir')
   const [fromCache,      setFromCache]      = useState(false)
   const [yaValorado,     setYaValorado]     = useState(false)
+  const [fallo,          setFallo]          = useState<{ mensaje: string; reintentar: boolean } | null>(null)
   const lecturaGuardadaRef                  = useRef(false)
 
   const nombre          = localStorage.getItem('nombre')          || 'viajero'
@@ -46,32 +47,20 @@ export default function Cristales() {
     setFase('resultado')
     setCargando(true)
     setFromCache(false)
+    setFallo(null)
     lecturaGuardadaRef.current = false
     const cristal = CRISTALES[key]
-    const cacheKey = `cristal-${key.toLowerCase().replace(/ /g, '-')}-${signo.toLowerCase()}`
     const t0 = Date.now()
 
     try {
-      // Caché permanente por cristal + signo
-      const { data: cached } = await supabase.from('ai_cache').select('respuesta')
-        .eq('cache_key', cacheKey).maybeSingle()
-
-      if (cached?.respuesta) {
-        setInterpretacion(cached.respuesta)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
-
       const prompt = [
         'Eres un experto en cristaloterapia y simbolismo de piedras en tradiciones culturales.',
         'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
         '',
-        `El usuario se llama ${nombre} y su signo es ${signo}.`,
+        `El signo del usuario es ${signo}.`,
         `Va a trabajar con: ${key}. Keywords: ${cristal.keywords}. Chakra: ${cristal.chakra}. Planeta: ${cristal.planeta}.`,
         '',
-        `Escribe exactamente 2 párrafos dirigiéndote a ${nombre} directamente. Sin introducción genérica.`,
+        'Escribe exactamente 2 párrafos dirigiéndote al usuario de tú, sin nombrarlo. Sin introducción genérica.',
         `Párrafo 1: energía y propiedades del cristal ${key} desde tradiciones históricas y su conexión con la energía de ${signo}.`,
         `Párrafo 2: instrucciones prácticas de uso y una afirmación poderosa para trabajar con este cristal.`,
         '',
@@ -82,23 +71,17 @@ export default function Cristales() {
         herramienta: HERRAMIENTA,
         prompt,
         userId: userPlan.userId,
-        usarLite: false,
-        cacheable: false,
+        usarLite: true,
+        cacheable: true,
+        cacheExpiraHoras: 0,
         maxTokens: 700,
         temperatura: 0.7,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        // Caché permanente
-        supabase.from('ai_cache').insert({
-          cache_key: cacheKey, herramienta: HERRAMIENTA,
-          prompt_hash: cacheKey, respuesta: result.texto,
-          tokens_used: result.tokensUsados, expires_at: null,
-        }).then(() => {})
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({
@@ -109,11 +92,13 @@ export default function Cristales() {
           })
         }
       } else {
-        setInterpretacion('El cristal guarda silencio. Inténtalo de nuevo.')
+        setInterpretacion('')
+        setFallo({ mensaje: result.error || 'El cristal necesita un momento. Inténtalo de nuevo en unos segundos.', reintentar: sePuedeReintentar(result.codigo) })
       }
     } catch (err) {
       console.error('[Cristales]', err)
-      setInterpretacion('Error inesperado. Inténtalo de nuevo.')
+      setInterpretacion('')
+      setFallo({ mensaje: 'El cristal necesita un momento. Inténtalo de nuevo en unos segundos.', reintentar: true })
     } finally {
       setCargando(false)
     }
@@ -272,14 +257,16 @@ export default function Cristales() {
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
+              ) : fallo ? (
+                <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? () => explorar(cristalKey) : undefined} />
               ) : <TextoIA texto={interpretacion} />}
             </div>
 
-            {!cargando && interpretacion && (
+            {!cargando && interpretacion && !fallo && (
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo={`Mi cristal: ${cristalKey}`} texto={interpretacion} hashtags={['Cristaloterapia', 'Universe', cristalKey]} />
+                <Compartir titulo={`Mi cristal: ${cristalKey}`} texto={interpretacion} hashtags={['Cristaloterapia', 'Semitua', cristalKey]} />
               </>
             )}
 

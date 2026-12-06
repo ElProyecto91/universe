@@ -1,7 +1,7 @@
 // src/pages/SuenosOracle.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -62,14 +62,13 @@ export default function SuenosOracle() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Sueño · ${fechaHoy}`, contenido: `Sueño: "${sueno}"\n\n${result.texto}`, metadatos: { sueno, fecha: fechaHoy, nombre, signo } })
         }
       } else { setErrorMsg(result.error || 'El oráculo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[SuenosOracle]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[SuenosOracle]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 
@@ -122,7 +121,7 @@ export default function SuenosOracle() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Diario de Sueños" texto={interpretacion} hashtags={['Universe', 'Suenos']} />
+                <Compartir titulo="Diario de Sueños" texto={interpretacion} hashtags={['Semitua', 'Suenos']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('escribir'); setInterpretacion(''); setErrorMsg(''); setSueno(''); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nuevo sueño</button>
               </>

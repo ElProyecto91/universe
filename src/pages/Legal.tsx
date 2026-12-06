@@ -1,10 +1,12 @@
 // src/pages/Legal.tsx
 import { useState } from 'react'
+import { reabrirPreferenciasCookies } from '../lib/consentimiento'
+import { idiomaActual } from '../i18n/motor'
 
-const URL_APP = 'universe-three-alpha.vercel.app'
-const NOMBRE_APP = 'UNIVERSE'
+const URL_APP = 'semitua.com'
+const NOMBRE_APP = 'Semitua'
 const EMAIL_CONTACTO = 'esxdinero@gmail.com'
-const FECHA_ACTUALIZACION = 'Septiembre 2026'
+const FECHA_ACTUALIZACION = 'Diciembre 2026'
 
 const TABS = [
   { id: 'aviso', label: 'Aviso Legal' },
@@ -27,14 +29,14 @@ export default function Legal() {
   const [tab, setTab] = useState('aviso')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
 
   return (
     <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
-      <div className="absolute inset-0 bg-black/92" />
+      <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0,0,0,0.92)' }} />
 
       <div className="relative z-10 flex items-center px-4 py-4 border-b border-white/10">
         <button onClick={() => window.history.back()} className="text-purple-300 text-sm">← Volver</button>
@@ -54,6 +56,13 @@ export default function Legal() {
       </div>
 
       <div className="relative z-10 flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-6">
+
+        {/* El idioma solo cambia recargando la página, así que leerlo aquí en cada render es estable */}
+        {idiomaActual() !== 'es' && (
+          <div role="note" className="bg-[#0d0015] border border-purple-500/50 rounded-2xl p-4 text-white text-sm leading-relaxed">
+            <p>Esta traducción es meramente informativa. Si hay alguna diferencia, prevalece siempre el texto en español.</p>
+          </div>
+        )}
 
         {tab === 'aviso' && (
           <>
@@ -86,9 +95,9 @@ export default function Legal() {
             </Seccion>
             <Seccion titulo="2. Datos que recogemos">
               <p><strong className="text-white">Registro:</strong> email y contraseña (Supabase Auth).</p>
-              <p className="mt-2"><strong className="text-white">Uso:</strong> fecha de nacimiento, nombre, preferencias espirituales (localStorage). Herramientas usadas, dispositivo, hora y país aproximado (analíticas).</p>
+              <p className="mt-2"><strong className="text-white">Uso:</strong> fecha de nacimiento, nombre, preferencias espirituales (localStorage). Herramientas usadas, dispositivo, hora y país aproximado, deducido del idioma de tu navegador; no guardamos tu IP ni la enviamos a terceros. Solo se registran si aceptas las analíticas y se eliminan automáticamente a los 180 días.</p>
               <p className="mt-2"><strong className="text-white">Sesiones con expertos:</strong> el historial de lecturas IA se comparte con el consultor para contexto. Las conversaciones se almacenan cifradas 90 días y se eliminan automáticamente.</p>
-              <p className="mt-2"><strong className="text-white">IA:</strong> los textos se envían a Google Gemini. No los almacenamos más allá de la sesión activa.</p>
+              <p className="mt-2"><strong className="text-white">IA:</strong> el texto de tu consulta (que puede incluir tu nombre, tu signo o tus fechas) se envía a Google Gemini a través de nuestro servidor para generar la respuesta. Registramos cada consulta (herramienta, fecha y consumo) para aplicar los límites de uso y controlar costes. Para ahorrar, una misma consulta puede reutilizar una respuesta ya generada, guardada en una caché compartida que se elimina al caducar. Las lecturas que guardas en tu Historial se almacenan en tu cuenta hasta que las borres o elimines la cuenta.</p>
             </Seccion>
             <Seccion titulo="3. Base legal">
               <p>Consentimiento (Art. 6.1.a RGPD) e interés legítimo para analíticas agregadas (Art. 6.1.f RGPD).</p>
@@ -120,7 +129,7 @@ export default function Legal() {
               <div className="flex flex-col gap-3">
                 {[
                   { nombre: 'Sesión (Supabase)', tipo: 'Técnica · Necesaria', desc: 'Token de autenticación para mantenerte conectado.', color: 'text-green-300' },
-                  { nombre: 'Preferencias de usuario', tipo: 'Funcional · Necesaria', desc: 'Nombre, fecha de nacimiento, signo. En localStorage del dispositivo.', color: 'text-green-300' },
+                  { nombre: 'Preferencias de usuario', tipo: 'Funcional · Necesaria', desc: 'Nombre, fecha de nacimiento, signo e idioma elegido. En localStorage del dispositivo.', color: 'text-green-300' },
                   { nombre: 'Consentimiento cookies', tipo: 'Técnica · Necesaria', desc: 'Registro de tu decisión. Obligatorio por ley.', color: 'text-green-300' },
                   { nombre: 'Analíticas de uso', tipo: 'Analítica · No identificativa', desc: 'Qué herramientas usas, hora, dispositivo. Datos anónimos y agregados.', color: 'text-amber-300' },
                 ].map((c, i) => (
@@ -141,6 +150,15 @@ export default function Legal() {
                 <li>Pixels de Facebook, TikTok u otras redes sociales</li>
                 <li>Fingerprinting de dispositivo</li>
               </ul>
+            </Seccion>
+            <Seccion titulo="Cambiar mi decisión">
+              <p className="mb-3">La analítica solo se registra si la aceptas. Puedes volver a decidir cuando quieras.</p>
+              <button
+                onClick={() => { reabrirPreferenciasCookies(); window.scrollTo({ top: 0 }) }}
+                className="bg-white/10 border border-white/20 text-white text-sm font-semibold py-2.5 px-5 rounded-full hover:bg-white/20 transition"
+              >
+                Cambiar mis preferencias de cookies
+              </button>
             </Seccion>
             <Seccion titulo="Cómo eliminarlas">
               <p>Desde los ajustes de tu navegador → "Borrar datos de navegación" → "Cookies y datos de sitios". También puedes eliminar tu cuenta desde la App.</p>

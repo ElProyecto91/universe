@@ -1,150 +1,180 @@
-import AuthCallback from './pages/AuthCallback'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { Suspense, useEffect } from 'react'
+import { cargaPerezosa } from './lib/cargaPerezosa'
+import { aplicarSeo } from './lib/seo'
+import { EVENTO_IDIOMA_LISTO } from './i18n/motor'
 import Landing from './pages/Landing'
-import Auth from './pages/Auth'
-import Onboarding from './pages/Onboarding'
-import Universo from './pages/Universo'
-import Guia from './pages/Guia'
-import Tarot from './pages/Tarot'
-import TarotDiario from './pages/TarotDiario'
-import Tarot78 from './pages/Tarot78'
-import IChing from './pages/IChing'
-import Omikuji from './pages/Omikuji'
-import BaZi from './pages/BaZi'
-import Numerologia from './pages/Numerologia'
-import NumerologiaNombre from './pages/NumerologiaNombre'
-import NumerologiaUniversal from './pages/NumerologiaUniversal'
-import Tradiciones from './pages/Tradiciones'
-import Runas from './pages/Runas'
-import LunaOracle from './pages/LunaOracle'
-import SuenosOracle from './pages/SuenosOracle'
-import DiceOracle from './pages/DiceOracle'
-import Bibliomancia from './pages/Bibliomancia'
-import OghamOracle from './pages/OghamOracle'
-import PaganPaths from './pages/PaganPaths'
-import Lithomancy from './pages/Lithomancy'
-import AnimalOracle from './pages/AnimalOracle'
-import Scrying from './pages/Scrying'
-import ElementOracle from './pages/ElementOracle'
-import WheelOfYear from './pages/WheelOfYear'
-import CoinOracle from './pages/CoinOracle'
-import OracleMix from './pages/OracleMix'
-import OmensOracle from './pages/OmensOracle'
-import Disclaimer from './pages/Disclaimer'
-import PlantOracle from './pages/PlantOracle'
-import ChakraOracle from './pages/ChakraOracle'
-import Compatibilidad from './pages/Compatibilidad'
-import AstroDaily from './pages/AstroDaily'
-import ColorOracle from './pages/ColorOracle'
-import TibetanMo from './pages/TibetanMo'
-import AnoPersonal from './pages/AnoPersonal'
-import MirrorOracle from './pages/MirrorOracle'
-import Geomancia from './pages/Geomancia'
-import Sincronicidad from './pages/Sincronicidad'
-import Tzolkin from './pages/Tzolkin'
-import HoroscopoCeltico from './pages/HoroscopoCeltico'
-import ZiWei from './pages/ZiWei'
-import Horoscopo from './pages/Horoscopo'
-import Cristales from './pages/Cristales'
-import Manifestacion from './pages/Manifestacion'
-import TestArquetipo from './pages/TestArquetipo'
-import Afirmaciones from './pages/Afirmaciones'
-import RuedaVida from './pages/RuedaVida'
-import Palmisteria from './pages/Palmisteria'
-import Meditacion from './pages/Meditacion'
-import Rituales from './pages/Rituales'
-import CartaNatal from './pages/CartaNatal'
-import Transitos from './pages/Transitos'
-import Diario from './pages/Diario'
-import VisionBoard from './pages/VisionBoard'
-import Biorritmos from './pages/Biorritmos'
-import Admin from './pages/Admin'
-import Perfil from './pages/Perfil'
-import Legal from './pages/Legal'
-import Historial from './pages/Historial'
-import Premium from './pages/Premium'
-import Expertos from './pages/Expertos'
-import ExpertoPerfil from './pages/ExpertoPerfil'
-import ExpertoUnirse from './pages/ExpertoUnirse'
-import PanelExperto from './pages/PanelExperto'
-import IfaOracle from './pages/IfaOracle'
-import FengShui from './pages/FengShui'
+import PuertaPlan from './components/PuertaPlan'
+import CookieBanner from './components/CookieBanner'
+import NoEncontrada from './pages/NoEncontrada'
+
+// Cada página se descarga al entrar en ella; solo la portada va en el primer paquete
+const AuthCallback = cargaPerezosa(() => import('./pages/AuthCallback'))
+const Auth = cargaPerezosa(() => import('./pages/Auth'))
+const Onboarding = cargaPerezosa(() => import('./pages/Onboarding'))
+const Universo = cargaPerezosa(() => import('./pages/Universo'))
+const Guia = cargaPerezosa(() => import('./pages/Guia'))
+const Tarot = cargaPerezosa(() => import('./pages/Tarot'))
+const TarotDiario = cargaPerezosa(() => import('./pages/TarotDiario'))
+const Tarot78 = cargaPerezosa(() => import('./pages/Tarot78'))
+const IChing = cargaPerezosa(() => import('./pages/IChing'))
+const Omikuji = cargaPerezosa(() => import('./pages/Omikuji'))
+const BaZi = cargaPerezosa(() => import('./pages/BaZi'))
+const Numerologia = cargaPerezosa(() => import('./pages/Numerologia'))
+const NumerologiaNombre = cargaPerezosa(() => import('./pages/NumerologiaNombre'))
+const NumerologiaUniversal = cargaPerezosa(() => import('./pages/NumerologiaUniversal'))
+const Tradiciones = cargaPerezosa(() => import('./pages/Tradiciones'))
+const Runas = cargaPerezosa(() => import('./pages/Runas'))
+const LunaOracle = cargaPerezosa(() => import('./pages/LunaOracle'))
+const SuenosOracle = cargaPerezosa(() => import('./pages/SuenosOracle'))
+const DiceOracle = cargaPerezosa(() => import('./pages/DiceOracle'))
+const Bibliomancia = cargaPerezosa(() => import('./pages/Bibliomancia'))
+const OghamOracle = cargaPerezosa(() => import('./pages/OghamOracle'))
+const PaganPaths = cargaPerezosa(() => import('./pages/PaganPaths'))
+const Lithomancy = cargaPerezosa(() => import('./pages/Lithomancy'))
+const AnimalOracle = cargaPerezosa(() => import('./pages/AnimalOracle'))
+const Scrying = cargaPerezosa(() => import('./pages/Scrying'))
+const ElementOracle = cargaPerezosa(() => import('./pages/ElementOracle'))
+const WheelOfYear = cargaPerezosa(() => import('./pages/WheelOfYear'))
+const CoinOracle = cargaPerezosa(() => import('./pages/CoinOracle'))
+const OracleMix = cargaPerezosa(() => import('./pages/OracleMix'))
+const OmensOracle = cargaPerezosa(() => import('./pages/OmensOracle'))
+const Disclaimer = cargaPerezosa(() => import('./pages/Disclaimer'))
+const PlantOracle = cargaPerezosa(() => import('./pages/PlantOracle'))
+const ChakraOracle = cargaPerezosa(() => import('./pages/ChakraOracle'))
+const Compatibilidad = cargaPerezosa(() => import('./pages/Compatibilidad'))
+const AstroDaily = cargaPerezosa(() => import('./pages/AstroDaily'))
+const ColorOracle = cargaPerezosa(() => import('./pages/ColorOracle'))
+const TibetanMo = cargaPerezosa(() => import('./pages/TibetanMo'))
+const AnoPersonal = cargaPerezosa(() => import('./pages/AnoPersonal'))
+const MirrorOracle = cargaPerezosa(() => import('./pages/MirrorOracle'))
+const Geomancia = cargaPerezosa(() => import('./pages/Geomancia'))
+const Sincronicidad = cargaPerezosa(() => import('./pages/Sincronicidad'))
+const Tzolkin = cargaPerezosa(() => import('./pages/Tzolkin'))
+const HoroscopoCeltico = cargaPerezosa(() => import('./pages/HoroscopoCeltico'))
+const ZiWei = cargaPerezosa(() => import('./pages/ZiWei'))
+const Horoscopo = cargaPerezosa(() => import('./pages/Horoscopo'))
+const Cristales = cargaPerezosa(() => import('./pages/Cristales'))
+const Manifestacion = cargaPerezosa(() => import('./pages/Manifestacion'))
+const TestArquetipo = cargaPerezosa(() => import('./pages/TestArquetipo'))
+const Afirmaciones = cargaPerezosa(() => import('./pages/Afirmaciones'))
+const RuedaVida = cargaPerezosa(() => import('./pages/RuedaVida'))
+const Palmisteria = cargaPerezosa(() => import('./pages/Palmisteria'))
+const Meditacion = cargaPerezosa(() => import('./pages/Meditacion'))
+const Rituales = cargaPerezosa(() => import('./pages/Rituales'))
+const CartaNatal = cargaPerezosa(() => import('./pages/CartaNatal'))
+const Transitos = cargaPerezosa(() => import('./pages/Transitos'))
+const Diario = cargaPerezosa(() => import('./pages/Diario'))
+const VisionBoard = cargaPerezosa(() => import('./pages/VisionBoard'))
+const Biorritmos = cargaPerezosa(() => import('./pages/Biorritmos'))
+const Admin = cargaPerezosa(() => import('./pages/Admin'))
+const Perfil = cargaPerezosa(() => import('./pages/Perfil'))
+const Legal = cargaPerezosa(() => import('./pages/Legal'))
+const Historial = cargaPerezosa(() => import('./pages/Historial'))
+const Premium = cargaPerezosa(() => import('./pages/Premium'))
+const Expertos = cargaPerezosa(() => import('./pages/Expertos'))
+const ExpertoPerfil = cargaPerezosa(() => import('./pages/ExpertoPerfil'))
+const ExpertoUnirse = cargaPerezosa(() => import('./pages/ExpertoUnirse'))
+const PanelExperto = cargaPerezosa(() => import('./pages/PanelExperto'))
+const IfaOracle = cargaPerezosa(() => import('./pages/IfaOracle'))
+const FengShui = cargaPerezosa(() => import('./pages/FengShui'))
+
+// Título, descripción y canónica de cada ruta (la app es de una sola página)
+function SeoRuta() {
+  const { pathname } = useLocation()
+  useEffect(() => { aplicarSeo(pathname) }, [pathname])
+  // El diccionario del idioma puede llegar después de pintar: se vuelve a poner el título traducido
+  useEffect(() => {
+    const alLlegar = () => aplicarSeo(window.location.pathname)
+    window.addEventListener(EVENTO_IDIOMA_LISTO, alLlegar)
+    return () => window.removeEventListener(EVENTO_IDIOMA_LISTO, alLlegar)
+  }, [])
+  return null
+}
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/auth" element={<Auth />} />
-<Route path="/auth/callback" element={<AuthCallback />} />  {/* ← aquí */}
-<Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/universo" element={<Universo />} />
-        <Route path="/guia" element={<Guia />} />
-        <Route path="/tarot" element={<Tarot />} />
-        <Route path="/tarot-diario" element={<TarotDiario />} />
-        <Route path="/tarot78" element={<Tarot78 />} />
-        <Route path="/iching" element={<IChing />} />
-        <Route path="/omikuji" element={<Omikuji />} />
-        <Route path="/bazi" element={<BaZi />} />
-        <Route path="/numerologia" element={<Numerologia />} />
-        <Route path="/numerologia-nombre" element={<NumerologiaNombre />} />
-        <Route path="/numerologia-universal" element={<NumerologiaUniversal />} />
-        <Route path="/tradiciones" element={<Tradiciones />} />
-        <Route path="/runas" element={<Runas />} />
-        <Route path="/luna" element={<LunaOracle />} />
-        <Route path="/suenos" element={<SuenosOracle />} />
-        <Route path="/dados" element={<DiceOracle />} />
-        <Route path="/bibliomancia" element={<Bibliomancia />} />
-        <Route path="/ogham" element={<OghamOracle />} />
-        <Route path="/pagan" element={<PaganPaths />} />
-        <Route path="/litomancia" element={<Lithomancy />} />
-        <Route path="/animales" element={<AnimalOracle />} />
-        <Route path="/scrying" element={<Scrying />} />
-        <Route path="/elementos" element={<ElementOracle />} />
-        <Route path="/rueda" element={<WheelOfYear />} />
-        <Route path="/monedas" element={<CoinOracle />} />
-        <Route path="/oracle-mix" element={<OracleMix />} />
-        <Route path="/presagios" element={<OmensOracle />} />
-        <Route path="/disclaimer" element={<Disclaimer />} />
-        <Route path="/plantas" element={<PlantOracle />} />
-        <Route path="/chakras" element={<ChakraOracle />} />
-        <Route path="/compatibilidad" element={<Compatibilidad />} />
-        <Route path="/astro-daily" element={<AstroDaily />} />
-        <Route path="/color" element={<ColorOracle />} />
-        <Route path="/tibetan-mo" element={<TibetanMo />} />
-        <Route path="/ano-personal" element={<AnoPersonal />} />
-        <Route path="/mirror" element={<MirrorOracle />} />
-        <Route path="/geomancia" element={<Geomancia />} />
-        <Route path="/sincronicidad" element={<Sincronicidad />} />
-        <Route path="/tzolkin" element={<Tzolkin />} />
-        <Route path="/horoscopo-celtico" element={<HoroscopoCeltico />} />
-        <Route path="/zi-wei" element={<ZiWei />} />
-        <Route path="/horoscopo" element={<Horoscopo />} />
-        <Route path="/cristales" element={<Cristales />} />
-        <Route path="/manifestacion" element={<Manifestacion />} />
-        <Route path="/arquetipo" element={<TestArquetipo />} />
-        <Route path="/afirmaciones" element={<Afirmaciones />} />
-        <Route path="/rueda-vida" element={<RuedaVida />} />
-        <Route path="/palmisteria" element={<Palmisteria />} />
-        <Route path="/meditacion" element={<Meditacion />} />
-        <Route path="/rituales" element={<Rituales />} />
-        <Route path="/carta-natal" element={<CartaNatal />} />
-        <Route path="/transitos" element={<Transitos />} />
-        <Route path="/diario" element={<Diario />} />
-        <Route path="/vision-board" element={<VisionBoard />} />
-        <Route path="/biorritmos" element={<Biorritmos />} />
-        <Route path="/ifa" element={<IfaOracle />} />
-        <Route path="/feng-shui" element={<FengShui />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/perfil" element={<Perfil />} />
-        <Route path="/legal" element={<Legal />} />
-        <Route path="/historial" element={<Historial />} />
-        <Route path="/premium" element={<Premium />} />
-        <Route path="/expertos" element={<Expertos />} />
-        <Route path="/expertos/unirse" element={<ExpertoUnirse />} />
-        <Route path="/expertos/:slug" element={<ExpertoPerfil />} />
-        <Route path="/panel-experto" element={<PanelExperto />} />
-      </Routes>
+      <SeoRuta />
+      <CookieBanner />
+      <Suspense fallback={<div className="min-h-screen" style={{ backgroundColor: '#0d0015' }} />}>
+        <Routes>
+          {/* Puerta de plan: decide en un solo sitio qué rutas exigen Premium (lib/planUtils) */}
+          <Route element={<PuertaPlan />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/universo" element={<Universo />} />
+            <Route path="/guia" element={<Guia />} />
+            <Route path="/tarot" element={<Tarot />} />
+            <Route path="/tarot-diario" element={<TarotDiario />} />
+            <Route path="/tarot78" element={<Tarot78 />} />
+            <Route path="/iching" element={<IChing />} />
+            <Route path="/omikuji" element={<Omikuji />} />
+            <Route path="/bazi" element={<BaZi />} />
+            <Route path="/numerologia" element={<Numerologia />} />
+            <Route path="/numerologia-nombre" element={<NumerologiaNombre />} />
+            <Route path="/numerologia-universal" element={<NumerologiaUniversal />} />
+            <Route path="/tradiciones" element={<Tradiciones />} />
+            <Route path="/runas" element={<Runas />} />
+            <Route path="/luna" element={<LunaOracle />} />
+            <Route path="/suenos" element={<SuenosOracle />} />
+            <Route path="/dados" element={<DiceOracle />} />
+            <Route path="/bibliomancia" element={<Bibliomancia />} />
+            <Route path="/ogham" element={<OghamOracle />} />
+            <Route path="/pagan" element={<PaganPaths />} />
+            <Route path="/litomancia" element={<Lithomancy />} />
+            <Route path="/animales" element={<AnimalOracle />} />
+            <Route path="/scrying" element={<Scrying />} />
+            <Route path="/elementos" element={<ElementOracle />} />
+            <Route path="/rueda" element={<WheelOfYear />} />
+            <Route path="/monedas" element={<CoinOracle />} />
+            <Route path="/oracle-mix" element={<OracleMix />} />
+            <Route path="/presagios" element={<OmensOracle />} />
+            <Route path="/disclaimer" element={<Disclaimer />} />
+            <Route path="/plantas" element={<PlantOracle />} />
+            <Route path="/chakras" element={<ChakraOracle />} />
+            <Route path="/compatibilidad" element={<Compatibilidad />} />
+            <Route path="/astro-daily" element={<AstroDaily />} />
+            <Route path="/color" element={<ColorOracle />} />
+            <Route path="/tibetan-mo" element={<TibetanMo />} />
+            <Route path="/ano-personal" element={<AnoPersonal />} />
+            <Route path="/mirror" element={<MirrorOracle />} />
+            <Route path="/geomancia" element={<Geomancia />} />
+            <Route path="/sincronicidad" element={<Sincronicidad />} />
+            <Route path="/tzolkin" element={<Tzolkin />} />
+            <Route path="/horoscopo-celtico" element={<HoroscopoCeltico />} />
+            <Route path="/zi-wei" element={<ZiWei />} />
+            <Route path="/horoscopo" element={<Horoscopo />} />
+            <Route path="/cristales" element={<Cristales />} />
+            <Route path="/manifestacion" element={<Manifestacion />} />
+            <Route path="/arquetipo" element={<TestArquetipo />} />
+            <Route path="/afirmaciones" element={<Afirmaciones />} />
+            <Route path="/rueda-vida" element={<RuedaVida />} />
+            <Route path="/palmisteria" element={<Palmisteria />} />
+            <Route path="/meditacion" element={<Meditacion />} />
+            <Route path="/rituales" element={<Rituales />} />
+            <Route path="/carta-natal" element={<CartaNatal />} />
+            <Route path="/transitos" element={<Transitos />} />
+            <Route path="/diario" element={<Diario />} />
+            <Route path="/vision-board" element={<VisionBoard />} />
+            <Route path="/biorritmos" element={<Biorritmos />} />
+            <Route path="/ifa" element={<IfaOracle />} />
+            <Route path="/feng-shui" element={<FengShui />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/perfil" element={<Perfil />} />
+            <Route path="/legal" element={<Legal />} />
+            <Route path="/historial" element={<Historial />} />
+            <Route path="/premium" element={<Premium />} />
+            <Route path="/expertos" element={<Expertos />} />
+            <Route path="/expertos/unirse" element={<ExpertoUnirse />} />
+            <Route path="/expertos/:slug" element={<ExpertoPerfil />} />
+            <Route path="/panel-experto" element={<PanelExperto />} />
+          </Route>
+          <Route path="*" element={<NoEncontrada />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

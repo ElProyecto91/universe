@@ -1,16 +1,19 @@
-import CookieBanner from '../components/CookieBanner'
+import { LIMITES } from '../lib/planUtils'
+import SelectorIdioma from '../components/SelectorIdioma'
 
 export default function Landing() {
   return (
     <div
       className="min-h-screen text-white flex flex-col items-center justify-center px-6 text-center relative"
       style={{
-        backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+        backgroundImage: 'url(/fondo-estrellas.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
     >
       <div className="absolute inset-0 bg-black/65" />
+
+      <SelectorIdioma compacto className="absolute top-4 right-4 z-20" />
 
       <div className="relative z-10 flex flex-col items-center w-full max-w-sm">
 
@@ -22,7 +25,7 @@ export default function Landing() {
           WebkitTextFillColor: 'transparent',
           filter: 'drop-shadow(0 2px 12px rgba(192,132,252,1))'
         }}>
-          UNIVERSE
+          SEMITUA
         </h1>
 
         <p className="text-white/90 text-lg mb-2 font-light tracking-wide" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}>
@@ -36,7 +39,7 @@ export default function Landing() {
         <div className="flex gap-6 mb-10">
           {[
             { numero: '30+', label: 'Tradiciones' },
-            { numero: '∞', label: 'Lecturas IA' },
+            { numero: String(LIMITES.free.porDia), label: 'Lecturas IA al día' },
             { numero: '24/7', label: 'Disponible' },
           ].map(item => (
             <div key={item.label} className="text-center">
@@ -93,9 +96,6 @@ export default function Landing() {
         </button>
 
       </div>
-
-      {/* Banner de cookies — aparece en primer acceso */}
-      <CookieBanner />
     </div>
   )
 }

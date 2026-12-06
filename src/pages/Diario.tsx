@@ -6,9 +6,11 @@ import { TIPOS_ENTRADA, guardarEntrada, cargarEntradas, eliminarEntrada, getEsta
 import { getFaseLunar } from '../lib/motores/luna'
 import { getCartaDiaria } from '../lib/motores/tarotDiario'
 import Paywall from '../components/Paywall'
+import { bloqueaPlan } from '../lib/planUtils'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import { localeActual } from '../i18n/motor'
 
 export default function Diario() {
   const [entradas, setEntradas] = useState<EntradaDiario[]>([])
@@ -28,10 +30,10 @@ export default function Diario() {
   const faseLunar = getFaseLunar()
   const cartaDiaria = getCartaDiaria()
   const stats = getEstadisticasDiario()
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -39,7 +41,7 @@ export default function Diario() {
   useEffect(() => { setEntradas(cargarEntradas()) }, [fase])
 
   const interpretarSueno = async (contenidoSueno: string) => {
-    if (!esPremium) {
+    if (bloqueaPlan(esPremium)) {
       setMostrarPaywallSuenos(true)
       registrarEvento({ herramienta: 'diario-suenos', accion: 'paywall_mostrado', user_id: userId })
       return
@@ -113,7 +115,7 @@ export default function Diario() {
             className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Diario Espiritual</p>
-            <p className="text-purple-300 text-xs capitalize">{hoy}</p>
+            <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
           {fase === 'lista' && (
             <button onClick={() => setFase('nueva')}
@@ -165,7 +167,7 @@ export default function Diario() {
                 <p className="text-white/60 text-xs tracking-widest uppercase">Tus entradas</p>
                 {entradas.map(entrada => {
                   const tipo = TIPOS_ENTRADA.find(t => t.id === entrada.tipo)
-                  const fecha = new Date(entrada.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+                  const fecha = new Date(entrada.fecha).toLocaleDateString(localeActual(), { day: 'numeric', month: 'short' })
                   return (
                     <div key={entrada.id} className="border border-white/20 rounded-2xl p-4"
                       style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
@@ -203,7 +205,7 @@ export default function Diario() {
                   style={{ backgroundColor: tipoActivo === tipo.id ? undefined : 'rgba(255,255,255,0.08)' }}>
                   <span className="text-xl">{tipo.icono}</span>
                   <span className="text-xs text-white leading-tight">{tipo.nombre}</span>
-                  {tipo.id === 'sueno' && !esPremium && <span className="text-xs text-amber-300">✨</span>}
+                  {tipo.id === 'sueno' && bloqueaPlan(esPremium) && <span className="text-xs text-amber-300">✨</span>}
                 </button>
               ))}
             </div>
@@ -223,7 +225,7 @@ export default function Diario() {
                 autoFocus />
             </div>
 
-            {tipoActivo === 'sueno' && !esPremium && (
+            {tipoActivo === 'sueno' && bloqueaPlan(esPremium) && (
               <div className="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-3">
                 <p className="text-amber-300 text-xs">✨ La interpretación IA de sueños es Premium. Puedes guardar el sueño, pero la lectura requiere plan Premium.</p>
               </div>
@@ -263,7 +265,7 @@ export default function Diario() {
               <div className="flex items-center gap-2 mb-3">
                 <span>{TIPOS_ENTRADA.find(t => t.id === entradaVista.tipo)?.icono}</span>
                 <p className="text-white/50 text-xs">
-                  {new Date(entradaVista.fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  {new Date(entradaVista.fecha).toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })}
                 </p>
               </div>
               <p className="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{entradaVista.contenido}</p>
@@ -277,7 +279,7 @@ export default function Diario() {
             {entradaVista.tipo === 'sueno' && !interpretacion && (
               <button onClick={() => interpretarSueno(entradaVista.contenido)}
                 className="w-full bg-purple-600/30 border border-purple-400/40 text-white font-semibold py-4 rounded-full">
-                {esPremium ? 'Interpretar este sueño' : '✨ Interpretar sueño (Premium)'}
+                {bloqueaPlan(esPremium) ? '✨ Interpretar sueño (Premium)' : 'Interpretar este sueño'}
               </button>
             )}
 

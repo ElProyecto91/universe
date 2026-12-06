@@ -1,4 +1,6 @@
 // src/components/CtaUpsell.tsx
+import { LIMITES } from '../lib/planUtils'
+
 interface CtaUpsellProps {
   consultasRestantes?: number
 }
@@ -14,12 +16,12 @@ export default function CtaUpsell({ consultasRestantes = 0 }: CtaUpsellProps) {
           {consultasRestantes === 0 ? (
             <>
               <p className="text-white font-semibold text-sm">Has agotado tus consultas de hoy</p>
-              <p className="text-white/60 text-xs mt-1">Hazte Premium para consultas ilimitadas y acceso a las 55+ herramientas.</p>
+              <p className="text-white/60 text-xs mt-1">Se renuevan mañana. Premium sube el cupo a {LIMITES.premium.porDia} consultas al día.</p>
             </>
           ) : (
             <>
               <p className="text-white font-semibold text-sm">{consultasRestantes === 1 ? 'Te queda 1 consulta' : `Te quedan ${consultasRestantes} consultas`} hoy</p>
-              <p className="text-white/60 text-xs mt-1">Premium incluye consultas ilimitadas, memoria y mucho más.</p>
+              <p className="text-white/60 text-xs mt-1">Premium sube el cupo a {LIMITES.premium.porDia} consultas al día.</p>
             </>
           )}
           <button onClick={() => window.location.href = '/premium'} className="mt-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-semibold px-4 py-2 rounded-full">

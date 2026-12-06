@@ -1,0 +1,157 @@
+# Cadenas en español del código que NO se traducen (prompts de IA, textos técnicos…).
+# Una por línea, tal como las extrae `node scripts/i18n.mjs faltan`.
+Afirmación base: "{0}" Afirmaciones personalizadas: {1}
+🏃 Físico ({0}{1}%): {2}
+{0} en {1}: {2}
+{0} en posición {1} ({2})
+Número de Vida: {0} Consulta: "{1}" {2}
+Nombre: {0} Expresión: {1} · Alma: {2} · Personalidad: {3} {4}
+Señal: "{0}" {1}
+Consulta: "{0}" Tarot: {1} · Planeta: {2} · Número: {3} {4}
+XVII
+Intención: "{0}" {1}
+Sueño: "{0}" {1}
+Situación: "{0}" {1}
+Consulta: "{0}" Combinación: {1}-{2} {3}
+{0} en {1} {2}°{3}
+Kin natal: {0} — {1} Tono {2} Kin hoy: {3} — {4} Tono {5} {6}
+no sé
+Animal: {0} de {1} Palacio de la Vida: {2} Estrella principal: {3} {4}
+Chrome
+Safari
+Firefox
+Edge
+Content-Type
+Authorization
+Bing
+Jia
+Ding
+Geng
+Xin
+Ren
+Gui
+Chou
+Yin
+Mao
+Chen
+Wei
+Shen
+You
+Hai
+Yang
+Dair
+Caput
+Collum
+Corpus
+Pedes
+Imix
+Akbal
+Kan
+Chicchan
+Cimi
+Manik
+Lamat
+Muluc
+Chuen
+Ben
+Men
+Cib
+Caban
+Etznab
+Cauac
+Ahau
+Tian Ji
+Tai Yang
+Tian Tong
+Lian Zhen
+Tian Fu
+Tai Yin
+Tan Lang
+Tian Xiang
+Tian Liang
+Sun
+Wen Chang
+Zuo Fu
+Yang Ren
+You Bi
+Wen Qu
+Lavandula angustifolia
+Salvia officinalis
+Rosa centifolia
+Matricaria chamomilla
+Mentha x piperita
+Rosmarinus officinalis
+Valeriana officinalis
+Atropa belladonna
+Verbena officinalis
+Artemisia absinthium
+Thymus vulgaris
+Achillea millefolium
+Foeniculum vulgare
+Origanum vulgare
+Laurus nobilis
+Hypericum perforatum
+Viscum album
+Mandragora officinarum
+Helleborus niger
+Aconitum napellus
+Johannes Gehrts, 1901
+Ivan Bilibin, 1900
+Wheel of Year
+Element Oracle
+Semitua
+Ogham
+Feng Shui · Bagua
+Fehu
+Uruz
+Thurisaz
+Ansuz
+Raidho
+Kenaz
+Gebo
+Wunjo
+Hagalaz
+Nauthiz
+Isa
+Jera
+Eihwaz
+Perthro
+Algiz
+Sowilo
+Tiwaz
+Berkano
+Ehwaz
+Mannaz
+Laguz
+Ingwaz
+Dagaz
+Othala
+Steve Jobs
+Martin Luther King
+Nikola Tesla
+Barack Obama
+Mozart
+David Bowie
+Cate Blanchett
+John Travolta
+Bill Gates
+Oprah Winfrey
+Clint Eastwood
+Angelina Jolie
+Vincent van Gogh
+Abraham Lincoln
+Michael Jackson
+Eleanor Roosevelt
+Albert Einstein
+Stephen Hawking
+Marilyn Monroe
+Pablo Picasso
+Nelson Mandela
+Edgar Allan Poe
+Mahatma Gandhi
+Jim Carrey
+Bill Clinton
+Madonna
+Dalai Lama
+Paul McCartney
+John Lennon

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -79,12 +79,11 @@ export default function IfaOracle() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('Ifá guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'Ifá guarda silencio. Inténtalo de nuevo.')
         return
       }
 
       setInterpretacion(result.texto)
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -97,7 +96,7 @@ export default function IfaOracle() {
       }
     } catch (err) {
       console.error('[IfaOracle]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -229,7 +228,7 @@ export default function IfaOracle() {
                 <Compartir
                   titulo={`Ifá · ${odu.yoruba}`}
                   texto={`${odu.yoruba} — ${odu.energia}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'Ifa', 'Yoruba']}
+                  hashtags={['Semitua', 'Ifa', 'Yoruba']}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-amber-300/60 text-sm py-2">Nueva consulta</button>

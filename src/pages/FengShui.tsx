@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -78,12 +78,11 @@ export default function FengShui() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El Chi guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El Chi guarda silencio. Inténtalo de nuevo.')
         return
       }
 
       setInterpretacion(result.texto)
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -96,7 +95,7 @@ export default function FengShui() {
       }
     } catch (err) {
       console.error('[FengShui]', err)
-      setErrorMsg('Error inesperado.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -237,7 +236,7 @@ export default function FengShui() {
                 <Compartir
                   titulo={`Feng Shui · ${areaSeleccionada.nombre}`}
                   texto={interpretacion}
-                  hashtags={['Universe', 'FengShui', 'Bagua']}
+                  hashtags={['Semitua', 'FengShui', 'Bagua']}
                 />
                 <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>

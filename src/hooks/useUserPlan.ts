@@ -1,11 +1,14 @@
 // src/hooks/useUserPlan.ts
 // ============================================================
-// UNIVERSE — Hook de plan del usuario
-// Lee el plan desde Supabase profiles y expone helpers
+// Semitua — Hook de plan del usuario
+// Lee el plan desde Supabase profiles y expone helpers. Los cupos salen de planUtils y el
+// recuento de consultas lo mantiene la Edge Function `gemini` (no el navegador).
 // ============================================================
 
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { limiteDiario } from '../lib/planUtils'
+import { EVENTO_CUPO, type CupoDetalle } from '../lib/gemini'
 
 export interface UserPlan {
   plan: 'free' | 'premium'
@@ -20,8 +23,8 @@ export interface UserPlan {
   cargando: boolean
 }
 
-const LIMITE_FREE = 3
-const LIMITE_PREMIUM = 200
+// El día de la base de datos es UTC (CURRENT_DATE), igual que el cupo de la función
+const hoyUtc = () => new Date().toISOString().slice(0, 10)
 
 export function useUserPlan(): UserPlan {
   const [plan, setPlan] = useState<'free' | 'premium'>('free')
@@ -60,10 +63,14 @@ export function useUserPlan(): UserPlan {
           supabase.from('profiles').update({ plan: 'free', plan_fin: null }).eq('id', user.id).then(() => {})
         }
 
+        // Un contador de otro día no cuenta: solo se reinicia al escribir, así que sin esta
+        // comprobación quien agotó el cupo ayer lo vería agotado hoy.
+        const esDeHoy = String(profile.consultas_hoy_fecha ?? '').slice(0, 10) === hoyUtc()
+
         if (!cancelled) {
           setPlan(planActivo)
           setPlanFin(finDate)
-          setConsultasHoy(profile.consultas_hoy ?? 0)
+          setConsultasHoy(esDeHoy ? (profile.consultas_hoy ?? 0) : 0)
           setStripeCustomerId(profile.stripe_customer_id)
           setCargando(false)
         }
@@ -77,8 +84,18 @@ export function useUserPlan(): UserPlan {
     return () => { cancelled = true }
   }, [])
 
+  // Tras cada consulta la función devuelve el cupo que queda: se refleja al momento
+  useEffect(() => {
+    const alerta = (e: Event) => {
+      const { restantes, limite } = (e as CustomEvent<CupoDetalle>).detail
+      setConsultasHoy(Math.max(0, limite - restantes))
+    }
+    window.addEventListener(EVENTO_CUPO, alerta)
+    return () => window.removeEventListener(EVENTO_CUPO, alerta)
+  }, [])
+
   const esPremium = plan === 'premium'
-  const limiteConsultasDia = esPremium ? LIMITE_PREMIUM : LIMITE_FREE
+  const limiteConsultasDia = limiteDiario(esPremium)
   const consultasRestantes = Math.max(0, limiteConsultasDia - consultasHoy)
   const puedeConsultar = consultasRestantes > 0
 
@@ -94,9 +111,4 @@ export function useUserPlan(): UserPlan {
     userId,
     cargando,
   }
-}
-
-// ── Helper para incrementar el contador de consultas ────────
-export async function incrementarConsulta(userId: string) {
-  await supabase.rpc('incrementar_consulta', { user_id_param: userId })
 }

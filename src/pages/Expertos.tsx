@@ -1,6 +1,7 @@
 // src/pages/Expertos.tsx
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { EXPERTOS_ACTIVOS } from '../lib/planUtils'
 
 interface Experto {
   id: string
@@ -87,7 +88,7 @@ export default function Expertos() {
   const [busquedaPin, setBusquedaPin] = useState('')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -128,18 +129,28 @@ export default function Expertos() {
           <button onClick={() => window.location.href = '/universo'} className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-bold text-base">Consulta con un Experto</p>
-            <p className="text-purple-300 text-xs">Lecturas en tiempo real · Chat · Email · Webinar</p>
+            <p className="text-purple-300 text-xs">{EXPERTOS_ACTIVOS ? 'Lecturas en tiempo real · Chat · Email · Webinar' : 'Directorio de expertos · Próximamente'}</p>
           </div>
         </div>
 
-        {/* Banner 3 min gratis */}
-        <div className="bg-gradient-to-r from-purple-900/70 to-pink-900/70 border border-purple-400/30 rounded-2xl p-3 mb-3 flex items-center gap-3">
-          <span className="text-2xl flex-shrink-0">🎁</span>
-          <div>
-            <p className="text-white font-semibold text-sm">3 minutos gratis con cada experto nuevo</p>
-            <p className="text-white text-xs">Prueba la conexión antes de comprometerte.</p>
+        {/* Aviso de estado */}
+        {EXPERTOS_ACTIVOS ? (
+          <div className="bg-gradient-to-r from-purple-900/70 to-pink-900/70 border border-purple-400/30 rounded-2xl p-3 mb-3 flex items-center gap-3">
+            <span className="text-2xl flex-shrink-0">🎁</span>
+            <div>
+              <p className="text-white font-semibold text-sm">3 minutos gratis con cada experto nuevo</p>
+              <p className="text-white text-xs">Prueba la conexión antes de comprometerte.</p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-[#0d0015] border border-purple-500/50 rounded-2xl p-3 mb-3 flex items-center gap-3">
+            <span className="text-2xl flex-shrink-0">🔔</span>
+            <div>
+              <p className="text-white font-semibold text-sm">Las consultas abrirán pronto</p>
+              <p className="text-white/50 text-xs">Conoce a los expertos y apúntate en su perfil para que te avisemos.</p>
+            </div>
+          </div>
+        )}
 
         {/* Búsqueda por PIN */}
         <div className="bg-[#0d0015] border border-white/20 rounded-xl px-4 py-2.5 flex items-center gap-2 mb-3">

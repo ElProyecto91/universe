@@ -1,6 +1,6 @@
 // src/hooks/useHistorial.ts
 // ============================================================
-// UNIVERSE — Hook de historial de lecturas
+// Semitua — Hook de historial de lecturas
 // Guarda y lee las últimas lecturas del usuario en Supabase
 // ============================================================
 

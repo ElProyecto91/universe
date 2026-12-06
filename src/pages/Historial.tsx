@@ -1,11 +1,12 @@
 // src/pages/Historial.tsx
 // ============================================================
-// UNIVERSE — Historial de lecturas
+// Semitua — Historial de lecturas
 // Las últimas 20 lecturas del usuario guardadas en Supabase
 // ============================================================
 
 import { useState, useEffect } from 'react'
 import { cargarHistorial, borrarLectura, ICONOS_HERRAMIENTA, LecturaHistorial } from '../hooks/useHistorial'
+import { localeActual } from '../i18n/motor'
 
 export default function Historial() {
   const [lecturas, setLecturas] = useState<LecturaHistorial[]>([])
@@ -13,7 +14,7 @@ export default function Historial() {
   const [lecturaAbierta, setLecturaAbierta] = useState<LecturaHistorial | null>(null)
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -43,7 +44,7 @@ export default function Historial() {
     if (diffH < 24) return `Hace ${diffH}h`
     if (diffD === 1) return 'Ayer'
     if (diffD < 7) return `Hace ${diffD} días`
-    return fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+    return fecha.toLocaleDateString(localeActual(), { day: 'numeric', month: 'short' })
   }
 
   return (

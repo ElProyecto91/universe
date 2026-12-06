@@ -1,7 +1,7 @@
 // src/pages/Sincronicidad.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -64,14 +64,13 @@ export default function Sincronicidad() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Sincronicidad · ${fechaHoy}`, contenido: `Señal: "${pregunta}"\n\n${result.texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre } })
         }
       } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Sincronicidad]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[Sincronicidad]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 
@@ -132,7 +131,7 @@ export default function Sincronicidad() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Sincronicidad" texto={interpretacion} hashtags={['Universe', 'Sincronicidad']} />
+                <Compartir titulo="Sincronicidad" texto={interpretacion} hashtags={['Semitua', 'Sincronicidad']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">
                   Explorar con mi Guía IA
                 </button>

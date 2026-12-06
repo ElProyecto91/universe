@@ -1,6 +1,6 @@
 // src/components/PWAInstallPrompt.tsx
 // ============================================================
-// UNIVERSE — Prompt de instalación PWA
+// Semitua — Prompt de instalación PWA
 // Aparece una vez, invita a instalar la app en el móvil
 // ============================================================
 
@@ -66,7 +66,7 @@ export default function PWAInstallPrompt() {
               ✨
             </div>
             <div>
-              <p className="text-white font-bold text-sm">Instala UNIVERSE</p>
+              <p className="text-white font-bold text-sm">Instala Semitua</p>
               <p className="text-white/60 text-xs mt-0.5 leading-relaxed">
                 Accede más rápido, funciona offline y recibe notificaciones.
               </p>

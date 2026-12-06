@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
-import { llamarGemini } from '../lib/gemini'
+import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
 import { getCartaDiaria } from '../lib/motores/tarotDiario'
 import { getCartaSVG } from '../components/svg/TarotSVG'
 import Compartir from '../components/Compartir'
@@ -12,7 +12,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
-import { supabase } from '../lib/supabase'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'tarot-diario'
 
@@ -26,13 +26,17 @@ export default function TarotDiario() {
   const [cargando,       setCargando]       = useState(false)
   const [fromCache,      setFromCache]      = useState(false)
   const [errorMsg,       setErrorMsg]       = useState('')
+  // Si la IA no responde se enseña el mensaje fijo de la carta, que NO es una lectura de IA:
+  // sin aviso de «generado por IA», sin valoración y sin guardarlo en el historial.
+  const [esFallback,     setEsFallback]     = useState(false)
+  const [reintentoPosible, setReintentoPosible] = useState(false)
   const [yaValorado,     setYaValorado]     = useState(false)
   const lecturaGuardadaRef                  = useRef(false)
 
   const nombre   = localStorage.getItem('nombre') || 'viajero'
   const signo    = localStorage.getItem('signo')  || 'Leo'
   const fechaHoy = new Date().toISOString().split('T')[0]
-  const hoy      = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy      = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   const carta = getCartaDiaria()
 
@@ -40,36 +44,30 @@ export default function TarotDiario() {
     if (!userPlan.cargando) analytics.registrarApertura()
   }, [userPlan.cargando])
 
+  // Un cupo agotado no se arregla repitiendo; lo demás sí suele arreglarse en unos segundos
+  const mostrarMensajeFijo = (aviso?: string, codigo?: string) => {
+    setInterpretacion(carta.mensaje)
+    setEsFallback(true)
+    setErrorMsg(aviso || 'Tu lectura personalizada no está disponible ahora mismo.')
+    setReintentoPosible(sePuedeReintentar(codigo))
+  }
+
   const revelarCarta = async () => {
     setRevelada(true)
     setCargando(true)
     setErrorMsg('')
+    setEsFallback(false)
+    setReintentoPosible(false)
     const t0 = Date.now()
 
     try {
-      // Caché diaria por carta (la carta es la misma para todos hoy)
-      const { data: cached } = await supabase.from('horoscopo_cache')
-        .select('contenido')
-        .eq('signo', carta.nombre) // usamos nombre de carta como clave
-        .eq('fecha', fechaHoy)
-        .eq('tipo', HERRAMIENTA)
-        .maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
-        return
-      }
-
       const prompt = [
         'Eres una tarotista sabia y poética.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',
         'No empieces nunca con saludos ni con el nombre del usuario.',
-        'Escribe exactamente 3 frases. No más.',
+        'Escribe exactamente 6 frases. No más.',
         '',
-        `La carta del día para ${nombre} (${signo}) es "${carta.nombre}" (${carta.keywords}).`,
+        `La carta del día de hoy es "${carta.nombre}" (${carta.keywords}).`,
         '',
         'Interpreta el mensaje de esta carta para el día de hoy de forma poética y personal.',
         'Conecta la energía de la carta con situaciones que pueden surgir hoy.',
@@ -81,18 +79,13 @@ export default function TarotDiario() {
       const result = await llamarGemini({
         herramienta: HERRAMIENTA, prompt,
         userId: userPlan.userId, usarLite: true,
-        cacheable: false, maxTokens: 200,
+        cacheable: true, cacheExpiraHoras: 24, maxTokens: 300,
       })
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        setFromCache(false)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
-        supabase.from('horoscopo_cache').insert({
-          signo: carta.nombre, fecha: fechaHoy, tipo: HERRAMIENTA,
-          contenido: result.texto, tokens_used: result.tokensUsados,
-        }).then(() => {})
+        setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({
@@ -103,12 +96,11 @@ export default function TarotDiario() {
           })
         }
       } else {
-        setInterpretacion(carta.mensaje) // fallback al mensaje estático
-        setErrorMsg('')
+        mostrarMensajeFijo(result.error, result.codigo)
       }
     } catch (err) {
       console.error('[TarotDiario]', err)
-      setInterpretacion(carta.mensaje) // fallback al mensaje estático
+      mostrarMensajeFijo()
     } finally {
       setCargando(false)
     }
@@ -134,7 +126,7 @@ export default function TarotDiario() {
           )}
         </div>
 
-        <p className="text-white/40 text-xs tracking-wide capitalize">{hoy}</p>
+        <p className="text-white/40 text-xs tracking-wide first-letter:uppercase">{hoy}</p>
 
         {!revelada ? (
           <div className="flex flex-col items-center gap-8 w-full">
@@ -180,8 +172,8 @@ export default function TarotDiario() {
 
             <div className="w-full bg-[#0d0015] border border-white/15 rounded-3xl p-6">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-purple-400 text-xs tracking-widest uppercase">Tu mensaje de hoy</p>
-                {fromCache && <span className="text-green-400 text-xs">⚡ Instantáneo</span>}
+                <p className="text-purple-400 text-xs tracking-widest uppercase">{esFallback && !cargando ? 'Mensaje de la carta' : 'Tu mensaje de hoy'}</p>
+                {fromCache && !esFallback && <span className="text-green-400 text-xs">⚡ Instantáneo</span>}
               </div>
               {cargando ? (
                 <div className="flex gap-2 py-2">
@@ -190,16 +182,26 @@ export default function TarotDiario() {
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               ) : <TextoIA texto={interpretacion} />}
+              {!cargando && esFallback && (
+                <div className="mt-4 pt-4 border-t border-white/15 flex flex-col gap-3">
+                  <p className="text-purple-300 text-xs">{errorMsg}</p>
+                  {reintentoPosible && (
+                    <button onClick={revelarCarta} className="self-start bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold py-2 px-5 rounded-full hover:opacity-90 transition">
+                      Pedir mi lectura personal
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {!cargando && interpretacion && (
               <>
-                <DisclaimerIA />
-                <Valoracion onValorar={handleValorar} />
+                {!esFallback && <DisclaimerIA />}
+                {!esFallback && <Valoracion onValorar={handleValorar} />}
                 <Compartir
                   titulo={`Mi carta del día: ${carta.nombre}`}
                   texto={interpretacion}
-                  hashtags={['Tarot', 'Universe', 'CartaDelDia']}
+                  hashtags={['Tarot', 'Semitua', 'CartaDelDia']}
                 />
                 <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
                 <div className="w-full flex flex-col gap-3">

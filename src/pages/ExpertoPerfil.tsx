@@ -1,6 +1,8 @@
 // src/pages/ExpertoPerfil.tsx
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { EXPERTOS_ACTIVOS } from '../lib/planUtils'
+import { localeActual } from '../i18n/motor'
 
 interface Experto {
   id: string; slug: string; pin: string; nombre_artistico: string; bio: string
@@ -42,7 +44,7 @@ const ESTADO_CONFIG: Record<string, { color: string; label: string; text: string
 const AVATAR_COLORES = ['from-purple-600 to-pink-600','from-blue-600 to-purple-600','from-amber-500 to-orange-600','from-green-600 to-teal-600','from-pink-600 to-rose-600']
 
 function formatearFecha(iso: string) {
-  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(localeActual(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export default function ExpertoPerfil() {
@@ -54,6 +56,8 @@ export default function ExpertoPerfil() {
   const [mostrarModal, setMostrarModal] = useState(false)
   const [mostrarRegalos, setMostrarRegalos] = useState(false)
   const [mostrarEmail, setMostrarEmail] = useState(false)
+  const [avisando, setAvisando] = useState(false)
+  const [msgAviso, setMsgAviso] = useState('')
   const [esFavorito, setEsFavorito] = useState(false)
   const [preguntaEmail, setPreguntaEmail] = useState('')
   const [enviandoEmail, setEnviandoEmail] = useState(false)
@@ -65,7 +69,7 @@ export default function ExpertoPerfil() {
   const slug = window.location.pathname.split('/').pop() || ''
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -140,7 +144,25 @@ export default function ExpertoPerfil() {
     setEnviandoRegalo(false)
   }
 
+  // Mientras las consultas no están abiertas: se guarda el email en la lista de espera
+  async function avisarme() {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user?.email) { window.location.href = '/auth'; return }
+    setAvisando(true)
+    const { error } = await supabase.from('lista_espera').insert({
+      email: user.email.toLowerCase(), plan: 'expertos', user_id: user.id,
+    })
+    if (error && error.code !== '23505') {
+      console.error('[expertos] lista de espera:', error.message)
+      setMsgAviso('No hemos podido apuntarte ahora mismo. Inténtalo de nuevo más tarde.')
+    } else {
+      setMsgAviso('✅ Apuntado. Te avisaremos por email cuando se abran las consultas.')
+    }
+    setAvisando(false)
+  }
+
   async function iniciarSesion(tipo: 'chat' | 'llamada') {
+    if (!EXPERTOS_ACTIVOS) { avisarme(); return }
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { window.location.href = '/auth'; return }
     if (!experto) return
@@ -294,10 +316,12 @@ export default function ExpertoPerfil() {
             {esFavorito ? '❤️' : '🤍'}
           </button>
           {/* Regalar */}
-          <button onClick={() => setMostrarRegalos(true)}
-            className="w-9 h-9 rounded-full bg-[#150020] border border-white/20 flex items-center justify-center text-base">
-            🎁
-          </button>
+          {EXPERTOS_ACTIVOS && (
+            <button onClick={() => setMostrarRegalos(true)}
+              className="w-9 h-9 rounded-full bg-[#150020] border border-white/20 flex items-center justify-center text-base">
+              🎁
+            </button>
+          )}
         </div>
       </div>
 
@@ -401,9 +425,19 @@ export default function ExpertoPerfil() {
           </div>
         </div>
 
+        {!EXPERTOS_ACTIVOS && (
+          <div className="bg-[#0d0015] border border-purple-500/50 rounded-2xl p-4">
+            <p className="text-purple-300 text-xs tracking-widest uppercase mb-1">Próximamente</p>
+            <p className="text-white text-sm font-semibold">Las consultas con expertos aún no están abiertas</p>
+            <p className="text-white/50 text-xs mt-1 leading-relaxed">
+              Estamos preparando los pagos y las sesiones en directo. Puedes conocer a los expertos y apuntarte para que te avisemos cuando abran.
+            </p>
+          </div>
+        )}
+
         {/* Precios */}
         <div className="bg-[#0d0015] border border-white/15 rounded-2xl p-4">
-          <p className="text-purple-300 text-xs tracking-widest uppercase mb-3">Precios</p>
+          <p className="text-purple-300 text-xs tracking-widest uppercase mb-3">{EXPERTOS_ACTIVOS ? 'Precios' : 'Precios previstos'}</p>
           <div className="flex flex-col gap-2">
             <div className="flex justify-between"><span className="text-white text-sm">Chat por minuto</span><span className="text-white font-bold">€{experto.precio_minuto?.toFixed(2)}/min</span></div>
             <div className="flex justify-between"><span className="text-white text-sm">Sesión 30 min</span><span className="text-white font-bold">€{(experto.precio_minuto * 30 * 0.9).toFixed(0)}</span></div>
@@ -420,9 +454,11 @@ export default function ExpertoPerfil() {
                 <span className="text-white font-bold">desde €{experto.precio_webinar?.toFixed(2)}</span>
               </div>
             )}
-            <div className="mt-1 pt-2 border-t border-white/10">
-              <p className="text-green-300 text-sm font-semibold">🎁 {experto.minutos_gratis} minutos gratis en tu primera sesión</p>
-            </div>
+            {EXPERTOS_ACTIVOS && (
+              <div className="mt-1 pt-2 border-t border-white/10">
+                <p className="text-green-300 text-sm font-semibold">🎁 {experto.minutos_gratis} minutos gratis en tu primera sesión</p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -446,7 +482,7 @@ export default function ExpertoPerfil() {
         )}
 
         {/* Consulta email */}
-        {experto.acepta_email && (
+        {EXPERTOS_ACTIVOS && experto.acepta_email && (
           <button onClick={() => setMostrarEmail(true)}
             className="w-full bg-[#0d0015] border border-white/15 rounded-2xl p-4 text-left flex items-center gap-3">
             <span className="text-3xl">📧</span>
@@ -510,7 +546,15 @@ export default function ExpertoPerfil() {
 
       {/* CTA fijo */}
       <div className="relative z-10 px-4 py-4 border-t border-white/10 bg-[#0d0015] backdrop-blur">
-        {experto.estado === 'online' ? (
+        {!EXPERTOS_ACTIVOS ? (
+          <div className="flex flex-col gap-2">
+            {msgAviso && <p className="text-center text-xs text-purple-200" role="status">{msgAviso}</p>}
+            <button onClick={avisarme} disabled={avisando}
+              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-full text-base disabled:opacity-40">
+              🔔 Avísame cuando abran las consultas
+            </button>
+          </div>
+        ) : experto.estado === 'online' ? (
           <button onClick={() => setMostrarModal(true)}
             className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-full text-base"
             style={{ boxShadow: '0 0 20px rgba(139,92,246,0.4)' }}>

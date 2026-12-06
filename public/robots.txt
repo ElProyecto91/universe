@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /perfil
+Disallow: /historial
+Disallow: /panel-experto
+Disallow: /auth
+
+Sitemap: https://semitua.com/sitemap.xml

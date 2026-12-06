@@ -1,7 +1,7 @@
 // src/pages/TestArquetipo.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -70,7 +70,6 @@ export default function TestArquetipo() {
 
       if (!result.error && result.texto) {
         setInterpretacion(result.texto)
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
         analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
@@ -79,13 +78,12 @@ export default function TestArquetipo() {
       } else {
         setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.')
       }
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
         await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Arquetipo · ${fechaHoy}`, contenido: `Situación: "${pregunta}"\n\n${texto}`, metadatos: { pregunta, fecha: fechaHoy, nombre, signo } })
       }
-    } catch (err) { console.error('[TestArquetipo]', err); setErrorMsg('Error inesperado.') }
+    } catch (err) { console.error('[TestArquetipo]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 
@@ -131,7 +129,7 @@ export default function TestArquetipo() {
               <>
                 <DisclaimerIA />
                 <Valoracion onValorar={handleValorar} />
-                <Compartir titulo="Test de Arquetipos" texto={interpretacion} hashtags={['Universe', 'TestArquetipo']} />
+                <Compartir titulo="Test de Arquetipos" texto={interpretacion} hashtags={['Semitua', 'TestArquetipo']} />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={() => { setFase('preguntar'); setInterpretacion(''); setErrorMsg(''); lecturaGuardadaRef.current = false }} className="w-full text-purple-300/60 text-sm py-2">Nueva consulta</button>
               </>

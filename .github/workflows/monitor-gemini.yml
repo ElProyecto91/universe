@@ -2,7 +2,7 @@ name: Monitor Gemini Usage
 
 on:
   schedule:
-    - cron: '0 * * * *'  # cada hora
+    - cron: '17 */6 * * *'  # cada 6 horas: el tope real lo aplica la Edge Function; esto solo avisa
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          LIMITE_USD: '3'
+          # Aviso temprano: por debajo del presupuesto diario de la Edge Function (ai_config)
+          LIMITE_USD: '0.8'
         run: |
           python3 - <<'PY'
           import os, sys, json, urllib.request

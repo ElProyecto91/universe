@@ -1,7 +1,7 @@
 // src/pages/PlantOracle.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -257,12 +257,11 @@ export default function PlantOracle() {
       })
 
       if (result.error || !result.texto) {
-        setErrorMsg('El jardín guarda silencio. Inténtalo de nuevo.')
+        setErrorMsg(result.error || 'El jardín guarda silencio. Inténtalo de nuevo.')
         return
       }
 
       setInterpretacion(result.texto)
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
       analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -275,7 +274,7 @@ export default function PlantOracle() {
       }
     } catch (err) {
       console.error('[PlantOracle]', err)
-      setErrorMsg('Error inesperado. Inténtalo de nuevo.')
+      setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.')
     } finally {
       setCargando(false)
     }
@@ -400,7 +399,7 @@ export default function PlantOracle() {
                 <Compartir
                   titulo={`Plant Oracle · ${planta.nombre}`}
                   texto={`${planta.nombre} — ${planta.simbolismo}\n\n${interpretacion}`}
-                  hashtags={['Universe', 'PlantOracle', planta.nombre]}
+                  hashtags={['Semitua', 'PlantOracle', planta.nombre]}
                 />
                 <button onClick={() => navigate('/guia')} className="w-full bg-gradient-to-r from-green-800 to-emerald-700 text-white font-semibold py-4 rounded-full hover:opacity-90 transition">Explorar con mi Guía IA</button>
                 <button onClick={resetear} className="w-full text-green-700/60 text-sm py-2">Nueva consulta</button>

@@ -1,5 +1,5 @@
 // ============================================
-// APIS GRATUITAS PARA UNIVERSE
+// APIS GRATUITAS PARA Semitua
 // ============================================
 
 // 1. ASTROLOGÍA — API gratuita de posiciones planetarias

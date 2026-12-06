@@ -22,7 +22,7 @@ export const CRISTALES: Record<string, {
     afirmacion: 'Mi intuición es clara y confiable. Estoy protegido por la luz divina.',
     tradiciones: [
       { nombre: 'Antigua Grecia', texto: 'Los griegos creían que la amatista prevenía la embriaguez. Amethystos significa "no embriagado".' },
-      { nombre: 'Egipto antiguo', texto: 'Usada en amuletos de protección y joyas reales. Associated con el signo de Capricornio.' },
+      { nombre: 'Egipto antiguo', texto: 'Usada en amuletos de protección y joyas reales. Asociada con el signo de Capricornio.' },
       { nombre: 'Cristaloterapia moderna', texto: 'Considerada la piedra de la espiritualidad por excelencia. Amplifica la conciencia superior.' },
     ],
   },

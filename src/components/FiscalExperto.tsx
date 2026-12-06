@@ -1,6 +1,6 @@
 // src/components/FiscalExperto.tsx
 // ============================================================
-// UNIVERSE — Información fiscal para expertos por países
+// Semitua — Información fiscal para expertos por países
 // Información orientativa — no constituye asesoramiento fiscal
 // ============================================================
 
@@ -239,7 +239,7 @@ const PAISES_FISCALES: PaisFiscal[] = [
     umbralIva: 'RIF exento hasta $300.000 MXN/año. Régimen general desde el primer peso.',
     registroAutonomo: 'Alta en el SAT como persona física. RFC obligatorio. Plataformas tecnológicas: régimen especial.',
     periodicidad: 'Declaraciones mensuales (17 de cada mes). Declaración anual abril.',
-    notas: 'Desde 2020, las plataformas digitales deben retener ISR e IVA directamente. UNIVERSE puede tener obligación de retención para usuarios mexicanos. Consulta con el SAT.',
+    notas: 'Desde 2020, las plataformas digitales deben retener ISR e IVA directamente. Semitua puede tener obligación de retención para usuarios mexicanos. Consulta con el SAT.',
     recurso: 'sat.gob.mx',
   },
   {
@@ -637,7 +637,7 @@ export default function FiscalExperto({ anioFiscal, sesiones }: { anioFiscal: nu
       <div className="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-4">
         <p className="text-amber-300 text-xs font-semibold mb-1">⚠️ Información orientativa</p>
         <p className="text-white/70 text-xs leading-relaxed">
-          Esta información es de carácter general y educativo. Las leyes fiscales cambian frecuentemente y varían según tu situación personal. <strong className="text-white">Consulta siempre con un asesor fiscal o gestor en tu país</strong> antes de tomar decisiones. UNIVERSE no se responsabiliza de errores u omisiones en esta información.
+          Esta información es de carácter general y educativo. Las leyes fiscales cambian frecuentemente y varían según tu situación personal. <strong className="text-white">Consulta siempre con un asesor fiscal o gestor en tu país</strong> antes de tomar decisiones. Semitua no se responsabiliza de errores u omisiones en esta información.
         </p>
       </div>
 
@@ -645,11 +645,11 @@ export default function FiscalExperto({ anioFiscal, sesiones }: { anioFiscal: nu
       <div className="bg-black/70 border border-white/15 rounded-2xl p-4">
         <p className="text-purple-300 text-xs tracking-widest uppercase mb-2">📌 Principio fundamental</p>
         <p className="text-white text-sm leading-relaxed">
-          Como experto independiente en UNIVERSE, eres responsable de declarar tus ingresos en tu país de residencia fiscal. Tu residencia fiscal es generalmente donde vives más de 183 días al año, independientemente de tu nacionalidad.
+          Como experto independiente en Semitua, eres responsable de declarar tus ingresos en tu país de residencia fiscal. Tu residencia fiscal es generalmente donde vives más de 183 días al año, independientemente de tu nacionalidad.
         </p>
         <div className="mt-3 flex flex-col gap-1.5">
           {[
-            'Guarda todos los pagos recibidos de UNIVERSE como justificante',
+            'Guarda todos los pagos recibidos de Semitua como justificante',
             'Exporta el informe fiscal mensual/anual desde este panel',
             'Declara siempre los ingresos aunque no recibas notificación',
             'Si cobras en EUR desde España, aplica la normativa española',
@@ -734,7 +734,7 @@ export default function FiscalExperto({ anioFiscal, sesiones }: { anioFiscal: nu
       {/* Footer */}
       <div className="bg-black/50 border border-white/10 rounded-2xl p-4">
         <p className="text-white/30 text-xs leading-relaxed text-center">
-          Información actualizada septiembre 2026. Las leyes fiscales cambian frecuentemente. Siempre consulta con un profesional. UNIVERSE no presta servicios de asesoría fiscal.
+          Información actualizada septiembre 2026. Las leyes fiscales cambian frecuentemente. Siempre consulta con un profesional. Semitua no presta servicios de asesoría fiscal.
         </p>
       </div>
     </div>

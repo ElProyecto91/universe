@@ -1,6 +1,6 @@
 // src/pages/ExpertoUnirse.tsx
 // ============================================================
-// UNIVERSE — Formulario de solicitud para nuevos expertos
+// Semitua — Formulario de solicitud para nuevos expertos
 // ============================================================
 
 import { useState } from 'react'
@@ -38,7 +38,7 @@ export default function ExpertoUnirse() {
   })
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
@@ -61,17 +61,27 @@ export default function ExpertoUnirse() {
     }))
   }
 
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
+
   const enviar = async () => {
     setEnviando(true)
+    setErrorEnvio(null)
     try {
-      await supabase.from('analytics_eventos').insert({
-        herramienta: 'expertos',
-        accion: 'solicitud_experto',
-        metadatos: { ...form },
+      const { email, nombre_artistico, ...resto } = form
+      const { error } = await supabase.from('solicitudes_experto').insert({
+        email: email.trim().toLowerCase(),
+        nombre_artistico: nombre_artistico.trim(),
+        datos: resto,
       })
-      setEnviado(true)
-    } catch {
-      setEnviado(true)
+      if (error) {
+        console.error('[expertos] solicitud:', error.message)
+        setErrorEnvio('No hemos podido enviar tu solicitud ahora mismo. Inténtalo de nuevo en unos minutos.')
+      } else {
+        setEnviado(true)
+      }
+    } catch (err) {
+      console.error('[expertos] solicitud:', err)
+      setErrorEnvio('No hemos podido enviar tu solicitud. Comprueba tu conexión e inténtalo de nuevo.')
     }
     setEnviando(false)
   }
@@ -89,7 +99,7 @@ export default function ExpertoUnirse() {
           <div>
             <p className="text-white font-bold text-2xl mb-2">¡Solicitud recibida!</p>
             <p className="text-white/90 text-sm leading-relaxed">
-              Hemos recibido tu solicitud para unirte como experto en UNIVERSE. Revisaremos tu perfil y nos pondremos en contacto en los próximos 3-5 días laborables.
+              Hemos recibido tu solicitud para unirte como experto en Semitua. Revisaremos tu perfil y nos pondremos en contacto en los próximos 3-5 días laborables.
             </p>
           </div>
           <div className="bg-[#0d0015] border border-white/15 rounded-2xl p-4 w-full text-left">
@@ -250,7 +260,7 @@ export default function ExpertoUnirse() {
               </div>
               <div className="bg-[#0d0015] border border-white/10 rounded-xl p-3 mt-2">
                 <p className="text-white text-xs">
-                  <strong className="text-green-400">🎁 Primer mes: 0% comisión.</strong> Solo se descuenta la tasa de Stripe (~2%). Desde el segundo mes recibirás el <strong className="text-white/90">70%</strong> (€{(parseFloat(form.precio_minuto) * 0.7).toFixed(2)}/min). Los primeros expertos verificados aparecen primero en el directorio durante 6 meses.
+                  <strong className="text-green-400">🎁 Primer mes: 0% comisión.</strong> Solo se descuenta la tasa del procesador de pagos. Desde el segundo mes recibirás el <strong className="text-white/90">70%</strong> (€{(parseFloat(form.precio_minuto) * 0.7).toFixed(2)}/min). Los primeros expertos verificados aparecen primero en el directorio durante 6 meses.
                 </p>
               </div>
             </div>
@@ -269,11 +279,11 @@ export default function ExpertoUnirse() {
             </div>
 
             <div>
-              <p className="text-white/90 text-xs mb-1">¿Por qué quieres unirte a UNIVERSE? <span className="text-white/60">(mín. 30 caracteres)</span></p>
+              <p className="text-white/90 text-xs mb-1">¿Por qué quieres unirte a Semitua? <span className="text-white/60">(mín. 30 caracteres)</span></p>
               <textarea
                 value={form.motivacion}
                 onChange={e => setForm(f => ({ ...f, motivacion: e.target.value }))}
-                placeholder="Cuéntanos qué te motiva a compartir tu don con la comunidad de UNIVERSE..."
+                placeholder="Cuéntanos qué te motiva a compartir tu don con la comunidad de Semitua..."
                 rows={4}
                 className="w-full bg-[#0d0015] border border-white/20 rounded-2xl px-4 py-3 text-white text-sm resize-none outline-none focus:border-purple-400 placeholder-white/30 leading-relaxed"
               />
@@ -300,13 +310,18 @@ export default function ExpertoUnirse() {
             Continuar →
           </button>
         ) : (
-          <button
-            onClick={enviar}
-            disabled={!paso3Valido || enviando}
-            className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-full disabled:opacity-40"
-          >
-            {enviando ? 'Enviando...' : 'Enviar solicitud ✨'}
-          </button>
+          <>
+            {errorEnvio && (
+              <p role="alert" className="text-center text-sm text-pink-300 mb-3">{errorEnvio}</p>
+            )}
+            <button
+              onClick={enviar}
+              disabled={!paso3Valido || enviando}
+              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-full disabled:opacity-40"
+            >
+              {enviando ? 'Enviando...' : 'Enviar solicitud ✨'}
+            </button>
+          </>
         )}
       </div>
     </div>

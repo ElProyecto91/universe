@@ -1,10 +1,13 @@
+import { traducir } from '../i18n/motor'
 interface Props {
   titulo: string
   texto: string
   hashtags?: string[]
 }
 
-export default function Compartir({ titulo, texto, hashtags = [] }: Props) {
+export default function Compartir({ titulo: tituloEs, texto, hashtags = [] }: Props) {
+  // El título se dibuja en un canvas y va al menú de compartir: no pasa por el DOM, así que se traduce aquí
+  const titulo = traducir(tituloEs)
   const appUrl = 'https://semitua.com'
   const tags   = hashtags.length > 0 ? hashtags.map(h => `#${h}`).join(' ') : ''
 
@@ -95,7 +98,7 @@ export default function Compartir({ titulo, texto, hashtags = [] }: Props) {
       ctx.fillStyle = '#c084fc'
       ctx.font = FONT_LOGO
       ctx.textAlign = 'center'
-      ctx.fillText('✦ UNIVERSE ✦', W / 2, yLogo)
+      ctx.fillText('✦ SEMITUA ✦', W / 2, yLogo)
 
       dibujarSep(ctx, cardX + 60, cardX + cardW - 60, ySep1)
 

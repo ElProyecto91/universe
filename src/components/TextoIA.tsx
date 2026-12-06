@@ -1,6 +1,6 @@
 // src/components/TextoIA.tsx
 // ============================================================
-// UNIVERSE — Renderizador de texto de IA
+// Semitua — Renderizador de texto de IA
 // Limpia markdown y cierra automáticamente si el texto
 // se cortó antes de terminar la frase
 // ============================================================

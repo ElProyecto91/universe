@@ -1,17 +1,17 @@
 // src/pages/Meditacion.tsx
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import { localeActual } from '../i18n/motor'
 
 const HERRAMIENTA = 'meditacion'
 
@@ -39,7 +39,7 @@ export default function Meditacion() {
     const diaAnio = Math.floor((hoy.getTime() - inicio.getTime()) / 86400000) + 1
     return ((diaAnio - 1) % 122) + 1
   })()
-  const hoy      = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const hoy      = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()
@@ -58,20 +58,11 @@ export default function Meditacion() {
     const t0 = Date.now()
 
     try {
-      const { data: cached } = await supabase.from('horoscopo_cache').select('contenido')
-        .eq('signo', signo.toLowerCase()).eq('fecha', `dia-${diaCuatrimestre}`).eq('tipo', HERRAMIENTA).maybeSingle()
-
-      if (cached?.contenido) {
-        setInterpretacion(cached.contenido); setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false); return
-      }
-
       const prompt = [
         'Eres un guía de meditación espiritual. Responde SOLO con texto en español, en prosa continua.',
         'Sin asteriscos, sin guiones, sin numeración, sin markdown. Sin títulos.',
         '',
-        `El usuario se llama ${nombre} y su signo es ${signo}. Hoy es ${fechaHoy}.`,
+        `El signo del usuario es ${signo}. Hoy es ${fechaHoy}.`,
         '',
         'Escribe una guía de meditación de 3 párrafos adaptada a la energía de este signo hoy.',
         'Párrafo 1: describe el estado mental y energético ideal para comenzar y cómo llegar a él.',
@@ -81,19 +72,17 @@ export default function Meditacion() {
         'Tono cálido y guiado. Separa párrafos con línea en blanco. Termina en punto.',
       ].join('\n')
 
-      const result = await llamarGemini({ herramienta: HERRAMIENTA, prompt, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 700 })
+      const result = await llamarGemini({ herramienta: HERRAMIENTA, prompt, userId: userPlan.userId, usarLite: true, cacheable: true, cacheExpiraHoras: 24, maxTokens: 700 })
 
       if (!result.error && result.texto) {
-        setInterpretacion(result.texto); setFromCache(false)
-        supabase.from('horoscopo_cache').insert({ signo: signo.toLowerCase(), fecha: `dia-${diaCuatrimestre}`, tipo: HERRAMIENTA, contenido: result.texto, tokens_used: result.tokensUsados }).then(() => {})
-        if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-        analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
+        setInterpretacion(result.texto); setFromCache(result.fromCache)
+        analytics.registrarLectura({ desdCache: result.fromCache, tiempoMs: Date.now() - t0, modeloIa: result.modelo })
         if (!lecturaGuardadaRef.current) {
           lecturaGuardadaRef.current = true
           await guardarLectura({ herramienta: HERRAMIENTA, titulo: `Meditación · ${signo} · ${fechaHoy}`, contenido: result.texto, metadatos: { signo, fecha: fechaHoy, nombre } })
         }
-      } else { setErrorMsg('El universo guarda silencio. Inténtalo de nuevo.') }
-    } catch (err) { console.error('[Meditacion]', err); setErrorMsg('Error inesperado.') }
+      } else { setErrorMsg(result.error || 'El universo guarda silencio. Inténtalo de nuevo.') }
+    } catch (err) { console.error('[Meditacion]', err); setErrorMsg('El universo necesita un momento. Inténtalo de nuevo en unos segundos.') }
     finally { setCargando(false) }
   }
 
@@ -150,7 +139,7 @@ export default function Meditacion() {
           <>
             <DisclaimerIA />
             <Valoracion onValorar={handleValorar} />
-            <Compartir titulo="Meditación" texto={interpretacion} hashtags={['Universe', 'Meditacion']} />
+            <Compartir titulo="Meditación" texto={interpretacion} hashtags={['Semitua', 'Meditacion']} />
             <CtaUpsell consultasRestantes={userPlan.consultasRestantes} />
             <button onClick={() => navigate('/guia')} className="w-full bg-[#0d0015] border border-white/15 text-white font-semibold py-4 rounded-full hover:border-purple-500/50 transition">Explorar con mi Guía IA</button>
           </>

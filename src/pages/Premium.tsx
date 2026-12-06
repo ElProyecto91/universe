@@ -1,13 +1,15 @@
 // src/pages/Premium.tsx
 // ============================================================
-// UNIVERSE — Página de planes Premium
-// Lista de espera hasta que esté activo Stripe
+// Semitua — Página de planes Premium
+// Lista de espera hasta que esté activo el cobro (ver PAGOS_ACTIVOS en lib/planUtils)
 // ============================================================
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { LIMITES } from '../lib/planUtils'
 
 const BENEFICIOS_FREE = [
+  `${LIMITES.free.porDia} consultas con IA al día`,
   'Horóscopo diario',
   'Astro Daily',
   'Afirmaciones del día',
@@ -25,12 +27,13 @@ const BENEFICIOS_FREE = [
 ]
 
 const BENEFICIOS_PREMIUM = [
+  `Hasta ${LIMITES.premium.porDia} consultas con IA al día`,
   'Todo lo del plan gratuito',
   'Tiradas de Tarot completas (3 y 5 cartas)',
   'Tiradas de Runas completas (3 y 5 runas)',
   'Carta Natal completa con IA',
   'I Ching · El Libro de los Cambios',
-  'Guía IA · Consultas ilimitadas',
+  'Guía IA con tu cupo ampliado',
   'Caminos Paganos (6 tradiciones)',
   'Oracle de Dados y Monedas',
   'Interpretación de sueños con IA',
@@ -38,46 +41,59 @@ const BENEFICIOS_PREMIUM = [
   'Compatibilidad astrológica',
   'Tránsitos planetarios',
   'Oracle Mix completo',
-  'Y 15+ herramientas más',
+  'Y el resto de herramientas Premium',
 ]
+
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function Premium() {
   const [email, setEmail] = useState('')
   const [enviado, setEnviado] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null)
   const [planSeleccionado, setPlanSeleccionado] = useState<'monthly' | 'yearly'>('yearly')
 
   const bgStyle = {
-    backgroundImage: 'url(/stocksnap-constellations-2609647.jpg)',
+    backgroundImage: 'url(/fondo-estrellas.webp)',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   }
 
+  const emailLimpio = email.trim().toLowerCase()
+  const emailOk = emailLimpio.length <= 254 && EMAIL_VALIDO.test(emailLimpio)
+
   const apuntarseListaEspera = async () => {
-    if (!email.trim() || enviando) return
+    if (!emailOk || enviando) return
     setEnviando(true)
+    setErrorEnvio(null)
 
     try {
-      // Guardar en Supabase como analítica de intención
-      await supabase.from('analytics_eventos').insert({
-        herramienta: 'premium',
-        accion: 'lista_espera',
-        metadatos: { email, plan: planSeleccionado },
+      const { data: { user } } = await supabase.auth.getUser()
+      const { error } = await supabase.from('lista_espera').insert({
+        email: emailLimpio,
+        plan: planSeleccionado,
+        user_id: user?.id ?? null,
       })
-      setEnviado(true)
-    } catch {
-      // Aunque falle, mostramos éxito — no es crítico
-      setEnviado(true)
+      // 23505 = ese email ya estaba apuntado: para quien se apunta, es lo mismo que haberlo logrado
+      if (error && error.code !== '23505') {
+        console.error('[premium] lista de espera:', error.message)
+        setErrorEnvio('No hemos podido apuntarte ahora mismo. Inténtalo de nuevo en unos minutos.')
+      } else {
+        setEnviado(true)
+      }
+    } catch (err) {
+      console.error('[premium] lista de espera:', err)
+      setErrorEnvio('No hemos podido apuntarte ahora mismo. Comprueba tu conexión e inténtalo de nuevo.')
     }
     setEnviando(false)
   }
 
-  // Cargar email del usuario si está logado
-  useState(() => {
+  // Si ya hay sesión, se rellena el email
+  useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user?.email) setEmail(user.email)
     })
-  })
+  }, [])
 
   return (
     <div className="min-h-screen text-white flex flex-col relative" style={bgStyle}>
@@ -89,7 +105,7 @@ export default function Premium() {
         <div className="flex items-center">
           <button onClick={() => window.history.back()} className="text-purple-300 text-sm">← Volver</button>
           <div className="flex-1 text-center">
-            <p className="text-white font-semibold text-sm">UNIVERSE Premium</p>
+            <p className="text-white font-semibold text-sm">Semitua Premium</p>
           </div>
           <div className="w-16" />
         </div>
@@ -97,9 +113,9 @@ export default function Premium() {
         {/* Hero */}
         <div className="text-center py-4">
           <p className="text-5xl mb-3">✨</p>
-          <h1 className="text-2xl font-bold text-white mb-2">Desbloquea todo tu universo</h1>
+          <h1 className="text-2xl font-bold text-white mb-2">Más consultas, más profundidad</h1>
           <p className="text-white/60 text-sm leading-relaxed">
-            Acceso completo a 55+ herramientas espirituales con IA avanzada, sin límites.
+            Premium sube tu cupo diario de consultas con IA de {LIMITES.free.porDia} a {LIMITES.premium.porDia} y desbloquea todas las herramientas.
           </p>
         </div>
 
@@ -131,7 +147,7 @@ export default function Premium() {
           <p className="text-purple-300 text-xs tracking-widest uppercase mb-1">Estado actual</p>
           <p className="text-white font-semibold">Sistema de pago en preparación</p>
           <p className="text-white/50 text-xs mt-1 leading-relaxed">
-            Estamos configurando el sistema de pagos. Apúntate a la lista de espera y serás de los primeros en acceder.
+            Todavía no se puede contratar. Apúntate a la lista de espera y te avisamos por email cuando se abra.
           </p>
         </div>
 
@@ -149,17 +165,18 @@ export default function Premium() {
               />
               <button
                 onClick={apuntarseListaEspera}
-                disabled={!email.trim() || enviando}
+                disabled={!emailOk || enviando}
                 className="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold px-4 py-3 rounded-2xl disabled:opacity-40 flex-shrink-0"
               >
                 {enviando ? '...' : '→'}
               </button>
             </div>
+            {errorEnvio && <p className="text-red-300 text-xs text-center" role="alert">{errorEnvio}</p>}
           </div>
         ) : (
           <div className="bg-green-500/15 border border-green-400/30 rounded-2xl p-4 text-center">
             <p className="text-green-300 font-semibold">¡Apuntado! 🎉</p>
-            <p className="text-white/60 text-xs mt-1">Te avisaremos cuando los pagos estén activos.</p>
+            <p className="text-white/60 text-xs mt-1">Te avisaremos por email cuando se pueda contratar.</p>
           </div>
         )}
 
@@ -195,7 +212,7 @@ export default function Premium() {
         </div>
 
         <p className="text-white/25 text-xs text-center leading-relaxed">
-          Sin permanencia. Cancela cuando quieras. Pago seguro con Stripe. IVA incluido.
+          Precios con IVA incluido. Cuando se abra la contratación: sin permanencia y cancelas cuando quieras. Tu email solo se usará para avisarte de esto.
         </p>
 
       </div>

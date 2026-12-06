@@ -2,11 +2,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSabbatActual, SABBATS } from '../lib/motores/ruedaDelAno'
-import { useUserPlan, incrementarConsulta } from '../hooks/useUserPlan'
+import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
-import { llamarGemini } from '../lib/gemini'
-import { supabase } from '../lib/supabase'
+import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
 import Compartir from '../components/Compartir'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
@@ -23,11 +22,13 @@ export default function WheelOfYear() {
   const [cargando,       setCargando]       = useState(false)
   const [generado,       setGenerado]       = useState(false)
   const [fromCache,      setFromCache]      = useState(false)
+  // Un fallo no se presenta nunca como lectura: se explica y se ofrece reintentar
+  const [avisoFallo,     setAvisoFallo]     = useState('')
+  const [reintentoPosible, setReintentoPosible] = useState(false)
   const lecturaGuardadaRef                  = useRef(false)
 
   const nombre       = localStorage.getItem('nombre') || 'viajero'
   const sabbatActual = getSabbatActual()
-  const cacheKey     = `sabbat-${sabbatActual.nombre.toLowerCase().replace(/ /g, '-')}-${new Date().getFullYear()}`
   const fechaHoy     = new Date().toISOString().split('T')[0]
 
   useEffect(() => {
@@ -37,40 +38,35 @@ export default function WheelOfYear() {
   const generarLectura = async () => {
     setCargando(true)
     setGenerado(true)
+    setAvisoFallo('')
+    setReintentoPosible(false)
     const t0 = Date.now()
 
     try {
-      // Caché permanente por Sabbat
-      const { data: cached } = await supabase.from('ai_cache').select('respuesta').eq('cache_key', cacheKey).maybeSingle()
-      if (cached?.respuesta) {
-        setInterpretacion(cached.respuesta)
-        setFromCache(true)
-        analytics.registrarLectura({ desdCache: true, tiempoMs: Date.now() - t0, modeloIa: 'cache' })
-        setCargando(false)
+      const prompt = [
+        'Eres una guía espiritual de la Rueda del Año.',
+        `Sabbat actual: ${sabbatActual.nombre}, fecha: ${sabbatActual.fecha}, temas: ${sabbatActual.temas.join(', ')}.`,
+        'Responde SOLO con el texto en español, en prosa continua. Sin asteriscos, sin guiones, sin markdown, sin etiquetas, sin títulos.',
+        'Escribe exactamente 3 párrafos de 3 frases cada uno, separados por una línea en blanco, todas terminadas en punto.',
+        'Párrafo 1: qué energía trae este Sabbat y qué significa en el ciclo de la naturaleza.',
+        'Párrafo 2: a qué están siendo llamadas las personas en esta época: honrar, soltar o celebrar.',
+        'Párrafo 3: dos acciones concretas y sencillas para alinearse con esta energía hoy.',
+      ].join('\n')
+
+      // Un único texto por Sabbat para todo el mundo: la caché del servidor lo reutiliza
+      const r = await llamarGemini({
+        herramienta: HERRAMIENTA, prompt, userId: userPlan.userId,
+        usarLite: true, cacheable: true, cacheExpiraHoras: 24 * 14, maxTokens: 700,
+      })
+      if (r.error) {
+        mostrarFallo(r.error, r.codigo)
         return
       }
 
-      const base = `Eres una guía espiritual de la Rueda del Año. Sabbat actual: ${sabbatActual.nombre}, fecha: ${sabbatActual.fecha}, temas: ${sabbatActual.temas.join(', ')}. Responde SOLO con el texto en español, en prosa continua. Sin asteriscos, sin guiones, sin markdown, sin etiquetas, sin títulos. Exactamente 3 frases seguidas terminadas en punto.`
-
-      const r1 = await llamarGemini({ herramienta: HERRAMIENTA, prompt: `${base} Habla sobre qué energía trae este Sabbat y qué significa en el ciclo de la naturaleza.`, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 250 })
-      if (r1.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
-
-      await new Promise(r => setTimeout(r, 500))
-      const r2 = await llamarGemini({ herramienta: HERRAMIENTA, prompt: `${base} Continuando desde: "${r1.texto.trim()}" — habla sobre qué están siendo llamadas a honrar, soltar o celebrar las personas en esta época.`, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 250 })
-      if (r2.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
-
-      await new Promise(r => setTimeout(r, 500))
-      const r3 = await llamarGemini({ herramienta: HERRAMIENTA, prompt: `${base} Continuando desde: "${r1.texto.trim()} ${r2.texto.trim()}" — nombra dos acciones concretas y sencillas para alinearse con esta energía hoy.`, userId: userPlan.userId, usarLite: true, cacheable: false, maxTokens: 250 })
-      if (r3.error) { setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.'); return }
-
-      const texto = [r1.texto, r2.texto, r3.texto].map(t => t.trim()).filter(Boolean).join('\n\n')
+      const texto = r.texto.trim()
       setInterpretacion(texto)
-      setFromCache(false)
-
-      // Guardar en caché permanente
-      supabase.from('ai_cache').insert({ cache_key: cacheKey, herramienta: HERRAMIENTA, prompt_hash: cacheKey, respuesta: texto, tokens_used: 0, expires_at: null }).then(() => {})
-      if (userPlan.userId) await incrementarConsulta(userPlan.userId)
-      analytics.registrarLectura({ desdCache: false, tiempoMs: Date.now() - t0, modeloIa: 'lite' })
+      setFromCache(r.fromCache)
+      analytics.registrarLectura({ desdCache: r.fromCache, tiempoMs: Date.now() - t0, modeloIa: r.modelo })
 
       if (!lecturaGuardadaRef.current) {
         lecturaGuardadaRef.current = true
@@ -78,10 +74,17 @@ export default function WheelOfYear() {
       }
     } catch (err) {
       console.error('[WheelOfYear]', err)
-      setInterpretacion('La rueda guarda silencio. Inténtalo de nuevo.')
+      mostrarFallo()
     } finally {
       setCargando(false)
     }
+  }
+
+  // Un cupo agotado no se arregla repitiendo; lo demás suele arreglarse en segundos
+  const mostrarFallo = (aviso?: string, codigo?: string) => {
+    setInterpretacion('')
+    setAvisoFallo(aviso || 'La rueda necesita un momento. Inténtalo de nuevo en unos segundos.')
+    setReintentoPosible(sePuedeReintentar(codigo))
   }
 
   return (
@@ -100,7 +103,7 @@ export default function WheelOfYear() {
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-2">Próximo Sabbat</p>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-white text-2xl font-bold">{sabbatActual.nombre}</h2>
-            <span className="text-purple-300 text-sm">{sabbatActual.diasHasta}d</span>
+            <span className="text-purple-300 text-sm">{sabbatActual.diasHasta} d</span>
           </div>
           <p className="text-white/50 text-xs mb-3">{sabbatActual.fecha}</p>
           <p className="text-white/70 text-sm leading-relaxed">{sabbatActual.descripcion}</p>
@@ -160,14 +163,24 @@ export default function WheelOfYear() {
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                 <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
+            ) : avisoFallo ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-white/50 text-sm leading-relaxed">{avisoFallo}</p>
+                {reintentoPosible && (
+                  <button onClick={generarLectura}
+                    className="self-start bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold py-2 px-5 rounded-full hover:opacity-90 transition">
+                    Pedir mi guía otra vez
+                  </button>
+                )}
+              </div>
             ) : <TextoIA texto={interpretacion} />}
           </div>
         )}
 
-        {!cargando && interpretacion && (
+        {!cargando && interpretacion && !avisoFallo && (
           <>
             <DisclaimerIA />
-            <Compartir titulo={`${sabbatActual.nombre} · Rueda del Año`} texto={interpretacion} hashtags={['RuedaDelAno', 'Universe', sabbatActual.nombre]} />
+            <Compartir titulo={`${sabbatActual.nombre} · Rueda del Año`} texto={interpretacion} hashtags={['RuedaDelAno', 'Semitua', sabbatActual.nombre]} />
           </>
         )}
 
