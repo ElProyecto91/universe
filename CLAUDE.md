@@ -98,6 +98,9 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
   deja la IA caída para todos: pruébala antes.
 - Orden: una migración que QUITA permisos (`revoke`) solo se aplica después de desplegar el código que
   ya no los usa. El código nuevo debe seguir funcionando aunque su migración aún no esté aplicada.
+- La PWA instalada se actualiza sola (`src/lib/actualizacion.ts`): busca versión nueva al volver a la app y cada
+  30 min; si llega en los primeros segundos recarga en el acto, y si no, espera a que la persona cambie de pantalla.
+  Nunca recarga a mitad de una lectura. Si cambias el service worker o `registerType`, revisa ese módulo.
 - `gemini` se despliega con `--no-verify-jwt`: la plataforma rechaza las claves publicables
   (`sb_publishable_…`) en `Authorization` con «Invalid JWT». La propia función valida al usuario
   (JWT de sesión) o al invitado (clave de proyecto en la cabecera `apikey`). Desde el panel de
