@@ -210,7 +210,7 @@ export const SEO_INDICE_SIGNOS: Pagina = {
 }
 
 export const seoDePar = (a: Signo, b: Signo): Pagina => ({
-  titulo: 'Compatibilidad {0} y {1}: aspecto, elementos y modalidad',
+  titulo: 'Compatibilidad {0} y {1} en astrología',
   descripcion: 'Cómo se relacionan {0} y {1} según su aspecto, sus elementos y sus modalidades: lo que les une, lo que les reta y qué aporta cada signo.',
   vars: [a, b],
 })
