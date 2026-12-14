@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUserPlan } from '../hooks/useUserPlan'
+import { bloqueaPlan } from '../lib/planUtils'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -34,7 +35,7 @@ export default function Rituales() {
     if (!userPlan.cargando) analytics.registrarApertura()
   }, [userPlan.cargando])
 
-  if (!userPlan.cargando && !userPlan.esPremium) {
+  if (!userPlan.cargando && bloqueaPlan(userPlan.esPremium)) {
     analytics.registrarPaywall(); navigate('/premium'); return null
   }
 
