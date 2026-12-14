@@ -145,6 +145,8 @@ function Indice() {
 
   const actual = useMemo(() => anioChinoDe(hoy), [hoy])
   const siguiente = useMemo(() => anioChino(actual.anio + 1), [actual])
+  // Fuera del JSX: el extractor de idiomas no mira dentro de atributos como `texto=`
+  const textoCompartir = natal ? t('Mi animal en el horóscopo chino: {0} ({1}).', [traducir(natal.animal), traducir(natal.elemento)]) : ''
 
   return (
     <div className="flex flex-col gap-6">
@@ -184,7 +186,7 @@ function Indice() {
       {natal && (
         <Compartir
           titulo="Horóscopo chino"
-          texto={t('Mi animal en el horóscopo chino: {0} ({1}).', [traducir(natal.animal), traducir(natal.elemento)])}
+          texto={textoCompartir}
           hashtags={['HoróscopoChino', 'Semitua', 'Astrología']}
         />
       )}
