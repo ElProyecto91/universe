@@ -131,9 +131,9 @@ export default function Legal() {
               <div className="flex flex-col gap-3">
                 {[
                   { nombre: 'Sesión (Supabase)', tipo: 'Técnica · Necesaria', desc: 'Token de autenticación para mantenerte conectado.', color: 'text-green-300' },
-                  { nombre: 'Preferencias de usuario', tipo: 'Funcional · Necesaria', desc: 'Nombre, fecha de nacimiento, signo e idioma elegido. En localStorage del dispositivo.', color: 'text-green-300' },
+                  { nombre: 'Preferencias de usuario', tipo: 'Funcional · Necesaria', desc: 'Nombre, fecha de nacimiento, signo, idioma elegido y tu racha de días en «Hoy». En localStorage del dispositivo.', color: 'text-green-300' },
                   { nombre: 'Consentimiento cookies', tipo: 'Técnica · Necesaria', desc: 'Registro de tu decisión. Obligatorio por ley.', color: 'text-green-300' },
-                  { nombre: 'Analíticas de uso', tipo: 'Analítica · No identificativa', desc: 'Qué herramientas usas, hora, dispositivo. Datos anónimos y agregados.', color: 'text-amber-300' },
+                  { nombre: 'Analíticas de uso', tipo: 'Analítica · No identificativa', desc: 'Qué herramientas usas, hora, dispositivo y cuántas veces vuelves. Datos anónimos y agregados.', color: 'text-amber-300' },
                 ].map((c, i) => (
                   <div key={i} className="bg-black/60 border border-white/15 rounded-2xl p-4">
                     <div className="flex items-start justify-between gap-2 mb-1">

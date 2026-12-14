@@ -40,6 +40,7 @@ export const PAGINAS: Record<string, Pagina> = {
   '/color': { titulo: 'Oráculo del color', descripcion: 'Qué color te acompaña hoy y qué simboliza.' },
   '/elementos': { titulo: 'Oráculo de los elementos', descripcion: 'Tierra, agua, aire y fuego: el elemento que te acompaña hoy.' },
   '/calendario-astral': { titulo: 'Calendario astral', descripcion: 'Fases de la luna, retrogradaciones, eclipses y cambios de signo del Sol de cada año, calculados con precisión astronómica.' },
+  '/hoy': { titulo: 'Tu cielo de hoy: luna, Mercurio y carta', descripcion: 'La fase de la Luna, si Mercurio está retrógrado, tu carta del tarot, tu afirmación y el número del día. Gratis, en tu navegador y distinto cada día.' },
   '/mercurio-retrogrado': { titulo: '¿Está Mercurio retrógrado hoy?', descripcion: 'Descubre si Mercurio está retrógrado hoy, cuándo empieza y termina cada periodo y qué es en realidad.' },
   '/horas-planetarias': { titulo: 'Horas planetarias de hoy', descripcion: 'Qué planeta rige la hora actual y cada una de las 24 horas del día, calculadas con el amanecer y el atardecer de tu ciudad.' },
   '/tarot-si-o-no': { titulo: 'Tarot Sí o No gratis', descripcion: 'Saca una carta y descubre si la tradición del tarot la lee como un sí, un no o un quizá, con una pregunta para reflexionar sobre tu decisión.' },

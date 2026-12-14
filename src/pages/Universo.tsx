@@ -160,6 +160,19 @@ export default function Universo() {
           </h1>
         </div>
 
+        {/* Lo que cambia cada día: una razón para abrir la app todos los días (gratis, sin IA) */}
+        <Link
+          to="/hoy"
+          className={`flex items-center gap-3 rounded-3xl border border-purple-500/50 bg-[#0d0015] p-4 text-left transition hover:border-purple-400 ${FOCO}`}
+        >
+          <span aria-hidden="true" className="text-2xl">🌙</span>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-white">Tu cielo de hoy</p>
+            <p className="mt-0.5 text-xs text-purple-300">La Luna, Mercurio, tu carta y tu afirmación, en diez segundos</p>
+          </div>
+          <span aria-hidden="true" className="text-purple-300">›</span>
+        </Link>
+
         {/* Racha de días */}
         {racha !== null && racha > 0 && (
           <div className="flex items-center gap-3 rounded-3xl border border-[#C8980A]/50 bg-[#0d0015] p-4">
