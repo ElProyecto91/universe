@@ -9,6 +9,8 @@ import { supabase } from '../lib/supabase'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { localeActual } from '../i18n/motor'
 import SelectorIdioma from '../components/SelectorIdioma'
+import RecordatorioDiario from '../components/RecordatorioDiario'
+import { olvidarAvisos } from '../lib/push'
 
 export default function Perfil() {
   const { plan, esPremium, consultasHoy, limiteConsultasDia, consultasRestantes, planFin, cargando } = useUserPlan()
@@ -39,6 +41,7 @@ export default function Perfil() {
   // ── Cerrar sesión ──────────────────────────────────────────
   const cerrarSesion = async () => {
     setCerrandoSesion(true)
+    await olvidarAvisos()
     await supabase.auth.signOut()
     localStorage.clear()
     window.location.href = '/'
@@ -56,6 +59,11 @@ export default function Perfil() {
 
       // 2. Borrar analíticas del usuario
       await supabase.from('analytics_eventos').delete().eq('user_id', user.id)
+
+      // 2b. Borrar los dispositivos con aviso diario (la fila cae con la cuenta de auth, pero esa
+      // cuenta no se borra aquí) y cancelar la suscripción de este navegador
+      await supabase.from('push_subscriptions').delete().eq('user_id', user.id)
+      await olvidarAvisos()
 
       // 3. Cerrar sesión (la cuenta de auth se puede borrar desde Supabase admin o con función edge)
       await supabase.auth.signOut()
@@ -201,6 +209,9 @@ export default function Perfil() {
           </button>
 
         </div>
+
+        {/* Recordatorio diario: solo aparece si el servicio está configurado y hay sesión */}
+        <RecordatorioDiario />
 
         {/* Legal */}
         <div className="bg-white/8 border border-white/20 rounded-2xl p-4 backdrop-blur"

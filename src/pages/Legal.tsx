@@ -96,6 +96,7 @@ export default function Legal() {
             <Seccion titulo="2. Datos que recogemos">
               <p><strong className="text-white">Registro:</strong> email y contraseña (Supabase Auth).</p>
               <p className="mt-2"><strong className="text-white">Uso:</strong> fecha de nacimiento, nombre, preferencias espirituales (localStorage). Herramientas usadas, dispositivo, hora y país aproximado, deducido del idioma de tu navegador; no guardamos tu IP ni la enviamos a terceros. Solo se registran si aceptas las analíticas y se eliminan automáticamente a los 180 días.</p>
+              <p className="mt-2"><strong className="text-white">Recordatorio diario (opcional):</strong> si lo activas, guardamos en tu cuenta la dirección que tu navegador nos da para enviarte avisos, el idioma y la zona horaria de tu dispositivo y el día del último aviso. Puedes quitarlo cuando quieras desde tu perfil; al cerrar sesión o eliminar la cuenta se borra.</p>
               <p className="mt-2"><strong className="text-white">Sesiones con expertos:</strong> el historial de lecturas IA se comparte con el consultor para contexto.</p>
               <p className="mt-2"><strong className="text-white">IA:</strong> el texto de tu consulta (que puede incluir tu nombre, tu signo o tus fechas) se envía a Google Gemini a través de nuestro servidor para generar la respuesta. Registramos cada consulta (herramienta, fecha y consumo) para aplicar los límites de uso y controlar costes. Para ahorrar, una misma consulta puede reutilizar una respuesta ya generada, guardada en una caché compartida que se elimina al caducar. Las lecturas que guardas en tu Historial se almacenan en tu cuenta hasta que las borres o elimines la cuenta.</p>
             </Seccion>
@@ -105,6 +106,7 @@ export default function Legal() {
             <Seccion titulo="4. Terceros">
               <p><strong className="text-white">Supabase:</strong> BD y autenticación (Europa, RGPD compliant).</p>
               <p className="mt-1"><strong className="text-white">Google Gemini:</strong> procesamiento IA.</p>
+              <p className="mt-1"><strong className="text-white">Servicio de notificaciones de tu navegador</strong> (Google, Apple o Mozilla, según el navegador): solo si activas el recordatorio diario, para entregarte el aviso.</p>
               <p className="mt-1"><strong className="text-white">Stripe:</strong> pagos (PCI DSS compliant, cuando esté activo).</p>
               <p className="mt-1"><strong className="text-white">Vercel:</strong> alojamiento. No vendemos datos.</p>
             </Seccion>
