@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUserPlan } from '../hooks/useUserPlan'
+import { bloqueaPlan } from '../lib/planUtils'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
@@ -39,7 +40,7 @@ export default function ColorOracle() {
 
   const generarLectura = async () => {
     if (userPlan.cargando) return
-    if (!userPlan.puedeConsultar) { analytics.registrarPaywall(); navigate('/premium'); return }
+    if (bloqueaPlan(userPlan.esPremium) && !userPlan.puedeConsultar) { analytics.registrarPaywall(); navigate('/premium'); return }
     if (!userPlan.esPremium && userPlan.consultasRestantes <= 0) {
       analytics.registrarLimite()
       setErrorMsg(`Has alcanzado tu límite diario de ${userPlan.limiteConsultasDia} consultas gratuitas.`)

@@ -29,6 +29,7 @@ api/cron/push-diario.ts          Cron diario de Vercel: recordatorio push. Dormi
 supabase/functions/gemini/       Edge Function: único punto de entrada a Gemini.
 supabase/migrations/             Esquema de la base de datos, en SQL idempotente.
 src/pages/                       Una página por herramienta, más Auth, Perfil, Admin, Legal, Expertos…
+src/pages/admin/                 Piezas de /admin: una por pestaña, más consultas.ts (todo Supabase), nucleo.ts y ui.tsx.
 src/lib/                         gemini.ts (llamarGemini), planUtils.ts (planes y cupos), supabase.ts, seo.ts,
                                  consentimiento.ts, cargaPerezosa.ts, motores de cálculo, utilidades. Los módulos
                                  de las herramientas públicas sin IA están en «Herramientas públicas sin IA».
@@ -43,6 +44,7 @@ public/marsella/                 Tarot de Marsella: 78 cartas (360 px), `p/` min
 public/ciudades/                 Ciudades del buscador de lugar de nacimiento, un JSON por inicial (GeoNames).
 public/push-sw.js                Aviso push del service worker (se carga con `workbox.importScripts` en vite.config.ts).
 public/portada/                  Fotos de la portada (Unsplash), recortadas y con un mismo tono. Los créditos van en Landing.tsx.
+public/fotos/                    Fotos por herramienta (Unsplash), 4:5, 520×650 WebP y con el mismo tono. Créditos en Landing.tsx.
 assets-src/                      Originales en alta resolución (tarot, fondo e imagenes/). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
@@ -91,7 +93,7 @@ assets-src/                      Originales en alta resolución (tarot, fondo e 
   de elegir otra palabra.
 - Legal: las traducciones son informativas y prevalece el español (aviso en `Legal.tsx`). Si cambias un texto
   legal, revisa también sus traducciones.
-- Fuera de alcance: las páginas internas (`Admin`, `PanelExperto`) están solo en español.
+- Fuera de alcance: las páginas internas (`Admin` y `src/pages/admin/`, `PanelExperto`) están solo en español.
 - Trampas del extractor (`scripts/i18n.mjs`), que es una heurística: solo mira los atributos `placeholder`, `title`,
   `aria-label`, `alt`, `label`, `titulo` y `herramienta`, los primeros argumentos de `t()` y las plantillas con `${}`; un
   texto en otra propiedad (`texto=`, `etiqueta=`…) no se extrae. Un texto que lleva `·` solo se reconoce como español si
@@ -192,6 +194,8 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   `src/lib/seoPaginas.ts` (una ruta) o a `src/lib/rutasDinamicas.ts` (una por ficha) y refresca el sitemap con
   `node scripts/prerender-seo.mjs --escribir-public` (después de `npm run build`; `public/sitemap.xml` se versiona).
   Una ruta nueva que exija Premium va en `RUTAS_PREMIUM` (`planUtils.ts`).
+- Una herramienta nueva en `Tradiciones.tsx` lleva su `foto` (de `public/fotos/` o `public/portada/`): la interfaz `Tradicion` la
+  exige y la tarjeta la pinta. Las de las herramientas sin IA reutilizan una foto de tema parecido hasta que haya una propia.
 - El nombre del producto es **Semitua**; no vuelvas a escribir «UNIVERSE» en textos visibles.
 - La IA genera reflexión, nunca predicciones ("vas a enfermar", "tu pareja te engaña" están prohibidas).
 - Marca: fondo `#0d0015`, morado `#a855f7`, dorado `#C8980A`.
