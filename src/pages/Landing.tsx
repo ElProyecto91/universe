@@ -79,6 +79,16 @@ const CREDITOS = [
   { nombre: 'Andrey Soldatov', usuario: 'andrilliardbond' },
   { nombre: 'Ayla Meinberg', usuario: 'aylameinberg' },
   { nombre: 'Jarek Šedý', usuario: 'jareksedy' },
+  { nombre: 'Zoltan Tasi', usuario: 'zoltantasi' },
+  { nombre: 'Adam Dutton', usuario: 'dutts' },
+  { nombre: 'Jameson Berrios', usuario: 'simpoge' },
+  { nombre: 'Maximalfocus', usuario: 'maximalfocus' },
+  { nombre: 'Daizy Isumi', usuario: 'daizyisumi' },
+  { nombre: 'Luca Volpe', usuario: 'lucavolpe' },
+  { nombre: 'Andraes Arteaga', usuario: 'andraes_arteaga' },
+  { nombre: 'Tove Liv', usuario: 'toveliv' },
+  { nombre: 'Dilan NaGi', usuario: 'dilannagi' },
+  { nombre: 'Joanna Kosinska', usuario: 'joannakosinska' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'
