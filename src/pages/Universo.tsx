@@ -6,7 +6,7 @@ import { getCartaDiaria } from '../lib/motores/tarotDiario'
 import { getFaseLunar } from '../lib/motores/luna'
 import { getSignoSolar } from '../lib/motores/horoscopo'
 import { getAfirmacionDelDia } from '../lib/motores/afirmaciones'
-import { getRetrogradosActivos } from '../lib/motores/transitos'
+import { getRetrogradosActivos, type RetrogradoActivo } from '../lib/motores/transitos'
 import { getImagenCarta } from '../components/svg/TarotSVG'
 import PWAInstallPrompt from '../components/PWAInstallPrompt'
 import { supabase } from '../lib/supabase'
@@ -56,11 +56,18 @@ export default function Universo() {
   const carta = getCartaDiaria()
   const faseLunar = getFaseLunar()
   const afirmacion = getAfirmacionDelDia(signo)
-  const retrogradosActivos = getRetrogradosActivos()
+  const [retrogradosActivos, setRetrogradosActivos] = useState<RetrogradoActivo[]>([])
   const [racha, setRacha] = useState<number | null>(null)
   const [esPremium, setEsPremium] = useState(false)
 
   const hoy = new Date().toLocaleDateString(localeActual(), { weekday: 'long', day: 'numeric', month: 'long' })
+
+  // Planetas retrógrados ahora (efemérides reales, cargadas bajo demanda)
+  useEffect(() => {
+    let vivo = true
+    getRetrogradosActivos().then(r => { if (vivo) setRetrogradosActivos(r) }).catch(() => { /* sin aviso si el motor no carga */ })
+    return () => { vivo = false }
+  }, [])
 
   // Cargar racha de días y plan
   useEffect(() => {
