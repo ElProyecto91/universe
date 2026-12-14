@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import PageLayout from '../components/PageLayout'
 import NoEncontrada from './NoEncontrada'
+import CabeceraPagina from '../components/CabeceraPagina'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
@@ -48,25 +49,13 @@ function Imagen({ ficha, grande }: { ficha: Ficha; grande?: boolean }) {
   )
 }
 
-function Cabecera({ titulo, rutaAtras }: { titulo: string; rutaAtras: string }) {
-  const navigate = useNavigate()
-  return (
-    <div className="flex items-center">
-      <button onClick={() => navigate(rutaAtras)} className="text-purple-300 text-sm py-2 pr-3">← Volver</button>
-      <div className="flex-1 text-center pr-10">
-        <p className="text-white font-semibold text-sm">{titulo}</p>
-      </div>
-    </div>
-  )
-}
-
 // ── /enciclopedia ────────────────────────────────────────────
 
 function Indice() {
   const navigate = useNavigate()
   return (
     <div className="flex flex-col gap-6">
-      <Cabecera titulo="Enciclopedia espiritual" rutaAtras="/tradiciones" />
+      <CabeceraPagina titulo="Enciclopedia espiritual" rutaAtras="/tradiciones" />
       <h1 className="text-white font-bold text-2xl text-center leading-snug">Enciclopedia espiritual</h1>
       <p className="text-white/80 text-sm leading-relaxed text-center">
         Qué significa cada cristal, chakra, runa y letra del Ogham, explicado con calma y desde la tradición.
@@ -98,7 +87,7 @@ function ListaCategoria({ id }: { id: CategoriaId }) {
   const cat = categoriaDe(id)
   return (
     <div className="flex flex-col gap-6">
-      <Cabecera titulo="Enciclopedia espiritual" rutaAtras="/enciclopedia" />
+      <CabeceraPagina titulo="Enciclopedia espiritual" rutaAtras="/enciclopedia" />
       <div className="text-center">
         <span className="text-4xl" aria-hidden="true">{cat.icono}</span>
         <h1 className="text-white font-bold text-2xl mt-2">{cat.nombre}</h1>
@@ -134,7 +123,7 @@ function FichaDetalle({ ficha }: { ficha: Ficha }) {
   const { anterior, siguiente } = vecinas(ficha)
   return (
     <div className="flex flex-col gap-6">
-      <Cabecera titulo={cat.nombre} rutaAtras={`/enciclopedia/${ficha.categoria}`} />
+      <CabeceraPagina titulo={cat.nombre} rutaAtras={`/enciclopedia/${ficha.categoria}`} />
 
       <div className="bg-[#0d0015] border border-purple-500/50 rounded-3xl p-6 text-center flex flex-col items-center gap-3">
         <Imagen ficha={ficha} grande />

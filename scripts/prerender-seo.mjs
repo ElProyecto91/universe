@@ -66,7 +66,7 @@ async function cargarRutas() {
   try {
     await build({
       stdin: {
-        contents: "export * from './src/lib/seoPaginas'; export { rutasEnciclopedia } from './src/lib/enciclopedia'",
+        contents: "export * from './src/lib/seoPaginas'; export { rutasDinamicas } from './src/lib/rutasDinamicas'",
         resolveDir: RAIZ, loader: 'ts',
       },
       outfile: salida, bundle: true, format: 'esm', platform: 'node', logLevel: 'silent',
@@ -84,7 +84,7 @@ export function listarPaginas(M) {
     if (M.PRIVADAS.has(ruta)) continue
     paginas.push({ ruta, titulo: `${conVars(p.titulo, p.vars)} · ${M.NOMBRE_SITIO}`, descripcion: conVars(p.descripcion, p.vars) })
   }
-  for (const { ruta, pagina: p } of M.rutasEnciclopedia()) {
+  for (const { ruta, pagina: p } of M.rutasDinamicas()) {
     paginas.push({ ruta, titulo: `${conVars(p.titulo, p.vars)} · ${M.NOMBRE_SITIO}`, descripcion: conVars(p.descripcion, p.vars) })
   }
   return paginas
