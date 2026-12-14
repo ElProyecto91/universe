@@ -9,6 +9,10 @@
     {
       "path": "/api/cron/horoscopo-batch",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/push-diario",
+      "schedule": "0 13 * * *"
     }
   ],
   "headers": [

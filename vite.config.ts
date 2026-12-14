@@ -44,6 +44,8 @@ export default defineConfig({
         // Toma control inmediato sin esperar a que el usuario cierre pestañas
         skipWaiting: true,
         clientsClaim: true,
+        // Avisos push (recordatorio diario): public/push-sw.js se carga dentro de este mismo service worker
+        importScripts: ['push-sw.js'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // Solo el esqueleto de la app se precarga. Las páginas (un trozo de JS cada una) se guardan
         // al visitarlas (ver runtimeCaching): precargarlas todas costaría ~1,3 MB por visitante nuevo
