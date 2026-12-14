@@ -42,6 +42,7 @@ const CATEGORIAS = [
       { id: 'numerologia-universal', nombre: 'Numerología del Día', subtitulo: 'Año · Mes · Día Universal', descripcion: 'La energía numerológica universal de hoy y cómo interactúa con tu año personal.', ruta: '/numerologia-universal', etiqueta: 'DIARIO' },
       { id: 'ano-personal', nombre: 'Año Personal', subtitulo: 'Numerología · Tu ciclo actual', descripcion: '¿En qué año personal estás? Cada año del ciclo de 9 tiene una energía única.', ruta: '/ano-personal' },
       { id: 'compatibilidad', nombre: 'Compatibilidad', subtitulo: 'Numerología · Dos personas', descripcion: 'Explora la energía numerológica entre dos personas.', ruta: '/compatibilidad' },
+      { id: 'horoscopo-chino', nombre: 'Horóscopo Chino', subtitulo: 'Tu animal · Año nuevo lunar real', descripcion: 'Tu animal y tu elemento con el año nuevo lunar, y cómo se relacionan con el año en curso y el que viene.', ruta: '/horoscopo-chino', etiqueta: 'GRATIS' },
       { id: 'bazi', nombre: 'BaZi', subtitulo: 'Cuatro Pilares · China', descripcion: 'Tu energía esencial y ciclos de vida según la astrología china.', ruta: '/bazi' },
       { id: 'zi-wei', nombre: 'Zi Wei Dou Shu', subtitulo: 'Estrella Púrpura · China', descripcion: '12 palacios de vida. Explora el área que más te preocupa ahora.', ruta: '/zi-wei' },
       { id: 'tzolkin', nombre: 'Tzolkʼin', subtitulo: 'Calendario maya · Tradición viva', descripcion: 'Tu signo en el calendario sagrado maya de 260 días.', ruta: '/tzolkin' },

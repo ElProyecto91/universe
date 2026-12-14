@@ -5,7 +5,8 @@
 import type { Pagina } from './seoPaginas'
 import { rutasEnciclopedia } from './enciclopedia'
 import { rutasAngelicales } from './numerosAngelicales'
+import { rutasChino } from './horoscopoChino'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino()]
 }
