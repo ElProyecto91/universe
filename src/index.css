@@ -15,3 +15,19 @@
 @media (prefers-reduced-motion: reduce) {
   .portada-entrada { animation: none; }
 }
+
+/* Páginas de herramienta (PageLayout): altura de pantalla y entrada suave.
+   Solo opacidad: un transform crearía un bloque contenedor para los elementos `fixed`
+   de dentro (menús, avisos) mientras dura la animación. */
+.pagina-base { min-height: 100vh; }
+@supports (height: 1svh) {
+  .pagina-base { min-height: 100svh; }
+}
+@keyframes pagina-entrada {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.pagina-entrada { animation: pagina-entrada 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .pagina-entrada { animation: none; }
+}
