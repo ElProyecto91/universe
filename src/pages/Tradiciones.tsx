@@ -21,6 +21,8 @@ const CATEGORIAS = [
       { id: 'geomancia', nombre: 'Geomancia', subtitulo: 'ʿIlm al-raml · Tradición árabe-medieval', descripcion: '16 figuras geománticas revelan la energía de tu pregunta.', ruta: '/geomancia' },
       { id: 'ifa', nombre: 'Oráculo de Ifá', subtitulo: 'Tradición yoruba · África occidental · UNESCO', descripcion: 'El sistema adivinatorio más antiguo de África. Los 16 Odù revelan la sabiduría ancestral yoruba.', ruta: '/ifa' },
       { id: 'dados', nombre: 'Oracle de Dados', subtitulo: 'Cleromancia · Tradición antigua', descripcion: 'Lanza tres dados y explora el mensaje de los números.', ruta: '/dados' },
+      { id: 'tarot-si-o-no', nombre: 'Tarot Sí o No', subtitulo: 'Una carta · Una decisión', descripcion: 'Saca una carta y descubre si la tradición la lee como un sí, un no o un quizá.', ruta: '/tarot-si-o-no', etiqueta: 'GRATIS' },
+      { id: 'pendulo', nombre: 'Péndulo Sí o No', subtitulo: 'Péndulo digital · Intuición', descripcion: 'Un péndulo que se balancea para responder sí, no o quizá, y te invita a notar tu reacción.', ruta: '/pendulo-si-o-no', etiqueta: 'GRATIS' },
       { id: 'monedas', nombre: 'Oracle de Monedas', subtitulo: 'Cleromancia · Decisión', descripcion: 'Tres monedas, seis patrones posibles. El azar como espejo de la energía presente.', ruta: '/monedas' },
       { id: 'bibliomancia', nombre: 'Bibliomancia', subtitulo: 'Textos en dominio público', descripcion: 'Abre un texto sagrado o filosófico al azar y encuentra orientación.', ruta: '/bibliomancia' },
       { id: 'litomancia', nombre: 'Litomancia', subtitulo: 'Oracle de piedras', descripcion: 'Tres cristales son seleccionados para ti y la IA interpreta su mensaje.', ruta: '/litomancia' },

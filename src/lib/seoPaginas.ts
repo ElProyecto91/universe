@@ -41,6 +41,8 @@ export const PAGINAS: Record<string, Pagina> = {
   '/elementos': { titulo: 'Oráculo de los elementos', descripcion: 'Tierra, agua, aire y fuego: el elemento que te acompaña hoy.' },
   '/calendario-astral': { titulo: 'Calendario astral', descripcion: 'Fases de la luna, retrogradaciones, eclipses y cambios de signo del Sol de cada año, calculados con precisión astronómica.' },
   '/mercurio-retrogrado': { titulo: '¿Está Mercurio retrógrado hoy?', descripcion: 'Descubre si Mercurio está retrógrado hoy, cuándo empieza y termina cada periodo y qué es en realidad.' },
+  '/tarot-si-o-no': { titulo: 'Tarot Sí o No gratis', descripcion: 'Saca una carta y descubre si la tradición del tarot la lee como un sí, un no o un quizá, con una pregunta para reflexionar sobre tu decisión.' },
+  '/pendulo-si-o-no': { titulo: 'Péndulo digital: sí o no', descripcion: 'Consulta el péndulo digital: se balancea para decirte sí, no o quizá, y te invita a notar cómo reaccionas ante la respuesta.' },
   '/legal': { titulo: 'Términos, privacidad y cookies', descripcion: 'Condiciones de uso, política de privacidad y cookies de Semitua.' },
   '/disclaimer': { titulo: 'Aviso importante', descripcion: 'Semitua es una herramienta de entretenimiento y reflexión personal, no de asesoramiento.' },
 }

@@ -83,6 +83,7 @@ const CalendarioAstral = cargaPerezosa(() => import('./pages/CalendarioAstral'))
 const MercurioRetrogrado = cargaPerezosa(() => import('./pages/MercurioRetrogrado'))
 const Enciclopedia = cargaPerezosa(() => import('./pages/Enciclopedia'))
 const NumerosAngelicales = cargaPerezosa(() => import('./pages/NumerosAngelicales'))
+const SiONo = cargaPerezosa(() => import('./pages/SiONo'))
 
 // Título, descripción y canónica de cada ruta (la app es de una sola página)
 function SeoRuta() {
@@ -187,6 +188,8 @@ export default function App() {
             <Route path="/enciclopedia/:categoria/:slug" element={<Enciclopedia />} />
             <Route path="/numeros-angelicales" element={<NumerosAngelicales />} />
             <Route path="/numeros-angelicales/:numero" element={<NumerosAngelicales />} />
+            <Route path="/tarot-si-o-no" element={<SiONo modo="tarot" />} />
+            <Route path="/pendulo-si-o-no" element={<SiONo modo="pendulo" />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/legal" element={<Legal />} />
