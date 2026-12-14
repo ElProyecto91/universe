@@ -22,6 +22,7 @@ api/cron/horoscopo-batch.ts      Cron diario de Vercel (horóscopos). Idempotent
 supabase/functions/gemini/       Edge Function: único punto de entrada a Gemini.
 supabase/migrations/             Esquema de la base de datos, en SQL idempotente.
 src/pages/                       Una página por herramienta, más Auth, Perfil, Admin, Legal, Expertos…
+src/pages/admin/                 Piezas de /admin: una por pestaña, más consultas.ts (todo Supabase), nucleo.ts y ui.tsx.
 src/lib/                         gemini.ts (llamarGemini), planUtils.ts (planes y cupos), supabase.ts, seo.ts,
                                  consentimiento.ts, cargaPerezosa.ts, motores de cálculo, utilidades.
 src/hooks/                       useUserPlan, useAnalytics, useHistorial.
@@ -74,7 +75,7 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
   de elegir otra palabra.
 - Legal: las traducciones son informativas y prevalece el español (aviso en `Legal.tsx`). Si cambias un texto
   legal, revisa también sus traducciones.
-- Fuera de alcance: las páginas internas (`Admin`, `PanelExperto`) están solo en español.
+- Fuera de alcance: las páginas internas (`Admin` y `src/pages/admin/`, `PanelExperto`) están solo en español.
 - Auditoría antes de dar por buena una pantalla nueva: `npm run build` (con `VITE_SUPABASE_URL` y
   `VITE_SUPABASE_ANON_KEY` de prueba), `npx vite preview --port 4173`, y
   `node scripts/i18n.mjs claves && node scripts/i18n-auditar.mjs --url http://localhost:4173`
