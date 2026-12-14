@@ -34,6 +34,7 @@ const AREAS = ['ui', 'contenido']
 const LARGO_CONTENIDO = 120 // las cadenas más largas van al diccionario que se carga en segundo plano
 
 const EXCLUIR = new Set(['pages/Admin.tsx', 'pages/PanelExperto.tsx', 'components/FiscalExperto.tsx'])
+const EXCLUIR_CARPETAS = ['pages/admin/'] // piezas del panel de administración, solo en español
 const ATRIBUTOS_TEXTO = new Set(['placeholder', 'title', 'aria-label', 'alt', 'label', 'titulo', 'herramienta'])
 const VARIABLES_PROMPT = /^(prompt\w*|base|instruccion\w*|sistema|system\w*)$/i
 const LLAMADAS_NO_UI = /^(console\..*|supabase\b.*|.*\.(from|select|eq|neq|in|insert|update|upsert|rpc|getItem|setItem|removeItem|addEventListener|removeEventListener|querySelector|matchMedia|split|test|startsWith|endsWith|match|localeCompare|dispatchEvent))$/
@@ -99,7 +100,7 @@ function extraer() {
   }
   for (const f of ficheros(SRC)) {
     const rel = path.relative(SRC, f).replaceAll(path.sep, '/')
-    if (EXCLUIR.has(rel)) continue
+    if (EXCLUIR.has(rel) || EXCLUIR_CARPETAS.some(c => rel.startsWith(c))) continue
     const sf = ts.createSourceFile(f, fs.readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
     const esPrompt = (p) =>
       (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === 'prompt') ||
