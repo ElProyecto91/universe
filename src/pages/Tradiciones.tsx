@@ -71,6 +71,7 @@ const CATEGORIAS: Categoria[] = [
     nombre: 'Místico',
     tradiciones: [
       { id: 'luna', foto: '/portada/luna.webp', nombre: 'Oracle Lunar', subtitulo: 'Fase lunar real · Hoy', descripcion: 'La fase lunar de hoy y su energía para tu vida.', ruta: '/luna', etiqueta: 'DIARIO' },
+      { id: 'enciclopedia', foto: '/fotos/cristales.webp', nombre: 'Enciclopedia Espiritual', subtitulo: 'Cristales · Chakras · Runas · Ogham', descripcion: 'Qué significa cada cristal, chakra, runa y letra del Ogham, explicado desde la tradición.', ruta: '/enciclopedia', etiqueta: 'GRATIS' },
       { id: 'rueda', foto: '/fotos/rueda.webp', nombre: 'Rueda del Año', subtitulo: 'Ciclo estacional · Tradición pagana', descripcion: 'Los 8 Sabbats y la sabiduría de cada estación del año.', ruta: '/rueda' },
       { id: 'elementos', foto: '/fotos/elementos.webp', nombre: 'Oracle Elemental', subtitulo: 'Los cinco elementos', descripcion: 'Fuego, Agua, Tierra, Aire y Éter — explora desde la energía elemental.', ruta: '/elementos' },
       { id: 'chakras', foto: '/fotos/chakras.webp', nombre: 'Chakra Oracle', subtitulo: 'Sistema de chakras · Tradición hindú', descripcion: 'Explora los 7 chakras y cuál necesita atención en tu vida ahora mismo.', ruta: '/chakras' },

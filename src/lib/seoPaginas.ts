@@ -1,0 +1,49 @@
+// src/lib/seoPaginas.ts
+// ============================================================
+// Semitua — Datos de SEO de las páginas públicas (sin dependencias)
+//
+// Un solo sitio con el título y la descripción de cada ruta abierta a todo el mundo. Lo leen:
+//  · src/lib/seo.ts, para poner el título y la descripción al navegar;
+//  · scripts/prerender-seo.mjs, para escribir el HTML de cada ruta con su <title>, sus metaetiquetas
+//    y el sitemap al compilar (así los robots y las vistas previas de WhatsApp no dependen de JavaScript).
+// No importa nada del proyecto para que el script pueda cargarlo desde Node.
+// ============================================================
+
+export const NOMBRE_SITIO = 'Semitua'
+export const TITULO_POR_DEFECTO = 'Semitua · Tarot, astrología y práctica espiritual'
+export const DESCRIPCION_POR_DEFECTO =
+  'Tarot, astrología, numerología, oráculos y práctica espiritual en un solo lugar. Lecturas de reflexión personal con IA, para entretenimiento y autoconocimiento.'
+export const DOMINIO = 'https://semitua.com'
+
+export interface Pagina {
+  titulo: string
+  descripcion: string
+  /** Valores para los marcadores {0}, {1}… del título y la descripción (nombres propios de una ficha). */
+  vars?: readonly string[]
+}
+
+export const PAGINAS: Record<string, Pagina> = {
+  '/horoscopo': { titulo: 'Horóscopo diario', descripcion: 'Tu horóscopo de hoy según tu signo, escrito para la reflexión y el autoconocimiento.' },
+  '/tarot-diario': { titulo: 'Carta del día de tarot', descripcion: 'Descubre la carta del tarot de hoy y un mensaje para reflexionar sobre tu día.' },
+  '/tarot': { titulo: 'Tirada de tarot', descripcion: 'Haz una tirada de tarot y recibe una interpretación pensada para la reflexión personal.' },
+  '/runas': { titulo: 'Tirada de runas', descripcion: 'Saca tus runas y recibe una interpretación inspirada en la tradición germánica.' },
+  '/luna': { titulo: 'La luna de hoy', descripcion: 'La fase lunar de hoy y una guía sencilla para acompañarla.' },
+  '/astro-daily': { titulo: 'Astro Daily: tu energía de hoy', descripcion: 'La energía astrológica de tu signo para hoy, con consejos de amor y trabajo.' },
+  '/horoscopo-celtico': { titulo: 'Horóscopo celta de los árboles', descripcion: 'Descubre tu árbol celta y su mensaje para hoy.' },
+  '/numerologia-universal': { titulo: 'Numerología: tu año universal', descripcion: 'Calcula tu número del año y descubre su significado.' },
+  '/ano-personal': { titulo: 'Tu año personal en numerología', descripcion: 'Calcula tu año personal y lo que su número te invita a trabajar.' },
+  '/biorritmos': { titulo: 'Biorritmos', descripcion: 'Consulta tus ciclos físico, emocional e intelectual de hoy.' },
+  '/rueda': { titulo: 'Rueda del Año', descripcion: 'El ciclo de los Sabbats y la práctica estacional de cada momento del año.' },
+  '/meditacion': { titulo: 'Meditación del día', descripcion: 'Una meditación breve para centrarte hoy.' },
+  '/afirmaciones': { titulo: 'Afirmaciones del día', descripcion: 'Afirmaciones positivas para empezar o cerrar tu día.' },
+  '/cristales': { titulo: 'Cristales y su simbolismo', descripcion: 'Explora el simbolismo de los cristales y cómo se usan en la tradición.' },
+  '/color': { titulo: 'Oráculo del color', descripcion: 'Qué color te acompaña hoy y qué simboliza.' },
+  '/elementos': { titulo: 'Oráculo de los elementos', descripcion: 'Tierra, agua, aire y fuego: el elemento que te acompaña hoy.' },
+  '/calendario-astral': { titulo: 'Calendario astral', descripcion: 'Fases de la luna, retrogradaciones, eclipses y cambios de signo del Sol de cada año, calculados con precisión astronómica.' },
+  '/mercurio-retrogrado': { titulo: '¿Está Mercurio retrógrado hoy?', descripcion: 'Descubre si Mercurio está retrógrado hoy, cuándo empieza y termina cada periodo y qué es en realidad.' },
+  '/legal': { titulo: 'Términos, privacidad y cookies', descripcion: 'Condiciones de uso, política de privacidad y cookies de Semitua.' },
+  '/disclaimer': { titulo: 'Aviso importante', descripcion: 'Semitua es una herramienta de entretenimiento y reflexión personal, no de asesoramiento.' },
+}
+
+// Rutas que no deben indexarse ni compartirse con un título propio
+export const PRIVADAS = new Set(['/admin', '/perfil', '/historial', '/panel-experto', '/auth', '/auth/callback', '/onboarding'])
