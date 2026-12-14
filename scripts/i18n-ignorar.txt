@@ -157,6 +157,16 @@ Paul McCartney
 John Lennon
 {0} en {1} {2}°{3}{4}
 (retrógrado)
+Madrid
+Europe/Madrid
+Barcelona
+Buenos Aires
+Bogotá
+America/Bogota
+Lima
+America/Lima
+Santiago
+America/Santiago
 Daniel Carmona
 Billy Pasco
 Prophsee Journals
