@@ -1,0 +1,165 @@
+{
+ "fuente": "pyswisseph 2.10.03 (efemérides Moshier): salida y puesta del Sol (limbo superior, refracción estándar a 1013,25 hPa y 15 °C), a nivel del mar",
+ "casos": [
+  {
+   "nombre": "Madrid, invierno",
+   "latitud": 40.4168,
+   "longitud": -3.7038,
+   "zona": "Europe/Madrid",
+   "fecha": "2026-12-14",
+   "amanecer": "2026-12-14T07:29:59.590708+00:00",
+   "atardecer": "2026-12-14T16:48:50.024689+00:00",
+   "amanecerSiguiente": "2026-12-15T07:30:42.422582+00:00"
+  },
+  {
+   "nombre": "Madrid, solsticio de verano",
+   "latitud": 40.4168,
+   "longitud": -3.7038,
+   "zona": "Europe/Madrid",
+   "fecha": "2026-06-21",
+   "amanecer": "2026-06-21T04:44:50.000202+00:00",
+   "atardecer": "2026-06-21T19:48:26.002209+00:00",
+   "amanecerSiguiente": "2026-06-22T04:45:03.740220+00:00"
+  },
+  {
+   "nombre": "Madrid, cambio de hora de otoño",
+   "latitud": 40.4168,
+   "longitud": -3.7038,
+   "zona": "Europe/Madrid",
+   "fecha": "2026-10-25",
+   "amanecer": "2026-10-25T06:36:34.101155+00:00",
+   "atardecer": "2026-10-25T17:20:39.854282+00:00",
+   "amanecerSiguiente": "2026-10-26T06:37:41.408052+00:00"
+  },
+  {
+   "nombre": "Madrid, cambio de hora de primavera",
+   "latitud": 40.4168,
+   "longitud": -3.7038,
+   "zona": "Europe/Madrid",
+   "fecha": "2026-03-29",
+   "amanecer": "2026-03-29T06:03:41.652751+00:00",
+   "atardecer": "2026-03-29T18:36:05.685497+00:00",
+   "amanecerSiguiente": "2026-03-30T06:02:03.583397+00:00"
+  },
+  {
+   "nombre": "Buenos Aires",
+   "latitud": -34.6037,
+   "longitud": -58.3816,
+   "zona": "America/Argentina/Buenos_Aires",
+   "fecha": "2026-01-15",
+   "amanecer": "2026-01-15T08:56:39.108312+00:00",
+   "atardecer": "2026-01-15T23:08:56.060514+00:00",
+   "amanecerSiguiente": "2026-01-16T08:57:37.635976+00:00"
+  },
+  {
+   "nombre": "Sídney, invierno",
+   "latitud": -33.8688,
+   "longitud": 151.2093,
+   "zona": "Australia/Sydney",
+   "fecha": "2026-07-01",
+   "amanecer": "2026-06-30T21:01:05.819800+00:00",
+   "atardecer": "2026-07-01T06:56:56.623311+00:00",
+   "amanecerSiguiente": "2026-07-01T21:01:03.945097+00:00"
+  },
+  {
+   "nombre": "Reikiavik, solsticio (la puesta pasa de medianoche)",
+   "latitud": 64.1466,
+   "longitud": -21.9426,
+   "zona": "Atlantic/Reykjavik",
+   "fecha": "2026-06-21",
+   "amanecer": "2026-06-21T02:55:32.879582+00:00",
+   "atardecer": "2026-06-22T00:03:39.117862+00:00",
+   "amanecerSiguiente": "2026-06-22T02:55:49.082753+00:00"
+  },
+  {
+   "nombre": "Singapur",
+   "latitud": 1.3521,
+   "longitud": 103.8198,
+   "zona": "Asia/Singapore",
+   "fecha": "2026-03-20",
+   "amanecer": "2026-03-19T23:09:02.234570+00:00",
+   "atardecer": "2026-03-20T11:15:27.730286+00:00",
+   "amanecerSiguiente": "2026-03-20T23:08:42.362258+00:00"
+  },
+  {
+   "nombre": "Bombay (UTC+5:30)",
+   "latitud": 19.076,
+   "longitud": 72.8777,
+   "zona": "Asia/Kolkata",
+   "fecha": "2026-09-10",
+   "amanecer": "2026-09-10T00:55:12.725785+00:00",
+   "atardecer": "2026-09-10T13:15:36.319229+00:00",
+   "amanecerSiguiente": "2026-09-11T00:55:23.628965+00:00"
+  },
+  {
+   "nombre": "Katmandú (UTC+5:45)",
+   "latitud": 27.7172,
+   "longitud": 85.324,
+   "zona": "Asia/Kathmandu",
+   "fecha": "2026-11-02",
+   "amanecer": "2026-11-02T00:30:02.223337+00:00",
+   "atardecer": "2026-11-02T11:34:09.972278+00:00",
+   "amanecerSiguiente": "2026-11-03T00:30:44.047853+00:00"
+  },
+  {
+   "nombre": "Ciudad de México",
+   "latitud": 19.4326,
+   "longitud": -99.1332,
+   "zona": "America/Mexico_City",
+   "fecha": "2026-04-05",
+   "amanecer": "2026-04-05T12:26:53.939908+00:00",
+   "atardecer": "2026-04-06T00:51:36.792175+00:00",
+   "amanecerSiguiente": "2026-04-06T12:26:04.221691+00:00"
+  },
+  {
+   "nombre": "Anchorage, solsticio de invierno",
+   "latitud": 61.2181,
+   "longitud": -149.9003,
+   "zona": "America/Anchorage",
+   "fecha": "2026-12-21",
+   "amanecer": "2026-12-21T19:14:24.839593+00:00",
+   "atardecer": "2026-12-22T00:41:19.934567+00:00",
+   "amanecerSiguiente": "2026-12-22T19:14:51.886277+00:00"
+  },
+  {
+   "nombre": "Auckland",
+   "latitud": -36.8485,
+   "longitud": 174.7633,
+   "zona": "Pacific/Auckland",
+   "fecha": "2026-12-14",
+   "amanecer": "2026-12-13T16:55:34.932491+00:00",
+   "atardecer": "2026-12-14T07:35:16.361511+00:00",
+   "amanecerSiguiente": "2026-12-14T16:55:49.872100+00:00"
+  },
+  {
+   "nombre": "Honolulu",
+   "latitud": 21.3069,
+   "longitud": -157.8583,
+   "zona": "Pacific/Honolulu",
+   "fecha": "2026-08-01",
+   "amanecer": "2026-08-01T16:05:06.698343+00:00",
+   "atardecer": "2026-08-02T05:10:09.965283+00:00",
+   "amanecerSiguiente": "2026-08-02T16:05:29.454084+00:00"
+  },
+  {
+   "nombre": "Lima",
+   "latitud": -12.0464,
+   "longitud": -77.0428,
+   "zona": "America/Lima",
+   "fecha": "2027-02-27",
+   "amanecer": "2027-02-27T11:10:18.230134+00:00",
+   "atardecer": "2027-02-27T23:31:12.929022+00:00",
+   "amanecerSiguiente": "2027-02-28T11:10:27.382609+00:00"
+  },
+  {
+   "nombre": "Nairobi, cerca del ecuador",
+   "latitud": -1.2921,
+   "longitud": 36.8219,
+   "zona": "Africa/Nairobi",
+   "fecha": "2026-12-14",
+   "amanecer": "2026-12-14T03:21:21.676693+00:00",
+   "atardecer": "2026-12-14T15:33:15.084813+00:00",
+   "amanecerSiguiente": "2026-12-15T03:21:49.939344+00:00"
+  }
+ ]
+}
