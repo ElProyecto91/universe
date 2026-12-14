@@ -86,6 +86,7 @@ const HoroscopoChino = cargaPerezosa(() => import('./pages/HoroscopoChino'))
 const CompatibilidadSignos = cargaPerezosa(() => import('./pages/CompatibilidadSignos'))
 const Enciclopedia = cargaPerezosa(() => import('./pages/Enciclopedia'))
 const NumerosAngelicales = cargaPerezosa(() => import('./pages/NumerosAngelicales'))
+const TarotMarsella = cargaPerezosa(() => import('./pages/TarotMarsella'))
 const SiONo = cargaPerezosa(() => import('./pages/SiONo'))
 
 // Título, descripción y canónica de cada ruta (la app es de una sola página)
@@ -196,6 +197,8 @@ export default function App() {
             <Route path="/enciclopedia/:categoria/:slug" element={<Enciclopedia />} />
             <Route path="/numeros-angelicales" element={<NumerosAngelicales />} />
             <Route path="/numeros-angelicales/:numero" element={<NumerosAngelicales />} />
+            <Route path="/tarot-marsella" element={<TarotMarsella />} />
+            <Route path="/tarot-marsella/:carta" element={<TarotMarsella />} />
             <Route path="/tarot-si-o-no" element={<SiONo modo="tarot" />} />
             <Route path="/pendulo-si-o-no" element={<SiONo modo="pendulo" />} />
             <Route path="/admin" element={<Admin />} />

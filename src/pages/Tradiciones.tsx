@@ -14,6 +14,7 @@ const CATEGORIAS = [
       { id: 'tarot-diario', nombre: 'Carta del Día', subtitulo: 'Tarot · Cada día', descripcion: 'Una carta del Tarot cambia cada amanecer.', ruta: '/tarot-diario', etiqueta: 'DIARIO' },
       { id: 'tarot', nombre: 'Tarot', subtitulo: 'Arcanos Mayores · Lectura completa', descripcion: 'Tiradas de 1, 3 o 5 cartas con imágenes Rider-Waite reales.', ruta: '/tarot' },
       { id: 'tarot78', nombre: 'Tarot 78 Arcanos', subtitulo: 'Mazo completo · Cruz Celta · Anual', descripcion: 'Tiradas completas con los 78 arcanos — mayores y menores.', ruta: '/tarot78' },
+      { id: 'tarot-marsella', nombre: 'Tarot de Marsella', subtitulo: 'Baraja de Jean Dodal · 78 cartas', descripcion: 'Una carta o una tirada de tres con la baraja antigua de Lyon, y las 78 cartas para consultar.', ruta: '/tarot-marsella', etiqueta: 'GRATIS' },
       { id: 'runas', nombre: 'Runas', subtitulo: 'Tradición germánica', descripcion: 'Sistema de escritura histórico germánico. Reconstrucción moderna en adivinación.', ruta: '/runas' },
       { id: 'ogham', nombre: 'Ogham', subtitulo: 'Alfabeto irlandés · Interpretación moderna', descripcion: 'Cada letra del Ogham corresponde a un árbol y sus cualidades simbólicas.', ruta: '/ogham' },
       { id: 'iching', nombre: 'I Ching', subtitulo: 'El Libro de los Cambios · China', descripcion: '64 hexagramas revelan la energía del momento.', ruta: '/iching' },
