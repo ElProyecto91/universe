@@ -22,6 +22,7 @@ api/cron/horoscopo-batch.ts      Cron diario de Vercel (horóscopos). Idempotent
 supabase/functions/gemini/       Edge Function: único punto de entrada a Gemini.
 supabase/migrations/             Esquema de la base de datos, en SQL idempotente.
 src/pages/                       Una página por herramienta, más Auth, Perfil, Admin, Legal, Expertos…
+src/pages/admin/                 Piezas de /admin: una por pestaña, más consultas.ts (todo Supabase), nucleo.ts y ui.tsx.
 src/lib/                         gemini.ts (llamarGemini), planUtils.ts (planes y cupos), supabase.ts, seo.ts,
                                  consentimiento.ts, cargaPerezosa.ts, motores de cálculo, utilidades.
 src/hooks/                       useUserPlan, useAnalytics, useHistorial.
@@ -31,6 +32,7 @@ scripts/                         i18n.mjs (herramienta de traducción) e i18n-au
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, AvisoFalloIA, etc.
 public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
 public/portada/                  Fotos de la portada (Unsplash), recortadas y con un mismo tono. Los créditos van en Landing.tsx.
+public/fotos/                    Fotos por herramienta (Unsplash), 4:5, 520×650 WebP y con el mismo tono. Créditos en Landing.tsx.
 assets-src/                      Originales en alta resolución (tarot, fondo e imagenes/). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
@@ -78,7 +80,7 @@ assets-src/                      Originales en alta resolución (tarot, fondo e 
   de elegir otra palabra.
 - Legal: las traducciones son informativas y prevalece el español (aviso en `Legal.tsx`). Si cambias un texto
   legal, revisa también sus traducciones.
-- Fuera de alcance: las páginas internas (`Admin`, `PanelExperto`) están solo en español.
+- Fuera de alcance: las páginas internas (`Admin` y `src/pages/admin/`, `PanelExperto`) están solo en español.
 - Auditoría antes de dar por buena una pantalla nueva: `npm run build` (con `VITE_SUPABASE_URL` y
   `VITE_SUPABASE_ANON_KEY` de prueba), `npx vite preview --port 4173`, y
   `node scripts/i18n.mjs claves && node scripts/i18n-auditar.mjs --url http://localhost:4173`
