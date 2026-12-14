@@ -82,7 +82,7 @@ const CREDITOS = [
   { nombre: 'Zoltan Tasi', usuario: 'zoltantasi' },
   { nombre: 'Adam Dutton', usuario: 'dutts' },
   { nombre: 'Jameson Berrios', usuario: 'simpoge' },
-  { nombre: 'Maximalfocus', usuario: 'maximalfocus' },
+  { nombre: 'Ricardo Audiovisuais', usuario: 'audiovisuaiseu' },
   { nombre: 'Daizy Isumi', usuario: 'daizyisumi' },
   { nombre: 'Luca Volpe', usuario: 'lucavolpe' },
   { nombre: 'Andraes Arteaga', usuario: 'andraes_arteaga' },
