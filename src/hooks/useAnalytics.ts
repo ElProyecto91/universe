@@ -8,16 +8,7 @@
 
 import { supabase } from '../lib/supabase'
 import { analiticasPermitidas } from '../lib/consentimiento'
-
-// Generar o recuperar session_id anónimo
-function getSessionId(): string {
-  let sessionId = sessionStorage.getItem('universe_session_id')
-  if (!sessionId) {
-    sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36)
-    sessionStorage.setItem('universe_session_id', sessionId)
-  }
-  return sessionId
-}
+import { sesionActual } from '../lib/sesion'
 
 // Detectar dispositivo
 function getDispositivo(): 'mobile' | 'tablet' | 'desktop' {
@@ -120,9 +111,10 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
     const signo = localStorage.getItem('signo') || ''
     const intencion = localStorage.getItem('intencion') || ''
 
-    // Número de sesión (cuántas veces ha vuelto)
-    const numSesionStr = localStorage.getItem('universe_num_sesiones') || '1'
-    const numSesion = parseInt(numSesionStr)
+    // Sesión anónima y número de sesión (cuántas veces ha vuelto este dispositivo). Se calcula aquí,
+    // después de comprobar el consentimiento, porque guarda un contador en el dispositivo.
+    const sesion = sesionActual(localStorage, sessionStorage, Date.now())
+    const numSesion = sesion.numero
     const esNuevoUsuario = numSesion === 1
 
     const now = new Date()
@@ -134,7 +126,7 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
 
     const { error } = await supabase.from('analytics_eventos').insert({
       user_id:              userId,
-      session_id:           getSessionId(),
+      session_id:           sesion.id,
       es_nuevo_usuario:     esNuevoUsuario,
       num_sesion:           numSesion,
       es_premium:           params.esPremium ?? false,
