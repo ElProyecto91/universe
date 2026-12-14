@@ -73,7 +73,7 @@ console.log('\n── Rutas y sitemap ──')
 const paginas = listarPaginas(E.__esM ?? await (async () => {
   const salida2 = path.join(carpeta, 'r.mjs')
   await build({
-    stdin: { contents: "export * from './src/lib/seoPaginas'; export { rutasEnciclopedia } from './src/lib/enciclopedia'", resolveDir: RAIZ, loader: 'ts' },
+    stdin: { contents: "export * from './src/lib/seoPaginas'; export { rutasDinamicas } from './src/lib/rutasDinamicas'", resolveDir: RAIZ, loader: 'ts' },
     outfile: salida2, bundle: true, format: 'esm', platform: 'node', logLevel: 'silent',
   })
   return import(pathToFileURL(salida2).href)

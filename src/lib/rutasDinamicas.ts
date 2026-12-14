@@ -1,0 +1,11 @@
+// src/lib/rutasDinamicas.ts
+// Todas las rutas públicas que se generan a partir de datos (no están una a una en PAGINAS) con su SEO.
+// Las usan el prerenderizado de cabeceras y el sitemap: una página nueva de este tipo se añade aquí.
+
+import type { Pagina } from './seoPaginas'
+import { rutasEnciclopedia } from './enciclopedia'
+import { rutasAngelicales } from './numerosAngelicales'
+
+export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
+  return [...rutasEnciclopedia(), ...rutasAngelicales()]
+}

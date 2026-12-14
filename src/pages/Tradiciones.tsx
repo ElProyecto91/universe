@@ -71,6 +71,7 @@ const CATEGORIAS: Categoria[] = [
     nombre: 'Místico',
     tradiciones: [
       { id: 'luna', foto: '/portada/luna.webp', nombre: 'Oracle Lunar', subtitulo: 'Fase lunar real · Hoy', descripcion: 'La fase lunar de hoy y su energía para tu vida.', ruta: '/luna', etiqueta: 'DIARIO' },
+      { id: 'numeros-angelicales', foto: '/fotos/sincronicidad.webp', nombre: 'Números Angelicales', subtitulo: '111 · 444 · 1111 · Cualquier número', descripcion: 'Qué significa el número que ves una y otra vez, dígito a dígito y desde la numerología.', ruta: '/numeros-angelicales', etiqueta: 'GRATIS' },
       { id: 'enciclopedia', foto: '/fotos/cristales.webp', nombre: 'Enciclopedia Espiritual', subtitulo: 'Cristales · Chakras · Runas · Ogham', descripcion: 'Qué significa cada cristal, chakra, runa y letra del Ogham, explicado desde la tradición.', ruta: '/enciclopedia', etiqueta: 'GRATIS' },
       { id: 'rueda', foto: '/fotos/rueda.webp', nombre: 'Rueda del Año', subtitulo: 'Ciclo estacional · Tradición pagana', descripcion: 'Los 8 Sabbats y la sabiduría de cada estación del año.', ruta: '/rueda' },
       { id: 'elementos', foto: '/fotos/elementos.webp', nombre: 'Oracle Elemental', subtitulo: 'Los cinco elementos', descripcion: 'Fuego, Agua, Tierra, Aire y Éter — explora desde la energía elemental.', ruta: '/elementos' },
