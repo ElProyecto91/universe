@@ -14,7 +14,7 @@ const CAMINOS = [
     subtitulo: '✦ Norse / Heathen',
     descripcion: 'Mitología y simbolismo nórdico: Odin, Thor, las Nornas, los Nueve Mundos.',
     etiqueta: '🏛️ HISTÓRICO',
-    imagen: '/pagan/norse.jpg',
+    imagen: '/pagan/norse.webp',
     imagenCredito: 'Johannes Gehrts, 1901',
     prompt: (pregunta: string, nombre: string) => [
       'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
@@ -32,7 +32,7 @@ const CAMINOS = [
     subtitulo: '✦ Greco-romana',
     descripcion: 'Dioses olímpicos, mitos griegos y romanos, arquetipos y oráculos.',
     etiqueta: '🏛️ HISTÓRICO',
-    imagen: '/pagan/hellenic.jpg',
+    imagen: '/pagan/hellenic.webp',
     imagenCredito: 'Escultura griega clásica',
     prompt: (pregunta: string, nombre: string) => [
       'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
@@ -50,7 +50,7 @@ const CAMINOS = [
     subtitulo: '✦ Kemet',
     descripcion: 'Dioses del antiguo Egipto, Ma\'at, el Libro de los Muertos, los arquetipos.',
     etiqueta: '🏛️ HISTÓRICO',
-    imagen: '/pagan/egyptian.jpg',
+    imagen: '/pagan/egyptian.webp',
     imagenCredito: 'Grabado egipcio, 1888',
     prompt: (pregunta: string, nombre: string) => [
       'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
@@ -68,7 +68,7 @@ const CAMINOS = [
     subtitulo: '✦ Inspiración celta',
     descripcion: 'Folklore celta, ciclos estacionales, el Otro Mundo, los Tuatha Dé Danann.',
     etiqueta: '✨ MODERNO',
-    imagen: '/pagan/celtic.jpg',
+    imagen: '/pagan/celtic.webp',
     imagenCredito: 'Libro de Kells, s. IX',
     prompt: (pregunta: string, nombre: string) => [
       'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
@@ -86,7 +86,7 @@ const CAMINOS = [
     subtitulo: '✦ Folklore eslavo',
     descripcion: 'Deidades eslavas, Baba Yaga, espíritus de la naturaleza, folklore de Europa del Este.',
     etiqueta: '🌿 VIVO',
-    imagen: '/pagan/slavic.jpg',
+    imagen: '/pagan/slavic.webp',
     imagenCredito: 'Ivan Bilibin, 1900',
     prompt: (pregunta: string, nombre: string) => [
       'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
@@ -104,7 +104,7 @@ const CAMINOS = [
     subtitulo: '✦ Paganismo moderno',
     descripcion: 'El ciclo de las estaciones, la Triple Diosa, el Dios Cornudo, los sabbats.',
     etiqueta: '✨ MODERNO',
-    imagen: '/pagan/wicca.jpg',
+    imagen: '/pagan/wicca.webp',
     imagenCredito: 'Francisco de Goya, 1798',
     prompt: (pregunta: string, nombre: string) => [
       'Escribe en español, en prosa, sin listas, sin asteriscos, sin markdown.',
@@ -205,7 +205,7 @@ export default function PaganPaths() {
                 className="w-full rounded-3xl overflow-hidden text-left hover:opacity-90 transition border border-white/10">
                 {/* Imagen de fondo de la card */}
                 <div className="relative h-24">
-                  <img src={c.imagen} alt={c.nombre}
+                  <img src={c.imagen} alt={c.nombre} loading="lazy" decoding="async"
                     className="w-full h-full object-cover"
                     style={{ filter: 'brightness(0.4)' }} />
                   <div className="absolute inset-0 p-4 flex flex-col justify-between">

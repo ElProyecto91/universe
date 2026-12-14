@@ -15,13 +15,13 @@ import { localeActual } from '../i18n/motor'
 const HERRAMIENTA = 'element-oracle'
 
 const ELEMENTOS: Record<number, { nombre: string; imagen: string; descripcion: string }> = {
-  0: { nombre: 'Fuego',  imagen: '/elementos/fuego.jpeg',  descripcion: 'Pasión · Transformación · Energía' },
-  1: { nombre: 'Madera', imagen: '/elementos/madera.jpeg', descripcion: 'Crecimiento · Flexibilidad · Vida' },
-  2: { nombre: 'Fuego',  imagen: '/elementos/fuego.jpeg',  descripcion: 'Pasión · Transformación · Energía' },
-  3: { nombre: 'Tierra', imagen: '/elementos/tierra.jpeg', descripcion: 'Estabilidad · Nutrición · Raíces' },
-  4: { nombre: 'Metal',  imagen: '/elementos/metal.jpeg',  descripcion: 'Claridad · Precisión · Fortaleza' },
-  5: { nombre: 'Agua',   imagen: '/elementos/agua.jpeg',   descripcion: 'Fluidez · Intuición · Profundidad' },
-  6: { nombre: 'Madera', imagen: '/elementos/madera.jpeg', descripcion: 'Crecimiento · Flexibilidad · Vida' },
+  0: { nombre: 'Fuego',  imagen: '/elementos/fuego.webp',  descripcion: 'Pasión · Transformación · Energía' },
+  1: { nombre: 'Madera', imagen: '/elementos/madera.webp', descripcion: 'Crecimiento · Flexibilidad · Vida' },
+  2: { nombre: 'Fuego',  imagen: '/elementos/fuego.webp',  descripcion: 'Pasión · Transformación · Energía' },
+  3: { nombre: 'Tierra', imagen: '/elementos/tierra.webp', descripcion: 'Estabilidad · Nutrición · Raíces' },
+  4: { nombre: 'Metal',  imagen: '/elementos/metal.webp',  descripcion: 'Claridad · Precisión · Fortaleza' },
+  5: { nombre: 'Agua',   imagen: '/elementos/agua.webp',   descripcion: 'Fluidez · Intuición · Profundidad' },
+  6: { nombre: 'Madera', imagen: '/elementos/madera.webp', descripcion: 'Crecimiento · Flexibilidad · Vida' },
 }
 
 const ELEMENTO_SIGNO: Record<string, string> = {

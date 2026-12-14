@@ -14,26 +14,26 @@ import { localeActual } from '../i18n/motor'
 const HERRAMIENTA = 'tzolkin'
 
 const SELLOS = [
-  { id: 0,  nombre: 'Dragón',    maya: 'Imix',     img: '/tzolkin/imix.jpg',     elemento: 'Agua',   color: 'text-red-400',    desc: 'Nacimiento · Nutrición · Ser' },
-  { id: 1,  nombre: 'Viento',    maya: 'Ik',       img: '/tzolkin/ik.jpg',       elemento: 'Aire',   color: 'text-white',      desc: 'Espíritu · Comunicación · Aliento' },
-  { id: 2,  nombre: 'Noche',     maya: 'Akbal',    img: '/tzolkin/akbal.jpg',    elemento: 'Tierra', color: 'text-indigo-400', desc: 'Sueño · Intuición · Abundancia' },
-  { id: 3,  nombre: 'Semilla',   maya: 'Kan',      img: '/tzolkin/kan.jpg',      elemento: 'Tierra', color: 'text-yellow-400', desc: 'Florecimiento · Objetivo · Semilla' },
-  { id: 4,  nombre: 'Serpiente', maya: 'Chicchan', img: '/tzolkin/chicchan.jpg', elemento: 'Fuego',  color: 'text-red-500',    desc: 'Fuerza vital · Instinto · Pasión' },
-  { id: 5,  nombre: 'Muerte',    maya: 'Cimi',     img: '/tzolkin/cimi.jpg',     elemento: 'Tierra', color: 'text-gray-400',   desc: 'Transformación · Entrega · Ciclo' },
-  { id: 6,  nombre: 'Venado',    maya: 'Manik',    img: '/tzolkin/manik.jpg',    elemento: 'Aire',   color: 'text-green-400',  desc: 'Gracia · Cooperación · Herramienta' },
-  { id: 7,  nombre: 'Estrella',  maya: 'Lamat',    img: '/tzolkin/lamat.jpg',    elemento: 'Agua',   color: 'text-yellow-300', desc: 'Armonía · Belleza · Elegancia' },
-  { id: 8,  nombre: 'Luna',      maya: 'Muluc',    img: '/tzolkin/muluc.jpg',    elemento: 'Agua',   color: 'text-blue-400',   desc: 'Flujo · Emoción · Purificación' },
-  { id: 9,  nombre: 'Perro',     maya: 'Oc',       img: '/tzolkin/oc.jpg',       elemento: 'Aire',   color: 'text-orange-300', desc: 'Lealtad · Amor · Compasión' },
-  { id: 10, nombre: 'Mono',      maya: 'Chuen',    img: '/tzolkin/chuen.jpg',    elemento: 'Aire',   color: 'text-purple-400', desc: 'Juego · Magia · Arte' },
-  { id: 11, nombre: 'Humano',    maya: 'Eb',       img: '/tzolkin/eb.jpg',       elemento: 'Tierra', color: 'text-amber-400',  desc: 'Libre albedrío · Sabiduría · Camino' },
-  { id: 12, nombre: 'Caña',      maya: 'Ben',      img: '/tzolkin/ben.jpg',      elemento: 'Tierra', color: 'text-green-500',  desc: 'Tiempo · Guía · Justicia' },
-  { id: 13, nombre: 'Jaguar',    maya: 'Ix',       img: '/tzolkin/ix.jpg',       elemento: 'Tierra', color: 'text-yellow-500', desc: 'Magia · Integridad · Corazón' },
-  { id: 14, nombre: 'Águila',    maya: 'Men',      img: '/tzolkin/men.jpg',      elemento: 'Aire',   color: 'text-blue-300',   desc: 'Visión · Mente · Creación' },
-  { id: 15, nombre: 'Guerrero',  maya: 'Cib',      img: '/tzolkin/cib.jpg',      elemento: 'Fuego',  color: 'text-gray-300',   desc: 'Inteligencia · Fuerza · Perdón' },
-  { id: 16, nombre: 'Tierra',    maya: 'Caban',    img: '/tzolkin/caban.jpg',    elemento: 'Tierra', color: 'text-teal-400',   desc: 'Evolución · Sintonía · Navegación' },
-  { id: 17, nombre: 'Espejo',    maya: 'Etznab',   img: '/tzolkin/etznab.jpg',   elemento: 'Aire',   color: 'text-cyan-300',   desc: 'Reflejo · Sin fin · Verdad' },
-  { id: 18, nombre: 'Tormenta',  maya: 'Cauac',    img: '/tzolkin/cauac.jpg',    elemento: 'Agua',   color: 'text-violet-400', desc: 'Energía · Autogeneración · Catalizar' },
-  { id: 19, nombre: 'Sol',       maya: 'Ahau',     img: '/tzolkin/ahau.jpg',     elemento: 'Fuego',  color: 'text-yellow-400', desc: 'Iluminación · Flor · Ascensión' },
+  { id: 0,  nombre: 'Dragón',    maya: 'Imix',     img: '/tzolkin/imix.webp',     elemento: 'Agua',   color: 'text-red-400',    desc: 'Nacimiento · Nutrición · Ser' },
+  { id: 1,  nombre: 'Viento',    maya: 'Ik',       img: '/tzolkin/ik.webp',       elemento: 'Aire',   color: 'text-white',      desc: 'Espíritu · Comunicación · Aliento' },
+  { id: 2,  nombre: 'Noche',     maya: 'Akbal',    img: '/tzolkin/akbal.webp',    elemento: 'Tierra', color: 'text-indigo-400', desc: 'Sueño · Intuición · Abundancia' },
+  { id: 3,  nombre: 'Semilla',   maya: 'Kan',      img: '/tzolkin/kan.webp',      elemento: 'Tierra', color: 'text-yellow-400', desc: 'Florecimiento · Objetivo · Semilla' },
+  { id: 4,  nombre: 'Serpiente', maya: 'Chicchan', img: '/tzolkin/chicchan.webp', elemento: 'Fuego',  color: 'text-red-500',    desc: 'Fuerza vital · Instinto · Pasión' },
+  { id: 5,  nombre: 'Muerte',    maya: 'Cimi',     img: '/tzolkin/cimi.webp',     elemento: 'Tierra', color: 'text-gray-400',   desc: 'Transformación · Entrega · Ciclo' },
+  { id: 6,  nombre: 'Venado',    maya: 'Manik',    img: '/tzolkin/manik.webp',    elemento: 'Aire',   color: 'text-green-400',  desc: 'Gracia · Cooperación · Herramienta' },
+  { id: 7,  nombre: 'Estrella',  maya: 'Lamat',    img: '/tzolkin/lamat.webp',    elemento: 'Agua',   color: 'text-yellow-300', desc: 'Armonía · Belleza · Elegancia' },
+  { id: 8,  nombre: 'Luna',      maya: 'Muluc',    img: '/tzolkin/muluc.webp',    elemento: 'Agua',   color: 'text-blue-400',   desc: 'Flujo · Emoción · Purificación' },
+  { id: 9,  nombre: 'Perro',     maya: 'Oc',       img: '/tzolkin/oc.webp',       elemento: 'Aire',   color: 'text-orange-300', desc: 'Lealtad · Amor · Compasión' },
+  { id: 10, nombre: 'Mono',      maya: 'Chuen',    img: '/tzolkin/chuen.webp',    elemento: 'Aire',   color: 'text-purple-400', desc: 'Juego · Magia · Arte' },
+  { id: 11, nombre: 'Humano',    maya: 'Eb',       img: '/tzolkin/eb.webp',       elemento: 'Tierra', color: 'text-amber-400',  desc: 'Libre albedrío · Sabiduría · Camino' },
+  { id: 12, nombre: 'Caña',      maya: 'Ben',      img: '/tzolkin/ben.webp',      elemento: 'Tierra', color: 'text-green-500',  desc: 'Tiempo · Guía · Justicia' },
+  { id: 13, nombre: 'Jaguar',    maya: 'Ix',       img: '/tzolkin/ix.webp',       elemento: 'Tierra', color: 'text-yellow-500', desc: 'Magia · Integridad · Corazón' },
+  { id: 14, nombre: 'Águila',    maya: 'Men',      img: '/tzolkin/men.webp',      elemento: 'Aire',   color: 'text-blue-300',   desc: 'Visión · Mente · Creación' },
+  { id: 15, nombre: 'Guerrero',  maya: 'Cib',      img: '/tzolkin/cib.webp',      elemento: 'Fuego',  color: 'text-gray-300',   desc: 'Inteligencia · Fuerza · Perdón' },
+  { id: 16, nombre: 'Tierra',    maya: 'Caban',    img: '/tzolkin/caban.webp',    elemento: 'Tierra', color: 'text-teal-400',   desc: 'Evolución · Sintonía · Navegación' },
+  { id: 17, nombre: 'Espejo',    maya: 'Etznab',   img: '/tzolkin/etznab.webp',   elemento: 'Aire',   color: 'text-cyan-300',   desc: 'Reflejo · Sin fin · Verdad' },
+  { id: 18, nombre: 'Tormenta',  maya: 'Cauac',    img: '/tzolkin/cauac.webp',    elemento: 'Agua',   color: 'text-violet-400', desc: 'Energía · Autogeneración · Catalizar' },
+  { id: 19, nombre: 'Sol',       maya: 'Ahau',     img: '/tzolkin/ahau.webp',     elemento: 'Fuego',  color: 'text-yellow-400', desc: 'Iluminación · Flor · Ascensión' },
 ]
 
 const TONOS = [
@@ -91,6 +91,8 @@ function ImagenSello({ sello, size = 'md' }: { sello: typeof SELLOS[0], size?: '
     return (
       <img
         src={sello.img}
+        loading="lazy"
+        decoding="async"
         alt={sello.nombre}
         className={`${sizes[size]} object-cover rounded-xl`}
         onError={() => setError(true)}
