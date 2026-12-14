@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.11",
     "@supabase/supabase-js": "^2.39.0",
+    "astronomy-engine": "^2.1.19",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.22.0"
