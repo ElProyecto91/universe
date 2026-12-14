@@ -81,6 +81,7 @@ const IfaOracle = cargaPerezosa(() => import('./pages/IfaOracle'))
 const FengShui = cargaPerezosa(() => import('./pages/FengShui'))
 const CalendarioAstral = cargaPerezosa(() => import('./pages/CalendarioAstral'))
 const MercurioRetrogrado = cargaPerezosa(() => import('./pages/MercurioRetrogrado'))
+const Enciclopedia = cargaPerezosa(() => import('./pages/Enciclopedia'))
 
 // Título, descripción y canónica de cada ruta (la app es de una sola página)
 function SeoRuta() {
@@ -180,6 +181,9 @@ export default function App() {
             <Route path="/feng-shui" element={<FengShui />} />
             <Route path="/calendario-astral" element={<CalendarioAstral />} />
             <Route path="/mercurio-retrogrado" element={<MercurioRetrogrado />} />
+            <Route path="/enciclopedia" element={<Enciclopedia />} />
+            <Route path="/enciclopedia/:categoria" element={<Enciclopedia />} />
+            <Route path="/enciclopedia/:categoria/:slug" element={<Enciclopedia />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/legal" element={<Legal />} />
