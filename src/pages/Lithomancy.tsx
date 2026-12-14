@@ -128,7 +128,7 @@ export default function Lithomancy() {
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
               {tirada.map((p, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <img src={PIEDRAS_IMG[p.nombre]} alt={p.nombre} className="w-10 h-10 rounded-full object-cover flex-shrink-0" onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
+                  <img src={PIEDRAS_IMG[p.nombre]} alt={p.nombre} loading="lazy" decoding="async" className="w-10 h-10 rounded-full object-cover flex-shrink-0" onError={e => { (e.target as HTMLImageElement).style.display='none' }} />
                   <div className="flex-1">
                     <p className="text-white text-sm font-semibold">{p.nombre}</p>
                     <p className="text-white/40 text-xs">{p.posicion} · {p.significado}</p>

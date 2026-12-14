@@ -15,16 +15,16 @@ const HERRAMIENTA = 'ogham-oracle'
 
 
 const OGHAM_IMAGENES: Record<string, string> = {
-  'Beith':  '/ogham/Celtic_knot_carved_on_birch_20260911214738.jpeg',
-  'Luis':   '/ogham/Rowan_wood_with_carved_knot_20260911214736.jpeg',
-  'Fearn':  '/ogham/Alder_wood_with_glowing_symbol_20260911214734.jpeg',
-  'Sail':   '/ogham/Willow_wood_with_glowing_knot_20260911214732.jpeg',
-  'Nion':   '/ogham/Ash_tree_bark_carving_20260911214731.jpeg',
-  'Huath':  '/ogham/Hawthorn_wood_with_celtic_knot_20260911214729.jpeg',
-  'Dair':   '/ogham/Oak_bark_with_celtic_knot_20260911214727.jpeg',
-  'Tinne':  '/ogham/Holly_with_berries_and_celtic_20260911214725.jpeg',
-  'Coll':   '/ogham/Hazelnut_wood_with_celtic_knot_20260911214723.jpeg',
-  'Quert':  '/ogham/Apple_wood_with_glowing_rose_20260911214721.jpeg',
+  'Beith':  '/ogham/beith.webp',
+  'Luis':   '/ogham/luis.webp',
+  'Fearn':  '/ogham/fearn.webp',
+  'Sail':   '/ogham/sail.webp',
+  'Nion':   '/ogham/nion.webp',
+  'Huath':  '/ogham/huath.webp',
+  'Dair':   '/ogham/dair.webp',
+  'Tinne':  '/ogham/tinne.webp',
+  'Coll':   '/ogham/coll.webp',
+  'Quert':  '/ogham/quert.webp',
 }
 
 const OGHAM = [
@@ -131,7 +131,7 @@ export default function OghamOracle() {
             <div className="grid grid-cols-5 gap-2">
               {OGHAM.map(o => (
                 <div key={o.nombre} className="bg-[#0d0015] border border-white/15 rounded-xl overflow-hidden">
-                  <img src={OGHAM_IMAGENES[o.nombre]} alt={o.nombre} className="w-full aspect-square object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                  <img src={OGHAM_IMAGENES[o.nombre]} alt={o.nombre} loading="lazy" decoding="async" className="w-full aspect-square object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
                   <p className="text-white/60 text-xs text-center py-1">{o.nombre}</p>
                 </div>
               ))}
