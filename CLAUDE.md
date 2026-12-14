@@ -18,7 +18,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   `npx tsc -p tsconfig.app.json --noEmit | grep -c '^src/'` y compara el recuento antes y después.
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
-  `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella` y `fotos`. Cada una imprime PASS/FAIL y termina con
+  `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion` y `hoy`. Cada una imprime PASS/FAIL y termina con
   «TODO CORRECTO». Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
@@ -132,6 +132,10 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   los mayores se enlazan por nombre, no por posición. `scripts/marsella-imagenes.mjs` regenera las imágenes (Commons limita
   el ritmo de descarga y el script respeta `retry-after`). **Lenormand no está hecho**: falta una baraja completa de 36 cartas
   con licencia verificable.
+- `hoy.ts` + `Hoy.tsx` (`/hoy`, «Tu cielo de hoy»): la Luna, Mercurio, la próxima fase, una carta (los 22 arcanos mayores: salen
+  todas en cada ciclo de 22 días y nunca la misma dos días seguidos), la afirmación y el número del día, según el signo. Es el gancho
+  diario y cuesta lo mismo con una visita que con un millón: **no le añadas IA ni red**. La racha de días vive solo en `localStorage`
+  (`semitua_hoy`) y nunca sale del dispositivo. Los accesos directos del icono de la app (`shortcuts` en `vite.config.ts`) apuntan a ella.
 - Todo texto de estas herramientas es reflexión, nunca predicción. Las pruebas comprueban que no hay lenguaje de predicción.
 
 ## Recordatorio diario (push)
@@ -188,7 +192,7 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   `sePuedeReintentar(result.codigo)` para el botón), sin `DisclaimerIA`, `Valoracion`, compartir ni
   historial. No sustituyas `result.error` por un texto fijo: oculta si el motivo es el cupo. Ante la
   persona nunca aparece la palabra «error» ni un detalle técnico.
-- La analítica solo se registra si hay consentimiento (`src/lib/consentimiento.ts`). No consultes
+- La analítica solo se registra si hay consentimiento (`src/lib/consentimiento.ts`). `num_sesion` lo cuenta `src/lib/sesion.ts` (sesión nueva tras 30 min sin actividad); antes nada escribía el contador. No consultes
   servicios de terceros con la IP del visitante.
 - Páginas nuevas: se cargan con `cargaPerezosa` en `App.tsx`; si son públicas, añade su título y descripción a
   `src/lib/seoPaginas.ts` (una ruta) o a `src/lib/rutasDinamicas.ts` (una por ficha) y refresca el sitemap con

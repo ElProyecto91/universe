@@ -119,6 +119,12 @@ function Botones({ className = '' }: { className?: string }) {
       >
         Continuar sin cuenta →
       </Link>
+      <Link
+        to="/hoy"
+        className={`text-sm text-purple-300 underline decoration-[#C8980A]/60 underline-offset-[6px] transition hover:text-white ${FOCO}`}
+      >
+        Ver tu cielo de hoy →
+      </Link>
     </div>
   )
 }

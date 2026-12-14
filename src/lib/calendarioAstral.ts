@@ -121,6 +121,12 @@ function lunas(inicio: Date, fin: Date): Evento[] {
   return salida
 }
 
+/** La próxima fase principal de la Luna (nueva, cuarto creciente, llena o cuarto menguante) después de ese instante. Es barata: no calcula el año entero. */
+export function proximaLuna(ahora: Date): Evento {
+  // Entre dos fases principales pasan unos 7,4 días como mucho: diez bastan siempre
+  return lunas(ahora, new Date(+ahora + 10 * DIA_MS))[0]
+}
+
 // ── Eclipses ─────────────────────────────────────────────────
 
 const TIPO_ECLIPSE: Record<string, string> = {

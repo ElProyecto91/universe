@@ -20,6 +20,12 @@ export default defineConfig({
         orientation: 'portrait',
         scope: '/',
         start_url: '/universo',
+        // Al mantener pulsado el icono de la app (Android): tres accesos directos a lo que cambia cada día
+        shortcuts: [
+          { name: 'Tu cielo de hoy', short_name: 'Hoy', description: 'La Luna, Mercurio y tu carta de hoy', url: '/hoy', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Carta del día', short_name: 'Carta del día', url: '/tarot-diario', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Tarot Sí o No', short_name: 'Sí o No', url: '/tarot-si-o-no', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
         icons: [
           {
             src: '/icon-192.png',
