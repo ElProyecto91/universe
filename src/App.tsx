@@ -82,6 +82,7 @@ const FengShui = cargaPerezosa(() => import('./pages/FengShui'))
 const CalendarioAstral = cargaPerezosa(() => import('./pages/CalendarioAstral'))
 const MercurioRetrogrado = cargaPerezosa(() => import('./pages/MercurioRetrogrado'))
 const HorasPlanetarias = cargaPerezosa(() => import('./pages/HorasPlanetarias'))
+const HoroscopoChino = cargaPerezosa(() => import('./pages/HoroscopoChino'))
 const Enciclopedia = cargaPerezosa(() => import('./pages/Enciclopedia'))
 const NumerosAngelicales = cargaPerezosa(() => import('./pages/NumerosAngelicales'))
 const SiONo = cargaPerezosa(() => import('./pages/SiONo'))
@@ -185,6 +186,8 @@ export default function App() {
             <Route path="/calendario-astral" element={<CalendarioAstral />} />
             <Route path="/mercurio-retrogrado" element={<MercurioRetrogrado />} />
             <Route path="/horas-planetarias" element={<HorasPlanetarias />} />
+            <Route path="/horoscopo-chino" element={<HoroscopoChino />} />
+            <Route path="/horoscopo-chino/:animal" element={<HoroscopoChino />} />
             <Route path="/enciclopedia" element={<Enciclopedia />} />
             <Route path="/enciclopedia/:categoria" element={<Enciclopedia />} />
             <Route path="/enciclopedia/:categoria/:slug" element={<Enciclopedia />} />
