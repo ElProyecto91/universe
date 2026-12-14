@@ -18,7 +18,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   `npx tsc -p tsconfig.app.json --noEmit | grep -c '^src/'` y compara el recuento antes y después.
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
-  `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push` y `marsella`. Cada una imprime PASS/FAIL y termina con
+  `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella` y `fotos`. Cada una imprime PASS/FAIL y termina con
   «TODO CORRECTO». Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
@@ -195,7 +195,8 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   `node scripts/prerender-seo.mjs --escribir-public` (después de `npm run build`; `public/sitemap.xml` se versiona).
   Una ruta nueva que exija Premium va en `RUTAS_PREMIUM` (`planUtils.ts`).
 - Una herramienta nueva en `Tradiciones.tsx` lleva su `foto` (de `public/fotos/` o `public/portada/`): la interfaz `Tradicion` la
-  exige y la tarjeta la pinta. Las de las herramientas sin IA reutilizan una foto de tema parecido hasta que haya una propia.
+  exige y la tarjeta la pinta. Nunca repitas una foto: una foto, una herramienta, la misma en Landing, Universo y Tradiciones, y
+  cada herramienta sale una sola vez en `/tradiciones`. Lo comprueba `node scripts/fotos-prueba.mjs`.
 - El nombre del producto es **Semitua**; no vuelvas a escribir «UNIVERSE» en textos visibles.
 - La IA genera reflexión, nunca predicciones ("vas a enfermar", "tu pareja te engaña" están prohibidas).
 - Marca: fondo `#0d0015`, morado `#a855f7`, dorado `#C8980A`.

@@ -35,10 +35,10 @@ function Destello({ className = 'h-6 w-6' }: { className?: string }) {
 // Fotografías de Unsplash con el mismo tono que las de la portada. Se sirven desde /public
 // (/portada y /fotos); los créditos van en Landing.tsx.
 const ACCESOS_RAPIDOS = [
-  { foto: '/portada/tarot.webp', label: 'Carta del Día', ruta: '/tarot-diario' },
+  { foto: '/fotos/tarot-diario.webp', label: 'Carta del Día', ruta: '/tarot-diario' },
   { foto: '/fotos/horoscopo.webp', label: 'Horóscopo', ruta: '/horoscopo' },
   { foto: '/portada/luna.webp', label: 'Luna', ruta: '/luna' },
-  { foto: '/portada/oraculos.webp', label: 'Oracle Mix', ruta: '/oracle-mix' },
+  { foto: '/fotos/oracle-mix.webp', label: 'Oracle Mix', ruta: '/oracle-mix' },
   { foto: '/fotos/afirmaciones.webp', label: 'Afirmaciones', ruta: '/afirmaciones' },
   { foto: '/fotos/diario.webp', label: 'Diario', ruta: '/diario' },
   { foto: '/fotos/transitos.webp', label: 'Tránsitos', ruta: '/transitos' },

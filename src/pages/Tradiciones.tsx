@@ -23,7 +23,7 @@ const CATEGORIAS: Categoria[] = [
   {
     nombre: 'Destacado',
     tradiciones: [
-      { id: 'oracle-mix', foto: '/portada/oraculos.webp', nombre: 'Oracle Mix', subtitulo: 'Varias tradiciones a la vez', descripcion: 'Combina hasta 4 sistemas de sabiduría para explorar tu pregunta desde múltiples perspectivas a la vez.', ruta: '/oracle-mix', destacado: true },
+      { id: 'oracle-mix', foto: '/fotos/oracle-mix.webp', nombre: 'Oracle Mix', subtitulo: 'Varias tradiciones a la vez', descripcion: 'Combina hasta 4 sistemas de sabiduría para explorar tu pregunta desde múltiples perspectivas a la vez.', ruta: '/oracle-mix', destacado: true },
       { id: 'astro-daily', foto: '/fotos/astro-daily.webp', nombre: 'Astro Daily', subtitulo: 'Tu signo solar · Cada día', descripcion: 'Mensaje astrológico diario personalizado basado en tu signo solar.', ruta: '/astro-daily', etiqueta: 'DIARIO' },
       { id: 'mirror', foto: '/fotos/mirror.webp', nombre: 'Mirror Oracle', subtitulo: 'Autoconocimiento · Reflexión profunda', descripcion: 'Preguntas que actúan como espejos para revelar tu sabiduría interior.', ruta: '/mirror', etiqueta: 'DIARIO' },
       { id: 'horoscopo', foto: '/fotos/horoscopo.webp', nombre: 'Horóscopo', subtitulo: 'Todos los signos · Cada día', descripcion: 'Horóscopo diario con amor, trabajo, salud y afirmación. Los 12 signos.', ruta: '/horoscopo', etiqueta: 'DIARIO' },
@@ -70,7 +70,6 @@ const CATEGORIAS: Categoria[] = [
       { id: 'zi-wei', foto: '/fotos/zi-wei.webp', nombre: 'Zi Wei Dou Shu', subtitulo: 'Estrella Púrpura · China', descripcion: '12 palacios de vida. Explora el área que más te preocupa ahora.', ruta: '/zi-wei' },
       { id: 'tzolkin', foto: '/fotos/tzolkin.webp', nombre: 'Tzolkʼin', subtitulo: 'Calendario maya · Tradición viva', descripcion: 'Tu signo en el calendario sagrado maya de 260 días.', ruta: '/tzolkin' },
       { id: 'horoscopo-celtico', foto: '/fotos/horoscopo-celtico.webp', nombre: 'Horóscopo Celta', subtitulo: 'Los 13 árboles · Inspiración celta', descripcion: 'Cada fecha de nacimiento corresponde a un árbol sagrado celta.', ruta: '/horoscopo-celtico' },
-      { id: 'biorritmos', foto: '/fotos/biorritmos.webp', nombre: 'Biorritmos', subtitulo: 'Ciclos físico · emocional · mental · intuitivo', descripcion: 'Tus cuatro ciclos vitales de hoy y cómo trabajar con ellos.', ruta: '/biorritmos', etiqueta: 'DIARIO' },
     ]
   },
   {
@@ -102,8 +101,6 @@ const CATEGORIAS: Categoria[] = [
       { id: 'manifestacion', foto: '/fotos/manifestacion.webp', nombre: 'Diario de Manifestación', subtitulo: 'Gratitud · Intención · Reflexión', descripcion: 'Journaling guiado con IA conectado a la fase lunar y tu año personal.', ruta: '/manifestacion' },
       { id: 'vision-board', foto: '/fotos/vision-board.webp', nombre: 'Vision Board', subtitulo: '6 áreas de vida · IA activadora', descripcion: 'Define tus intenciones en 6 áreas y actívalas con IA y energía lunar.', ruta: '/vision-board' },
       { id: 'diario', foto: '/fotos/diario.webp', nombre: 'Diario Espiritual', subtitulo: 'Sueños · Gratitud · Sincronicidades', descripcion: 'Tu diario personal con contexto lunar y carta del día integrados.', ruta: '/diario' },
-      { id: 'mirror', foto: '/fotos/mirror.webp', nombre: 'Mirror Oracle', subtitulo: 'Autoconocimiento · Reflexión profunda', descripcion: 'Preguntas espejo que revelan tu sabiduría interior.', ruta: '/mirror' },
-      { id: 'rueda-vida', foto: '/fotos/rueda-vida.webp', nombre: 'Rueda de la Vida', subtitulo: '8 áreas · Evaluación · Coaching IA', descripcion: 'Evalúa 8 áreas de tu vida y recibe análisis y acciones concretas.', ruta: '/rueda-vida' },
       { id: 'palmisteria', foto: '/fotos/palmisteria.webp', nombre: 'Palmistería', subtitulo: 'Lectura de mano · Tradiciones del mundo', descripcion: 'Explora las líneas y montes de tu mano con interpretación IA.', ruta: '/palmisteria' },
     ]
   },

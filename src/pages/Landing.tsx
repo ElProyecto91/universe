@@ -89,6 +89,7 @@ const CREDITOS = [
   { nombre: 'Tove Liv', usuario: 'toveliv' },
   { nombre: 'Dilan NaGi', usuario: 'dilannagi' },
   { nombre: 'Joanna Kosinska', usuario: 'joannakosinska' },
+  { nombre: 'Brynja Magnusson', usuario: 'bmagnusson' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'
