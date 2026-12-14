@@ -167,6 +167,32 @@ Lima
 America/Lima
 Santiago
 America/Santiago
+# Tarot de Marsella: nombres tradicionales en francés (src/lib/marsella.ts)
+La Papesse
+L’Impératrice
+La Justice
+La Roue de Fortune
+La Force
+Tempérance
+La Maison Dieu
+L’Étoile
+La Lune
+Deux
+Trois
+Quatre
+Cinq
+Six
+Sept
+Huit
+Neuf
+Dix
+Valet
+Cavalier
+Reine
+Roi
+Coupes
+Épées
+Deniers
 Daniel Carmona
 Billy Pasco
 Prophsee Journals
