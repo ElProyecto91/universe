@@ -177,6 +177,8 @@ export default function Cristales() {
                   <img
                     src={CRISTALES_IMAGENES[key] || CRISTAL_FALLBACK}
                     alt={key}
+                    loading="lazy"
+                    decoding="async"
                     className="w-10 h-10 rounded-full flex-shrink-0 object-cover"
                     onError={e => { (e.target as HTMLImageElement).src = CRISTAL_FALLBACK }}
                   />

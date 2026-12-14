@@ -31,7 +31,7 @@ scripts/                         i18n.mjs (herramienta de traducción) e i18n-au
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, AvisoFalloIA, etc.
 public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
 public/portada/                  Fotos de la portada (Unsplash), recortadas y con un mismo tono. Los créditos van en Landing.tsx.
-assets-src/                      Originales en alta resolución (tarot y fondo). No se despliegan: la app usa public/.
+assets-src/                      Originales en alta resolución (tarot, fondo e imagenes/). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
 
@@ -52,6 +52,10 @@ assets-src/                      Originales en alta resolución (tarot y fondo).
 - Las claves viven solo en secretos de Supabase (Edge Functions) o variables de Vercel.
 - Las imágenes se sirven siempre desde `public/` (optimizadas), nunca desde servicios externos como
   Wikimedia o proxies de terceros: dejaron de cargar y dejaron la carta sin ilustración.
+- Las imágenes de `public/` son WebP del tamaño con que se pintan (con margen para pantallas de 3x). Un JPG de
+  1 MB para una miniatura de 100 px lo paga cada visitante. Para añadir una: déjala como JPG en su carpeta y
+  ejecuta `bash scripts/optimizar-imagenes.sh` (necesita ImageMagick; mueve el original a `assets-src/imagenes/`).
+  `og-image.jpg` se queda en JPG: las redes sociales no leen bien WebP.
 
 ## Idiomas (es, en, pt, fr, it, de)
 - El español escrito en el código **es la clave del diccionario**. `src/i18n/motor.ts` traduce el DOM (nodos de

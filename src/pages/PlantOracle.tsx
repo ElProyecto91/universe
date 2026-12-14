@@ -349,7 +349,7 @@ export default function PlantOracle() {
             <div className="bg-[#f5f0e8] rounded-3xl overflow-hidden border border-green-900/30">
               {!imgError ? (
                 <img
-                  src={`/plantas/${planta.id}.jpg`}
+                  src={`/plantas/${planta.id}.webp`}
                   alt={`${planta.nombre} — ilustración botánica Köhler 1887`}
                   className="w-full object-contain max-h-80"
                   onError={() => setImgError(true)}

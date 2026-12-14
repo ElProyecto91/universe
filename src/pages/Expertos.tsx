@@ -219,7 +219,7 @@ export default function Expertos() {
                 {/* Avatar */}
                 <div className="relative flex-shrink-0">
                   {experto.foto_url ? (
-                    <img src={experto.foto_url} alt={experto.nombre_artistico}
+                    <img src={experto.foto_url} alt={experto.nombre_artistico} loading="lazy" decoding="async"
                       className="w-16 h-16 rounded-full object-cover" />
                   ) : (
                     <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${AVATAR_COLORES[colorIndex]} flex items-center justify-center text-2xl font-bold text-white`}>
