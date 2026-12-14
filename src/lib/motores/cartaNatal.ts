@@ -1,5 +1,5 @@
-// Cálculos aproximados de carta natal sin API externa
-// Para cálculos precisos se necesitaría una API astronómica
+// Textos de interpretación de la carta natal (planetas y casas).
+// Las posiciones reales las calcula src/lib/cartaNatalReal.ts; aquí solo hay significados.
 
 export const PLANETAS_INFO: Record<string, {
   simbolo: string
@@ -83,46 +83,3 @@ export const CASAS_ASTROLOGICAS = [
   { numero: 11, nombre: 'Casa XI', area: 'Amistades · Comunidad · Sueños', rige: 'Acuario · Urano' },
   { numero: 12, nombre: 'Casa XII', area: 'Inconsciente · Karma · Vida oculta', rige: 'Piscis · Neptuno' },
 ]
-
-// Cálculo aproximado del signo de la luna basado en la fecha
-export function calcularSignoLunaAprox(fechaNacimiento: string): string {
-  const SIGNOS = ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis']
-  const fecha = new Date(fechaNacimiento)
-  const diasDesde2000 = Math.floor((fecha.getTime() - new Date('2000-01-01').getTime()) / (1000 * 60 * 60 * 24))
-  // Módulo siempre positivo: para fechas anteriores a 2000 el resto de % es negativo y
-  // SIGNOS[negativo] es undefined (la rueda natal se rompía con cualquier nacimiento < 2000)
-  if (!Number.isFinite(diasDesde2000)) return SIGNOS[0] // fecha no válida
-  const cicloLunar = ((diasDesde2000 % 354) + 354) % 354
-  const indice = Math.floor(cicloLunar / 29.5) % 12
-  return SIGNOS[indice]
-}
-
-// Desplazamiento determinista a partir de la fecha de nacimiento: la misma persona obtiene
-// siempre la misma carta (antes se usaba Math.random() y cambiaba en cada pintado).
-function desplazamiento(fechaNacimiento: string, opciones: number[]): number {
-  let h = 0
-  for (const c of fechaNacimiento) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return opciones[h % opciones.length]
-}
-
-export function calcularMercurioAprox(signoSolar: string, fechaNacimiento = ''): string {
-  const SIGNOS = ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis']
-  const idx = Math.max(0, SIGNOS.indexOf(signoSolar))
-  const offset = desplazamiento(fechaNacimiento, [-1, 1])
-  return SIGNOS[((idx + offset) + 12) % 12]
-}
-
-export function calcularVenusAprox(signoSolar: string, fechaNacimiento = ''): string {
-  const SIGNOS = ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis']
-  const idx = Math.max(0, SIGNOS.indexOf(signoSolar))
-  const offset = desplazamiento(fechaNacimiento + 'v', [-2, -1, 0, 1, 2])
-  return SIGNOS[((idx + offset) + 12) % 12]
-}
-
-export function calcularMarteAprox(fechaNacimiento: string): string {
-  const SIGNOS = ['Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo', 'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis']
-  const fecha = new Date(fechaNacimiento)
-  const diasDesde2000 = Math.floor((fecha.getTime() - new Date('2000-01-01').getTime()) / (1000 * 60 * 60 * 24))
-  if (!Number.isFinite(diasDesde2000)) return SIGNOS[0] // fecha no válida
-  return SIGNOS[Math.abs(diasDesde2000 % 687) % 12]
-}

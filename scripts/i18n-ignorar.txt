@@ -155,6 +155,8 @@ Madonna
 Dalai Lama
 Paul McCartney
 John Lennon
+{0} en {1} {2}°{3}{4}
+(retrógrado)
 Daniel Carmona
 Billy Pasco
 Prophsee Journals
