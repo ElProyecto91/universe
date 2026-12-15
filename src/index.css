@@ -31,3 +31,35 @@
 @media (prefers-reduced-motion: reduce) {
   .pagina-entrada { animation: none; }
 }
+
+/* Respiración guiada: fondo de caleidoscopio azul y morado que gira muy despacio. Dos capas de segmentos que giran en sentidos
+   contrarios sobre un fondo oscuro; la máscara los difumina hacia los bordes para que no compitan con la burbuja. */
+.caleidoscopio { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 42%, #1e1b4b 0%, #0d0015 72%); }
+.caleidoscopio::before,
+.caleidoscopio::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 25%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 25%, transparent 100%);
+}
+.caleidoscopio::before {
+  width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(56, 189, 248, 0.32) 0deg 10deg, rgba(124, 58, 237, 0.34) 10deg 20deg, rgba(30, 58, 138, 0.30) 20deg 30deg,
+    rgba(168, 85, 247, 0.32) 30deg 40deg, rgba(30, 58, 138, 0.30) 40deg 50deg, rgba(124, 58, 237, 0.34) 50deg 60deg);
+  animation: caleidoscopio-giro 120s linear infinite;
+}
+.caleidoscopio::after {
+  width: 110vmax; height: 110vmax; margin: -55vmax 0 0 -55vmax;
+  background: repeating-conic-gradient(from 7deg,
+    rgba(125, 211, 252, 0.22) 0deg 6deg, transparent 6deg 12deg, rgba(192, 132, 252, 0.24) 12deg 18deg, transparent 18deg 24deg);
+  mix-blend-mode: screen;
+  animation: caleidoscopio-giro 80s linear infinite reverse;
+}
+@keyframes caleidoscopio-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .caleidoscopio::before, .caleidoscopio::after { animation: none; }
+}
