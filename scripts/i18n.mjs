@@ -11,7 +11,7 @@
 //                                                 Añade al diccionario las traducciones (id <TAB> texto) del lote
 //   node scripts/i18n.mjs faltan <idioma> [area] Lista (hasta 200) cadenas sin traducir de ese idioma
 //   node scripts/i18n.mjs claves                 Escribe scripts/.i18n/claves.json con todo el texto extraído (lo usa la auditoría en navegador)
-//   node scripts/i18n.mjs comprobar              Valida los diccionarios (marcadores {n}, vacíos); sale con 1 si hay fallos
+//   node scripts/i18n.mjs comprobar              Valida los diccionarios (marcadores {n}, vacíos, traducciones que parecen de otra frase); sale con 1 si hay fallos
 //
 // Qué se extrae: el texto en español del código que se pinta (texto JSX, placeholder/title/aria-label/alt,
 // cadenas y plantillas). Las plantillas con partes variables se escriben con marcadores: «Hola {0}».
@@ -249,6 +249,17 @@ function faltan(idioma, area) {
   }
 }
 
+// Una traducción que en realidad es la de otra frase (pasó con 38 textos de la carta natal al fusionar un lote por posición):
+// la longitud se dispara o se hunde, o las cifras cambian a la vez que la longitud. Sin falsos positivos conocidos.
+const cifras = (t) => (t.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).sort().join('|')
+// Fragmentos de frases legales cortados a mitad de línea: en alemán el verbo se desplaza y la traducción queda muy corta a propósito.
+const FRAGMENTOS = new Set(['indemnizará y mantendrá indemne a', 'Los consultores registrados en'])
+function desalineada(es, d) {
+  if (es.length < 12 || FRAGMENTOS.has(es)) return false
+  const r = (d.length + 1) / (es.length + 1)
+  return r > 2.6 || r < 0.3 || (cifras(es) !== cifras(d) && (r > 1.8 || r < 0.55))
+}
+
 function comprobar() {
   let fallos = 0
   for (const idioma of IDIOMAS) for (const area of AREAS) {
@@ -256,6 +267,7 @@ function comprobar() {
     for (const [es, d] of Object.entries(dic)) {
       if (typeof d !== 'string' || !d.trim()) { console.error(`${idioma}/${area}: vacía «${es}»`); fallos++ }
       else if (marcadores(es) !== marcadores(d)) { console.error(`${idioma}/${area}: marcadores distintos «${es}» → «${d}»`); fallos++ }
+      else if (desalineada(es, d)) { console.error(`${idioma}/${area}: parece la traducción de otra frase «${es}» → «${d}»`); fallos++ }
       // Se admiten saltos de párrafo (\n\n) deliberados, p. ej. el saludo de la guía; no líneas sueltas ni tabuladores
       else if (/[\r\t]/.test(d) || /\n/.test(d.replace(/\n\n/g, ''))) { console.error(`${idioma}/${area}: salto de línea suelto o tabulador en «${es}»`); fallos++ }
     }
