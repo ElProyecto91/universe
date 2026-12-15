@@ -18,8 +18,10 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   `npx tsc -p tsconfig.app.json --noEmit | grep -c '^src/'` y compara el recuento antes y después.
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
-  `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion` y `hoy`. Cada una imprime PASS/FAIL y termina con
-  «TODO CORRECTO». Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
+  `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
+  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
+  `test-elemento` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
+  corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
 ## Estructura
@@ -102,6 +104,16 @@ assets-src/                      Originales en alta resolución (tarot, fondo e 
   se añade a `scripts/i18n-ignorar.txt` (una por línea) o se evita. `lote` acepta `--archivos` con la ruta como la
   muestra `estado` (`pages/X.tsx`), no `src/pages/X.tsx`. Genera el lote justo antes de cada `fusionar`: los id cambian
   si cambia el texto.
+- Más trampas, todas vividas: (1) una palabra suelta en mayúscula y sin tilde («Constancia», «Iniciativa»), un texto en ASCII sin
+  palabras comunes o una frase como «Piedra: {0}. Flor: {1}.» **no se detectan**: no aparecen en `estado` aunque no estén
+  traducidas, así que comprueba a mano que existen en el diccionario (los tests de cada herramienta lo hacen con todo lo que se
+  muestra); redacta con una palabra común («y», «mi») para que se detecten. (2) El diccionario se comparte por clave: «Rosa» y
+  «Violeta» ya eran colores, por eso las flores se llaman «Rosa de jardín» y «Violeta de olor»; busca la clave antes de usar un
+  nombre corto. (3) `t(es, vars)` no traduce las variables: pásalas con `traducir(x)`. Un `vars` de `seoPaginas` sí se traduce, así
+  que debe ser una clave del diccionario. (4) No metas CSS dentro de JSX (se escanearía como texto): va en `src/index.css`.
+  (5) `Compartir` traduce el título y el texto (párrafo a párrafo). (6) `comprobar` avisa de las traducciones que parecen la de otra
+  frase (longitud o cifras que no cuadran): pasó con 38 textos al fusionar un lote por posición, así que fusiona siempre por
+  identificador y revisa el aviso.
 - Auditoría antes de dar por buena una pantalla nueva: `npm run build` (con `VITE_SUPABASE_URL` y
   `VITE_SUPABASE_ANON_KEY` de prueba), `npx vite preview --port 4173`, y
   `node scripts/i18n.mjs claves && node scripts/i18n-auditar.mjs --url http://localhost:4173`
@@ -136,6 +148,26 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   todas en cada ciclo de 22 días y nunca la misma dos días seguidos), la afirmación y el número del día, según el signo. Es el gancho
   diario y cuesta lo mismo con una visita que con un millón: **no le añadas IA ni red**. La racha de días vive solo en `localStorage`
   (`semitua_hoy`) y nunca sale del dispositivo. Los accesos directos del icono de la app (`shortcuts` en `vite.config.ts`) apuntan a ella.
+- Más herramientas, todas con módulo puro en `src/lib/`, página con `PageLayout` y prueba propia en `scripts/`:
+  `estaciones.ts` (`/solsticios-equinoccios`: hora exacta de solsticios y equinoccios con cuenta atrás, por hemisferio; una página
+  por año), `eclipses.ts` (`/eclipses`: solares y lunares de 2026 a 2031 vistos desde una ciudad), `tresGrandes.ts`
+  (`/tus-tres-grandes`: Sol, Luna y, si se da la hora y la ciudad, Ascendente; 36 páginas), `caminoDeVida.ts` (`/camino-de-vida`:
+  numerología pitagórica con 11, 22 y 33 como maestros; mismo método que la lectura con IA de `/numerologia`),
+  `arcanoDeNacimiento.ts` (`/arcano-de-nacimiento`: arcano de la personalidad y del alma con la baraja Rider-Waite; ojo, el Mago y
+  la Sacerdotisa solo salen como arcano del alma), `retornoSaturno.ts` (`/retorno-de-saturno`: busca cada cruce de Saturno por su
+  posición natal; sin hora de nacimiento se toma el mediodía UTC), `calendarioLunar.ts` (`/calendario-lunar`: fase, iluminación y
+  signo de la Luna de cada día del mes en la zona horaria del dispositivo; no calcula la «Luna sin curso») y
+  `piedraDeNacimiento.ts` (`/piedra-de-nacimiento`: piedra, flor y color del mes de nacimiento según la lista moderna).
+- `respiracion.ts` + `sonidoRespiracion.ts` + `RespiracionGuiada.tsx` (`/respiracion-guiada`): burbuja que se agranda y se encoge con
+  contador y sonido suave (Web Audio sintetizado, solo se crea tras un gesto de la persona). Tres ritmos suaves (caja 4·4·4·4,
+  4-7-8, coherente 5·5) y un modo de retenciones largas (30 a 90 s). **Reglas de seguridad que no se negocian**: las retenciones
+  exigen leer el aviso y marcar la casilla, van siempre tras respiraciones lentas de 4 s (nunca hiperventilación), se cortan con
+  «Respirar ya» y solas si la app pasa a segundo plano, y el tiempo es un tope, no una meta. No uses el nombre «Wim Hof» ni prometas
+  efectos sobre la salud. La animación respeta «reducir movimiento» y la pantalla se mantiene encendida durante la sesión.
+- `testElemento.ts` + `TestElemento.tsx` (`/test-del-elemento`): ocho preguntas, cada una con los cuatro elementos exactamente una
+  vez y en orden cambiante, para que el test sea imparcial (la prueba recorre las 65 536 combinaciones: cada elemento sale
+  principal 16 384 veces). Si añades o cambias preguntas, mantén esa propiedad. Las respuestas no salen del dispositivo y solo se
+  guarda el último resultado (`testElementoResultado`).
 - Todo texto de estas herramientas es reflexión, nunca predicción. Las pruebas comprueban que no hay lenguaje de predicción.
 
 ## Recordatorio diario (push)
@@ -194,6 +226,10 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   persona nunca aparece la palabra «error» ni un detalle técnico.
 - La analítica solo se registra si hay consentimiento (`src/lib/consentimiento.ts`). `num_sesion` lo cuenta `src/lib/sesion.ts` (sesión nueva tras 30 min sin actividad); antes nada escribía el contador. No consultes
   servicios de terceros con la IP del visitante.
+- Una herramienta nueva sigue siempre estos pasos: módulo puro en `src/lib/` → página → ruta lazy en `App.tsx` → SEO (`seoPaginas.ts` o
+  `rutasDinamicas.ts`) → foto única + tarjeta en `Tradiciones.tsx` + crédito en `Landing.tsx` → traducciones → prueba en `scripts/` →
+  `npm run build` y sitemap → revisión en el navegador con un móvil emulado (es y al menos otro idioma, sin hosts externos ni errores
+  de consola). Una tarjeta con etiqueta `GRATIS` no puede tener su ruta en `RUTAS_PREMIUM` (lo comprueba `etiquetas-prueba.mjs`).
 - Páginas nuevas: se cargan con `cargaPerezosa` en `App.tsx`; si son públicas, añade su título y descripción a
   `src/lib/seoPaginas.ts` (una ruta) o a `src/lib/rutasDinamicas.ts` (una por ficha) y refresca el sitemap con
   `node scripts/prerender-seo.mjs --escribir-public` (después de `npm run build`; `public/sitemap.xml` se versiona).
