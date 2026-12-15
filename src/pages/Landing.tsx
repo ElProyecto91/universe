@@ -95,6 +95,7 @@ const CREDITOS = [
   { nombre: 'Pascal Debrunner', usuario: 'debrupas' },
   { nombre: 'Airis Noyer', usuario: 'airis_n' },
   { nombre: 'Kamran Abdullayev', usuario: 'thekamranzadeh' },
+  { nombre: 'Luke Stackpoole', usuario: 'withluke' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'

@@ -14,7 +14,8 @@ import { rutasTresGrandes } from './tresGrandes'
 import { rutasCamino } from './caminoDeVida'
 import { rutasArcano } from './arcanoDeNacimiento'
 import { rutasSaturno } from './retornoSaturno'
+import { rutasLunar } from './calendarioLunar'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno(), ...rutasLunar()]
 }
