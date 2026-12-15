@@ -42,6 +42,7 @@ export const PAGINAS: Record<string, Pagina> = {
   '/calendario-astral': { titulo: 'Calendario astral', descripcion: 'Fases de la luna, retrogradaciones, eclipses y cambios de signo del Sol de cada año, calculados con precisión astronómica.' },
   '/hoy': { titulo: 'Tu cielo de hoy: luna, Mercurio y carta', descripcion: 'La fase de la Luna, si Mercurio está retrógrado, tu carta del tarot, tu afirmación y el número del día. Gratis, en tu navegador y distinto cada día.' },
   '/mercurio-retrogrado': { titulo: '¿Está Mercurio retrógrado hoy?', descripcion: 'Descubre si Mercurio está retrógrado hoy, cuándo empieza y termina cada periodo y qué es en realidad.' },
+  '/respiracion-guiada': { titulo: 'Respiración guiada con burbuja: caja, 4-7-8 y coherente', descripcion: 'Ejercicios de respiración guiada con una burbuja que se expande y se contrae: respiración en caja, 4-7-8 y coherente, con sonido suave. Gratis y sin cuenta.' },
   '/horas-planetarias': { titulo: 'Horas planetarias de hoy', descripcion: 'Qué planeta rige la hora actual y cada una de las 24 horas del día, calculadas con el amanecer y el atardecer de tu ciudad.' },
   '/tarot-si-o-no': { titulo: 'Tarot Sí o No gratis', descripcion: 'Saca una carta y descubre si la tradición del tarot la lee como un sí, un no o un quizá, con una pregunta para reflexionar sobre tu decisión.' },
   '/pendulo-si-o-no': { titulo: 'Péndulo digital: sí o no', descripcion: 'Consulta el péndulo digital: se balancea para decirte sí, no o quizá, y te invita a notar cómo reaccionas ante la respuesta.' },
