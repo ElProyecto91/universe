@@ -87,6 +87,7 @@ const Eclipses = cargaPerezosa(() => import('./pages/Eclipses'))
 const TresGrandes = cargaPerezosa(() => import('./pages/TresGrandes'))
 const CaminoDeVida = cargaPerezosa(() => import('./pages/CaminoDeVida'))
 const ArcanoDeNacimiento = cargaPerezosa(() => import('./pages/ArcanoDeNacimiento'))
+const RetornoDeSaturno = cargaPerezosa(() => import('./pages/RetornoDeSaturno'))
 const HorasPlanetarias = cargaPerezosa(() => import('./pages/HorasPlanetarias'))
 const HoroscopoChino = cargaPerezosa(() => import('./pages/HoroscopoChino'))
 const CompatibilidadSignos = cargaPerezosa(() => import('./pages/CompatibilidadSignos'))
@@ -204,6 +205,8 @@ export default function App() {
             <Route path="/camino-de-vida/:slug" element={<CaminoDeVida />} />
             <Route path="/arcano-de-nacimiento" element={<ArcanoDeNacimiento />} />
             <Route path="/arcano-de-nacimiento/:slug" element={<ArcanoDeNacimiento />} />
+            <Route path="/retorno-de-saturno" element={<RetornoDeSaturno />} />
+            <Route path="/retorno-de-saturno/:slug" element={<RetornoDeSaturno />} />
             <Route path="/horas-planetarias" element={<HorasPlanetarias />} />
             <Route path="/horoscopo-chino" element={<HoroscopoChino />} />
             <Route path="/horoscopo-chino/:animal" element={<HoroscopoChino />} />
