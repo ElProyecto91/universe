@@ -11,7 +11,8 @@ import { rutasMarsella } from './marsella'
 import { rutasEstaciones } from './estaciones'
 import { rutasEclipses } from './eclipses'
 import { rutasTresGrandes } from './tresGrandes'
+import { rutasCamino } from './caminoDeVida'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino()]
 }
