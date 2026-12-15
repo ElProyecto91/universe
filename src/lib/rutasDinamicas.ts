@@ -10,7 +10,8 @@ import { rutasSignos } from './compatibilidadSignos'
 import { rutasMarsella } from './marsella'
 import { rutasEstaciones } from './estaciones'
 import { rutasEclipses } from './eclipses'
+import { rutasTresGrandes } from './tresGrandes'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes()]
 }
