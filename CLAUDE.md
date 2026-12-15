@@ -17,7 +17,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
 - `tsc` no forma parte del build y hay errores de tipos anteriores. No añadas errores nuevos:
   `npx tsc -p tsconfig.app.json --noEmit | grep -c '^src/'` y compara el recuento antes y después.
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
-  con `efemerides`, `calendario-astral`, `carta-natal`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
+  con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
   `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
@@ -43,7 +43,7 @@ scripts/                         i18n.mjs (herramienta de traducción) e i18n-au
 src/components/                  PageLayout, TextoIA, Paywall, DisclaimerIA, Valoracion, AvisoFalloIA, etc.
 public/tarot/m/                  Cartas del tarot (78) en WebP de 400 px; public/fondo-estrellas.webp es el fondo.
 public/marsella/                 Tarot de Marsella: 78 cartas (360 px), `p/` miniaturas (180 px) y dorso. Créditos en la página.
-public/ciudades/                 Ciudades del buscador de lugar de nacimiento, un JSON por inicial (GeoNames).
+public/ciudades/                 Lugares del buscador (ciudades, pueblos y aldeas), un JSON por las primeras letras del nombre (GeoNames).
 public/push-sw.js                Aviso push del service worker (se carga con `workbox.importScripts` en vite.config.ts).
 public/portada/                  Fotos de la portada (Unsplash), recortadas y con un mismo tono. Los créditos van en Landing.tsx.
 public/fotos/                    Fotos por herramienta (Unsplash), 4:5, 520×650 WebP y con el mismo tono. Créditos en Landing.tsx.
@@ -127,9 +127,17 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
 - `calendarioAstral.ts`: fases lunares, retrogradaciones, eclipses e ingresos del Sol de un año (`/calendario-astral`,
   `/mercurio-retrogrado`).
 - `cartaNatalReal.ts` + `ciudades.ts`: ascendente, medio cielo, casas Placidus y aspectos. Límites conocidos: por encima de
-  ~66° de latitud usa signo completo; nodo lunar medio; sin Quirón ni Lilith. `ciudades.ts` lee `public/ciudades/<inicial>.json`,
-  que genera `scripts/ciudades-generar.mjs` a partir de GeoNames (CC BY 4.0, ciudades de ≥5000 habitantes). **La atribución
-  a GeoNames debe seguir visible** en `CartaNatal.tsx` y `HorasPlanetarias.tsx`.
+  ~66° de latitud usa signo completo; nodo lunar medio; sin Quirón ni Lilith.
+- Lugares (`ciudades.ts`, `SelectorCiudad.tsx`, `ListaLugares.tsx`, `useBuscarCiudades.ts`): ~196 000 nombres de todo el mundo, desde
+  500 habitantes (GeoNames «cities500», CC BY 4.0), con el huso horario propio de GeoNames. `scripts/ciudades-generar.mjs` los
+  reparte en `public/ciudades/<letras>.json` (dos letras; si un fichero pasa de 200 KB se parte en tres o cuatro y el de menos
+  letras solo guarda lo grande, con `d`). Los nombres repetidos dentro de un país llevan «cerca de» (la ciudad grande más próxima).
+  Se busca por prefijo, sin tildes, y admite «pueblo, país». Los nombres en otros idiomas salen de la lista `ALIAS` del generador
+  (a mano: los nombres alternativos de GeoNames traen transliteraciones y códigos de aeropuerto). Lo que no está (aldeas de
+  menos de 500 habitantes) se resuelve con el pueblo más cercano o con las coordenadas a mano. **Todas las pantallas usan
+  `SelectorCiudad`** (Carta Natal usa la misma lista con su formulario): no vuelvas a escribir un buscador propio. **La atribución a
+  GeoNames debe seguir visible** (`SelectorCiudad.tsx` y `CartaNatal.tsx`; la comprueba `ciudades-prueba.mjs`). Regenerar:
+  `npm install --no-save cities-500-structured@1.0.1 && node scripts/ciudades-generar.mjs`.
 - `horasPlanetarias.ts`: amanecer y atardecer reales del lugar elegido. Se elige una ciudad, no la ubicación del dispositivo:
   la cabecera `Permissions-Policy` de `vercel.json` bloquea `geolocation`.
 - `calendarioChino.ts` + `horoscopoChino.ts`: el año nuevo lunar se calcula (no es el 1 de enero) y se verifica contra

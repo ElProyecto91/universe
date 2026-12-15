@@ -1,45 +1,57 @@
 #!/usr/bin/env node
 // scripts/ciudades-generar.mjs
 // ============================================================
-// Genera public/ciudades/<letra>.json: las ciudades del mundo (≥ 5 000 habitantes, más las capitales),
-// con coordenadas y huso horario, partidas por la inicial para que el buscador de la Carta Natal descargue
-// solo el trozo que necesita (≈ 30 KB comprimidos) y nunca consulte un servicio externo.
+// Genera public/ciudades/<letras>.json: las localidades del mundo (ciudades, pueblos y aldeas desde 500 habitantes, más las
+// cabeceras de municipio aunque sean menores), con coordenadas y huso horario, partidas por las primeras letras del nombre
+// para que el buscador descargue solo el trozo que necesita (de unos pocos KB a ≈ 70 KB comprimidos) y nunca consulte un
+// servicio externo.
 //
-// Datos: GeoNames (https://www.geonames.org), licencia CC BY 4.0 → hay que citarlos (la pantalla lo hace).
-// Husos: `tz-lookup` (CC0). Los datos de GeoNames llegan a través del paquete `all-the-cities`.
+// Datos: GeoNames «cities500» (https://www.geonames.org), licencia CC BY 4.0 → hay que citarlos (la pantalla lo hace).
+// El huso horario de cada lugar es el que trae GeoNames (zona IANA propia del lugar, también para fechas antiguas).
 //
-// Regenerar (solo hace falta si cambia la lista de nombres alternativos o el umbral de población):
-//   npm install --no-save all-the-cities@3.1.0 tz-lookup@6.1.25
+// Regenerar (solo hace falta si cambia la lista de nombres alternativos o los criterios):
+//   npm install --no-save cities-500-structured@1.0.1      (solo se usa su fichero cities500.txt)
 //   node scripts/ciudades-generar.mjs
-// Ninguno de los dos paquetes es dependencia del proyecto: el resultado se guarda en public/ciudades/.
+// El paquete no es dependencia del proyecto: el resultado se guarda en public/ciudades/.
 //
-// Formato de cada fichero:  { "z": ["Europe/Madrid", …], "c": [[nombre, país ISO, latitud, longitud, índice en z, miles de habitantes], …] }
-// Dentro de cada fichero las ciudades van ordenadas de mayor a menor población.
+// Formato de cada fichero:  { "z": ["Europe/Madrid", …], "c": [[nombre, país ISO, latitud, longitud, índice en z, miles de habitantes, cerca?], …], "d": 3? }
+// · «cerca» solo aparece cuando hay otra localidad con el mismo nombre en el mismo país: es la ciudad grande más próxima
+//   (≥ 50 000 habitantes) y sirve para distinguirlas en la lista («Cerca de Guadalajara»).
+// · Dentro de cada fichero las localidades van ordenadas de mayor a menor población.
+// · Los ficheros que serían demasiado grandes (sa.json) se parten por la letra siguiente: sa.json conserva solo las
+//   localidades de ≥ 20 000 habitantes y lleva «d»: 3 (hay que buscar con tres letras), y el resto está en san.json,
+//   sal.json…, que sí traen todas las de ese nombre y pueden partirse a su vez («d»: 4, sant.json…) hasta cuatro letras.
 // ============================================================
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
-const require = createRequire(import.meta.url)
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SALIDA = path.join(RAIZ, 'public', 'ciudades')
-const MIN_POBLACION = 5000
+const ORIGEN = path.join(RAIZ, 'node_modules', 'cities-500-structured', 'dist', 'cities500.txt')
+const MIN_PPLX = 5000 // los «barrios» (PPLX) solo si son grandes: el resto es ruido («Poblacion», «Brgy. …»)
+const MIN_REFERENCIA = 50000 // población de la ciudad que se cita en «cerca de»
+const MAX_FICHERO = 200 * 1024 // por encima, el fichero de dos letras se parte en ficheros de tres
+const MIN_CABECERA = 20000 // lo que se queda en un fichero de dos letras partido
+const EXCLUIDAS = new Set(['PPLQ', 'PPLW', 'PPLH', 'PPLCH']) // abandonadas, destruidas o históricas
 
-let todas, zona
-try {
-  todas = require('all-the-cities')
-  zona = require('tz-lookup')
-} catch {
-  console.error('Faltan paquetes. Ejecuta antes:\n  npm install --no-save all-the-cities@3.1.0 tz-lookup@6.1.25')
+if (!fs.existsSync(ORIGEN)) {
+  console.error('Falta el paquete. Ejecuta antes:\n  npm install --no-save cities-500-structured@1.0.1')
   process.exit(1)
 }
+// Columnas de GeoNames: 0 id, 1 nombre, 2 nombre ASCII, 3 nombres alternativos, 4 latitud, 5 longitud, 6 clase, 7 código,
+// 8 país, 14 población, 17 huso horario
+const todas = fs.readFileSync(ORIGEN, 'utf8').split('\n').filter(Boolean).map(l => {
+  const c = l.split('\t')
+  return { name: c[1], alt: c[3] ? c[3].split(',') : [], lat: Number(c[4]), lon: Number(c[5]), featureCode: c[7], country: c[8], population: Number(c[14]) || 0, zona: c[17] }
+})
 
 // Misma normalización que src/lib/ciudades.ts (si cambias una, cambia la otra)
-const normalizar = s => s.toLowerCase().replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ł/g, 'l')
+const normalizar = s => s.toLowerCase().replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ł/g, 'l').replace(/ı/g, 'i').replace(/ð/g, 'd').replace(/þ/g, 'th')
   .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim()
-const inicial = s => { const c = normalizar(s)[0] ?? '_'; return /[a-z]/.test(c) ? c : '_' }
+// Fichero de un nombre: sus dos (o tres) primeras letras (a-z; cualquier otro carácter, incluido el espacio, es «_»)
+const clave = (s, longitud = 2) => { const n = normalizar(s); return Array.from({ length: longitud }, (_, i) => (n[i] && /[a-z]/.test(n[i]) ? n[i] : '_')).join('') }
 
 // GeoNames trae los nombres locales o en inglés («Rome», «Mexico City», «Cologne»). Quien nace en Roma busca
 // «Roma»; aquí van los nombres tradicionales en español, portugués, francés, italiano y alemán de las ciudades
@@ -113,49 +125,138 @@ const ALIAS = [
   ['Palma', 'ES', ['Palma de Mallorca']],
   ['Gasteiz / Vitoria', 'ES', ['Vitoria', 'Vitoria-Gasteiz']],
   ['Castelló de la Plana', 'ES', ['Castellón de la Plana', 'Castellón']],
+  ['Porto', 'PT', ['Oporto']],
+  ['Havana', 'CU', ['La Habana', 'Havane', "L'Avana", 'Havanna']],
+  ['Panama City', 'PA', ['Ciudad de Panamá', 'Cidade do Panamá', 'Panamá', 'Panama']],
+  ['Guatemala City', 'GT', ['Ciudad de Guatemala', 'Cidade da Guatemala', 'Guatemala', 'Guatemala-Stadt']],
+  ['Mecca', 'SA', ['La Meca', 'Meca', 'La Mecque', 'La Mecca', 'Mekka']],
+  ['Riyadh', 'SA', ['Riad', 'Riade', 'Riyad', 'Riad']],
+  ['Jeddah', 'SA', ['Yeda', 'Djeddah', 'Gedda', 'Dschidda']],
+  ['Jakarta', 'ID', ['Yakarta', 'Jacarta', 'Djakarta', 'Giacarta']],
+  ['Pyongyang', 'KP', ['Pionyang', 'Pyongyang', 'Pyongyang']],
+  ['Alexandria', 'EG', ['Alejandría', 'Alexandria', 'Alexandrie', 'Alessandria d’Egitto', 'Alexandrien']],
+  ['Algiers', 'DZ', ['Argel', 'Argel', 'Alger', 'Algeri', 'Algier']],
+  ['Tunis', 'TN', ['Túnez', 'Tunes', 'Tunisi']],
+  ['Tangier', 'MA', ['Tánger', 'Tânger', 'Tanger', 'Tangeri']],
+  ['Marrakesh', 'MA', ['Marrakech', 'Marraquexe', 'Marrakesch']],
+  ['Addis Ababa', 'ET', ['Adís Abeba', 'Adis Abeba', 'Adis Abeba', 'Addis-Abeba']],
+  ['Johannesburg', 'ZA', ['Johannesburgo', 'Joanesburgo', 'Johannesbourg']],
+  ['Kolkata', 'IN', ['Calcuta', 'Calcutá', 'Calcutta', 'Kalkutta']],
+  ['Chennai', 'IN', ['Madrás', 'Madras']],
+  ['Kathmandu', 'NP', ['Katmandú', 'Catmandu', 'Katmandou', 'Katmandu']],
+  ['Kyoto', 'JP', ['Kioto', 'Quioto', 'Kyōto']],
+  ['Odesa', 'UA', ['Odessa', 'Odesa']],
+  ['Thessaloníki', 'GR', ['Tesalónica', 'Salónica', 'Salonique', 'Salonicco', 'Thessaloniki']],
+  ['Bern', 'CH', ['Berna', 'Berne', 'Bern']],
+  ['Rotterdam', 'NL', ['Róterdam', 'Roterdão', 'Rotterdam']],
+  ['Reykjavík', 'IS', ['Reikiavik', 'Reykjavik', 'Reiquiavique', 'Reykjavik']],
 ]
 
-const zonas = new Map() // por fichero
 const ficheros = new Map()
-function anadir(nombre, pais, lat, lon, zonaIana, miles) {
-  const letra = inicial(nombre)
-  if (!ficheros.has(letra)) ficheros.set(letra, { z: [], c: [], idx: new Map() })
-  const f = ficheros.get(letra)
-  if (!f.idx.has(zonaIana)) { f.idx.set(zonaIana, f.z.length); f.z.push(zonaIana) }
-  f.c.push([nombre, pais, lat, lon, f.idx.get(zonaIana), miles])
+const filas = []
+// `cerca` solo se rellena para los nombres repetidos dentro de un país
+function anadir(nombre, pais, lat, lon, zonaIana, habitantes, cerca, alias = false) {
+  // Miles de habitantes: entero a partir de 10 000 y con un decimal por debajo (que un pueblo de 1 200 no figure como 1)
+  const miles = habitantes >= 10000 ? Math.round(habitantes / 1000) : Math.round(habitantes / 100) / 10
+  const fila = [nombre, pais, lat, lon, zonaIana, miles]
+  if (cerca) fila.push(cerca)
+  filas.push({ fila, habitantes, alias, norm: normalizar(nombre) })
 }
 
 const r3 = n => Math.round(n * 1000) / 1000
-const validas = todas.filter(c => (c.population >= MIN_POBLACION || c.featureCode === 'PPLC') && c.loc?.coordinates && !/,/.test(c.name))
-const porClave = new Map(validas.map(c => [`${c.country}|${c.name}`, c]))
+const nombreDe = c => c.name
+const validas = todas.filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lon) && c.zona && !EXCLUIDAS.has(c.featureCode)
+  && (c.featureCode !== 'PPLX' || c.population >= MIN_PPLX)
+  && !/,/.test(nombreDe(c)))
+const porClave = new Map(validas.map(c => [`${c.country}|${nombreDe(c)}`, c]))
 const aliasUsados = new Set()
-let sinHuso = 0
 
+// Ciudades de referencia para «cerca de», por país
+const referencias = new Map()
 for (const c of validas) {
-  const [lon, lat] = c.loc.coordinates
-  let z
-  try { z = zona(lat, lon) } catch { sinHuso++; continue }
-  anadir(c.name, c.country, r3(lat), r3(lon), z, Math.round(c.population / 1000))
+  if (c.population < MIN_REFERENCIA && c.featureCode !== 'PPLC') continue
+  if (!referencias.has(c.country)) referencias.set(c.country, [])
+  referencias.get(c.country).push(c)
 }
+const repetidos = new Map()
+const mayorDelNombre = new Map() // la localidad más poblada de cada nombre repetido: si es una ciudad grande, va sin «cerca de»
+for (const c of validas) {
+  const k = `${c.country}|${normalizar(nombreDe(c))}`
+  repetidos.set(k, (repetidos.get(k) ?? 0) + 1)
+  if (!mayorDelNombre.has(k) || c.population > mayorDelNombre.get(k).population) mayorDelNombre.set(k, c)
+}
+function ciudadCercana(c) {
+  const kx = Math.cos(c.lat * Math.PI / 180)
+  let mejor = null, d2 = Infinity
+  for (const r of referencias.get(c.country) ?? []) {
+    if (r === c) continue
+    const d = (r.lat - c.lat) ** 2 + ((r.lon - c.lon) * kx) ** 2
+    if (d < d2) { d2 = d; mejor = r }
+  }
+  return mejor ? nombreDe(mejor) : null
+}
+
+let conCerca = 0
+for (const c of validas) {
+  const nombre = nombreDe(c)
+  const k = `${c.country}|${normalizar(nombre)}`
+  const principal = mayorDelNombre.get(k) === c && c.population >= MIN_REFERENCIA
+  const cerca = repetidos.get(k) > 1 && !principal ? ciudadCercana(c) : null
+  if (cerca) conCerca++
+  anadir(nombre, c.country, r3(c.lat), r3(c.lon), c.zona, c.population, cerca && cerca !== nombre ? cerca : null)
+}
+
 for (const [base, pais, alias] of ALIAS) {
   const c = porClave.get(`${pais}|${base}`)
   if (!c) { console.warn(`AVISO: no existe «${base}» (${pais}) para los alias ${alias.join(', ')}`); continue }
-  const [lon, lat] = c.loc.coordinates
-  const z = zona(lat, lon)
   for (const a of alias) {
-    if (a === base || aliasUsados.has(`${pais}|${a}`)) continue
+    if (a === base || aliasUsados.has(`${pais}|${a}`) || filas.some(f => f.fila[1] === pais && f.norm === normalizar(a) && f.fila[2] === r3(c.lat) && f.fila[3] === r3(c.lon))) continue
     aliasUsados.add(`${pais}|${a}`)
-    anadir(a, pais, r3(lat), r3(lon), z, Math.round(c.population / 1000))
+    anadir(a, pais, r3(c.lat), r3(c.lon), c.zona, c.population, null, true)
   }
+}
+
+// ── Reparto en ficheros ──
+function repartir(lista, longitud) {
+  const grupos = new Map()
+  for (const f of lista) {
+    const k = clave(f.fila[0], longitud)
+    if (!grupos.has(k)) grupos.set(k, [])
+    grupos.get(k).push(f)
+  }
+  return grupos
+}
+function serializar(lista, extra = {}) {
+  // A igual población, primero los nombres oficiales y después los alias (el buscador muestra un solo nombre por lugar)
+  lista.sort((a, b) => b.habitantes - a.habitantes || Number(a.alias) - Number(b.alias) || a.fila[0].localeCompare(b.fila[0]))
+  const z = [], idx = new Map()
+  const c = lista.map(({ fila }) => {
+    const zona = fila[4]
+    if (!idx.has(zona)) { idx.set(zona, z.length); z.push(zona) }
+    return [...fila.slice(0, 4), idx.get(zona), ...fila.slice(5)]
+  })
+  return JSON.stringify({ z, c, ...extra })
 }
 
 fs.rmSync(SALIDA, { recursive: true, force: true })
 fs.mkdirSync(SALIDA, { recursive: true })
-let total = 0, bytes = 0
-for (const [letra, f] of [...ficheros.entries()].sort()) {
-  f.c.sort((a, b) => b[5] - a[5] || a[0].localeCompare(b[0]))
-  const texto = JSON.stringify({ z: f.z, c: f.c })
-  fs.writeFileSync(path.join(SALIDA, `${letra}.json`), texto)
-  total += f.c.length; bytes += texto.length
+let total = 0, bytes = 0, partidos = 0, nFicheros = 0, mayor = ['', 0]
+const escribir = (k, texto) => {
+  fs.writeFileSync(path.join(SALIDA, `${k}.json`), texto)
+  bytes += texto.length; nFicheros++
+  if (texto.length > mayor[1]) mayor = [k, texto.length]
 }
-console.log(`${total} nombres de ciudad en ${ficheros.size} ficheros, ${(bytes / 1024 / 1024).toFixed(2)} MB (sin comprimir). Sin huso: ${sinHuso}.`)
+// Un fichero demasiado grande se parte por la letra siguiente (hasta cuatro letras): conserva las localidades grandes y
+// «d» dice con cuántas letras hay que buscar el resto
+function guardar(k, lista, longitud) {
+  const texto = serializar(lista)
+  if (texto.length <= MAX_FICHERO || longitud >= 4) return escribir(k, texto)
+  partidos++
+  escribir(k, serializar(lista.filter(f => f.habitantes >= MIN_CABECERA), { d: longitud + 1 }))
+  for (const [k2, l2] of [...repartir(lista, longitud + 1).entries()].sort()) guardar(k2, l2, longitud + 1)
+}
+for (const [k, lista] of [...repartir(filas, 2).entries()].sort()) {
+  total += lista.length
+  guardar(k, lista, 2)
+}
+console.log(`${total} nombres en ${nFicheros} ficheros (${partidos} partidos en más letras), ${(bytes / 1024 / 1024).toFixed(2)} MB sin comprimir; el mayor es ${mayor[0]}.json con ${(mayor[1] / 1024).toFixed(0)} KB. Con «cerca de»: ${conCerca}.`)

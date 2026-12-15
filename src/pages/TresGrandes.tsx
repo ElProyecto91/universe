@@ -276,7 +276,6 @@ export default function TresGrandes() {
             <div className="flex flex-col gap-1.5">
               <span className="text-purple-300 text-xs tracking-widest uppercase">Lugar de nacimiento</span>
               <SelectorCiudad lugar={ciudad} onElegir={setCiudad} />
-              <p className="text-white/50 text-xs">Ciudades: GeoNames (CC BY 4.0)</p>
             </div>
           )}
         </div>

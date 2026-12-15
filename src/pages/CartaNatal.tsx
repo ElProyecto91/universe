@@ -25,7 +25,9 @@ import { SIGNOS, retornoSolar } from '../lib/efemerides'
 import {
   ASPECTOS, ELEMENTOS, MODALIDADES, calcularCarta, transitosSobre, type Aspecto, type CartaCalculada, type IdPunto, type PuntoNatal,
 } from '../lib/cartaNatalReal'
-import { buscarCiudades, leerGrados, nombrePais, zonaValida, type Ciudad } from '../lib/ciudades'
+import { etiquetaCiudad, leerGrados, zonaValida, type Ciudad } from '../lib/ciudades'
+import { useBuscarCiudades } from '../hooks/useBuscarCiudades'
+import ListaLugares from '../components/ListaLugares'
 import { CASAS_ASTROLOGICAS, PLANETAS_INFO } from '../lib/motores/cartaNatal'
 
 const HERRAMIENTA = 'carta-natal'
@@ -142,8 +144,6 @@ export default function CartaNatal() {
   const [sinHora, setSinHora] = useState(guardado?.sinHora ?? false)
   const [consulta, setConsulta] = useState(guardado?.ciudad ? guardado.ciudad.nombre : '')
   const [ciudad, setCiudad] = useState<Ciudad | null>(guardado?.ciudad ?? null)
-  const [sugerencias, setSugerencias] = useState<Ciudad[]>([])
-  const [listaNoCargo, setListaNoCargo] = useState(false)
   const [manual, setManual] = useState(!!guardado?.manual)
   const [latTxt, setLatTxt] = useState(guardado?.manual?.latitud ?? '')
   const [lonTxt, setLonTxt] = useState(guardado?.manual?.longitud ?? '')
@@ -167,15 +167,7 @@ export default function CartaNatal() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userPlan.cargando])
 
-  // Búsqueda de ciudades con un pequeño retardo para no cargar listas a cada tecla
-  useEffect(() => {
-    if (manual || (ciudad && consulta === ciudad.nombre)) { setSugerencias([]); return }
-    const espera = setTimeout(async () => {
-      const r = await buscarCiudades(consulta)
-      if (r === null) { setListaNoCargo(true); setSugerencias([]) } else { setListaNoCargo(false); setSugerencias(r) }
-    }, 160)
-    return () => clearTimeout(espera)
-  }, [consulta, ciudad, manual])
+  const { sugerencias, listaNoCargo } = useBuscarCiudades(consulta, !(manual || (ciudad && consulta === ciudad.nombre)))
 
   const zonasConocidas = useMemo(() => {
     try { return (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [] } catch { return [] }
@@ -229,7 +221,7 @@ export default function CartaNatal() {
 
   const fmtFecha = (iso: string) => new Intl.DateTimeFormat(localeActual(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
   const resumenCarta = carta
-    ? `${fmtFecha(carta.datos.fecha)}${carta.horaConocida ? ` · ${carta.datos.hora}` : ''} · ${manual ? `${carta.datos.latitud.toFixed(2)}°, ${carta.datos.longitud.toFixed(2)}°` : `${ciudad?.nombre ?? ''}, ${ciudad ? nombrePais(ciudad.pais, localeActual()) : ''}`}`
+    ? `${fmtFecha(carta.datos.fecha)}${carta.horaConocida ? ` · ${carta.datos.hora}` : ''} · ${manual ? `${carta.datos.latitud.toFixed(2)}°, ${carta.datos.longitud.toFixed(2)}°` : (ciudad ? etiquetaCiudad(ciudad, localeActual()) : '')}`
     : ''
 
   // ── Lectura de IA ──
@@ -331,25 +323,13 @@ export default function CartaNatal() {
                 <>
                   <input type="text" inputMode="search" autoComplete="off" value={consulta}
                     onChange={e => { setConsulta(e.target.value); setCiudad(null) }}
-                    placeholder="Escribe tu ciudad" className={campo} aria-label="Ciudad de nacimiento" />
-                  {sugerencias.length > 0 && (
-                    <ul className="bg-[#0d0015] border border-white/15 rounded-2xl overflow-hidden">
-                      {sugerencias.map((c, i) => (
-                        <li key={`${c.nombre}-${c.pais}-${i}`}>
-                          <button type="button" onClick={() => { setCiudad(c); setConsulta(c.nombre); setSugerencias([]) }}
-                            className="w-full text-left px-4 py-3 border-b border-white/10 last:border-b-0 active:bg-white/10">
-                            <span className="text-white text-sm block">{c.nombre}</span>
-                            <span className="text-white/50 text-xs">{nombrePais(c.pais, localeActual())} · {new Intl.NumberFormat(localeActual(), { notation: 'compact' }).format(c.miles * 1000)}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                    placeholder="Escribe tu ciudad o tu pueblo" className={campo} aria-label="Ciudad de nacimiento" />
+                  <ListaLugares lugares={sugerencias} onElegir={c => { setCiudad(c); setConsulta(c.nombre) }} />
                   {ciudad && (
-                    <p className="text-purple-300 text-xs">{ciudad.nombre}, {nombrePais(ciudad.pais, localeActual())} · {ciudad.zona}</p>
+                    <p className="text-purple-300 text-xs">{etiquetaCiudad(ciudad, localeActual())} · {ciudad.zona}</p>
                   )}
                   {!ciudad && consulta.trim().length >= 2 && sugerencias.length === 0 && !listaNoCargo && (
-                    <p className="text-white/50 text-xs">No encontramos esa ciudad. Prueba con otra ortografía, con la ciudad grande más cercana o escribe las coordenadas.</p>
+                    <p className="text-white/50 text-xs">No encontramos ese lugar. Prueba con otra ortografía, añade el país («Santa Cruz, Bolivia»), elige el pueblo más cercano (a pocos kilómetros, el ascendente casi no cambia) o escribe las coordenadas.</p>
                   )}
                   {listaNoCargo && <p className="text-white/50 text-xs">No se pudo cargar la lista de ciudades. Revisa la conexión o escribe las coordenadas.</p>}
                   <button type="button" onClick={() => setManual(true)} className="text-purple-300 text-sm underline self-start py-1">Escribir las coordenadas a mano</button>
