@@ -5,10 +5,17 @@
 // se cortó antes de terminar la frase
 // ============================================================
 
+import BotonVoz from './BotonVoz'
+
 interface TextoIAProps {
   texto: string
   className?: string
+  /** Sin botón «Escuchar» (por defecto lo lleva toda lectura de cierta longitud) */
+  sinVoz?: boolean
 }
+
+// Una frase suelta no necesita voz: el botón sale solo en lecturas de verdad
+const MIN_CARACTERES_VOZ = 200
 
 export function limpiarMarkdown(texto: string): string {
   return texto
@@ -41,13 +48,20 @@ function cerrarTexto(texto: string): string {
   return trimmed
 }
 
-export default function TextoIA({ texto, className = '' }: TextoIAProps) {
+export default function TextoIA({ texto, className = '', sinVoz = false }: TextoIAProps) {
   const limpio  = limpiarMarkdown(texto)
   const cerrado = cerrarTexto(limpio)
 
-  return (
+  const p = (
     <p className={`text-white text-sm leading-relaxed whitespace-pre-wrap ${className}`}>
       {cerrado}
     </p>
+  )
+  if (sinVoz || cerrado.length < MIN_CARACTERES_VOZ) return p
+  return (
+    <div>
+      {p}
+      <BotonVoz texto={cerrado} />
+    </div>
   )
 }
