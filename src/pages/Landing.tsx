@@ -90,6 +90,7 @@ const CREDITOS = [
   { nombre: 'Dilan NaGi', usuario: 'dilannagi' },
   { nombre: 'Joanna Kosinska', usuario: 'joannakosinska' },
   { nombre: 'Brynja Magnusson', usuario: 'bmagnusson' },
+  { nombre: 'Hulki Okan Tabak', usuario: 'hulkiokantabak' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'

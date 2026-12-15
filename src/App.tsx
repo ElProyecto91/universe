@@ -82,6 +82,7 @@ const FengShui = cargaPerezosa(() => import('./pages/FengShui'))
 const CalendarioAstral = cargaPerezosa(() => import('./pages/CalendarioAstral'))
 const MercurioRetrogrado = cargaPerezosa(() => import('./pages/MercurioRetrogrado'))
 const Hoy = cargaPerezosa(() => import('./pages/Hoy'))
+const SolsticiosEquinoccios = cargaPerezosa(() => import('./pages/SolsticiosEquinoccios'))
 const HorasPlanetarias = cargaPerezosa(() => import('./pages/HorasPlanetarias'))
 const HoroscopoChino = cargaPerezosa(() => import('./pages/HoroscopoChino'))
 const CompatibilidadSignos = cargaPerezosa(() => import('./pages/CompatibilidadSignos'))
@@ -189,6 +190,8 @@ export default function App() {
             <Route path="/calendario-astral" element={<CalendarioAstral />} />
             <Route path="/mercurio-retrogrado" element={<MercurioRetrogrado />} />
             <Route path="/hoy" element={<Hoy />} />
+            <Route path="/solsticios-equinoccios" element={<SolsticiosEquinoccios />} />
+            <Route path="/solsticios-equinoccios/:anio" element={<SolsticiosEquinoccios />} />
             <Route path="/horas-planetarias" element={<HorasPlanetarias />} />
             <Route path="/horoscopo-chino" element={<HoroscopoChino />} />
             <Route path="/horoscopo-chino/:animal" element={<HoroscopoChino />} />
