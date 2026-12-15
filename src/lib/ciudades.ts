@@ -1,72 +1,118 @@
 // src/lib/ciudades.ts
 // ============================================================
-// Semitua — Buscador de ciudades de nacimiento
+// Semitua — Buscador de lugares (ciudades, pueblos y aldeas)
 //
-// Los datos viven en public/ciudades/<inicial>.json (los genera scripts/ciudades-generar.mjs a partir de
-// GeoNames, CC BY 4.0). Cada fichero se descarga solo la primera vez que alguien escribe una ciudad con esa
-// inicial y se guarda en memoria. Nada se envía a terceros: ni la búsqueda ni el lugar de nacimiento.
+// Los datos viven en public/ciudades/<primeras letras>.json (los genera scripts/ciudades-generar.mjs a partir de
+// GeoNames, CC BY 4.0): unas 220 000 localidades de todo el mundo, desde 500 habitantes y las cabeceras de municipio.
+// Cada fichero se descarga solo la primera vez que alguien escribe un nombre que empieza por esas letras y se guarda
+// en memoria. Nada se envía a terceros: ni la búsqueda ni el lugar de nacimiento.
 // ============================================================
 
 export interface Ciudad {
   nombre: string
-  /** Código de país ISO 3166-1 alfa-2 */
+  /** Código de país ISO 3166-1 alfa-2 (vacío si el lugar son coordenadas escritas a mano) */
   pais: string
   latitud: number
   /** Positiva al este de Greenwich */
   longitud: number
   /** Zona IANA, p. ej. 'Europe/Madrid' */
   zona: string
-  /** Habitantes (aproximado, en miles) */
+  /** Habitantes (aproximado, en miles; con un decimal por debajo de 10 000) */
   miles: number
+  /** Ciudad grande más próxima: solo si hay otro lugar con el mismo nombre en el país (para distinguirlos) */
+  cerca?: string
 }
+
+type Fila = [string, string, number, number, number, number, string?]
 
 interface Fichero {
   z: string[]
-  c: [string, string, number, number, number, number][]
+  c: Fila[]
+  /** Si existe, este fichero solo trae las localidades grandes: con `d` letras o más hay que buscar en el fichero de esas letras */
+  d?: number
   /** Nombres ya normalizados, en el mismo orden que `c` (se calcula al cargar) */
   n?: string[]
 }
 
 /** Misma normalización que scripts/ciudades-generar.mjs: sin mayúsculas, tildes ni signos. */
 export function normalizarBusqueda(s: string): string {
-  return s.toLowerCase().replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ł/g, 'l')
+  return s.toLowerCase().replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ł/g, 'l').replace(/ı/g, 'i').replace(/ð/g, 'd').replace(/þ/g, 'th')
     .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim()
 }
 
-export function inicialDeFichero(normalizado: string): string {
-  const c = normalizado[0] ?? '_'
-  return /[a-z]/.test(c) ? c : '_'
+/** Fichero que guarda un nombre normalizado: sus dos (o más) primeras letras (a-z; lo demás, incluido el espacio, es «_»). */
+export function ficheroDeBusqueda(normalizado: string, letras = 2): string {
+  return Array.from({ length: letras }, (_, i) => (normalizado[i] && /[a-z]/.test(normalizado[i]) ? normalizado[i] : '_')).join('')
 }
 
 const cargados = new Map<string, Promise<Fichero | null>>()
 
-function cargarFichero(letra: string): Promise<Fichero | null> {
-  let p = cargados.get(letra)
+/** `null` solo si falla la red o el servidor; un par de letras sin ningún nombre da una lista vacía. */
+function cargarFichero(clave: string): Promise<Fichero | null> {
+  let p = cargados.get(clave)
   if (!p) {
-    p = fetch(`/ciudades/${letra}.json`)
-      .then(r => (r.ok ? (r.json() as Promise<Fichero>) : null))
-      .then(f => { if (f) f.n = f.c.map(x => normalizarBusqueda(x[0])); return f })
+    let guardar = true
+    p = fetch(`/ciudades/${clave}.json`)
+      .then(async r => {
+        if (r.status === 404) return { z: [], c: [], n: [] }
+        if (!r.ok) return null
+        // Si el servidor responde con la página de la aplicación en vez de un JSON, tampoco hay fichero
+        // (puede ser también el aviso de una red con portal de acceso: no se guarda, por si luego vuelve a funcionar)
+        if (!(r.headers.get('content-type') ?? '').includes('json')) { guardar = false; return { z: [], c: [], n: [] } }
+        const f = (await r.json()) as Fichero
+        f.n = f.c.map(x => normalizarBusqueda(x[0]))
+        return f
+      })
       .catch(() => null)
     // Un fallo de red no debe quedarse guardado: se reintenta en la siguiente búsqueda
-    p.then(f => { if (!f) cargados.delete(letra) })
-    cargados.set(letra, p)
+    p.then(f => { if (!f || !guardar) cargados.delete(clave) })
+    cargados.set(clave, p)
   }
   return p
 }
 
-/** Hasta `max` ciudades cuyo nombre empieza por lo escrito (las más pobladas primero). `null` si no se pudo cargar. */
-export async function buscarCiudades(texto: string, max = 8): Promise<Ciudad[] | null> {
-  const q = normalizarBusqueda(texto)
+/** Separa «Santa Cruz, Bolivia» en el nombre y el filtro de país (normalizado). */
+function partirConsulta(texto: string): { nombre: string; pais: string } {
+  const i = texto.indexOf(',')
+  if (i < 0) return { nombre: normalizarBusqueda(texto), pais: '' }
+  return { nombre: normalizarBusqueda(texto.slice(0, i)), pais: normalizarBusqueda(texto.slice(i + 1)) }
+}
+
+/**
+ * Hasta `max` lugares cuyo nombre empieza por lo escrito: primero el nombre exacto y luego los más poblados.
+ * Admite «pueblo, país» (o «pueblo, ES») para distinguir los que se llaman igual. `null` si no se pudo cargar la lista.
+ */
+export async function buscarCiudades(texto: string, max = 8, idioma = 'es'): Promise<Ciudad[] | null> {
+  const { nombre: q, pais } = partirConsulta(texto)
   if (q.length < 2) return []
-  const f = await cargarFichero(inicialDeFichero(q))
-  if (!f || !f.n) return null
-  const salida: Ciudad[] = []
-  for (let i = 0; i < f.c.length && salida.length < max; i++) {
-    if (!f.n[i].startsWith(q)) continue
-    const [nombre, pais, latitud, longitud, z, miles] = f.c[i]
-    salida.push({ nombre, pais, latitud, longitud, zona: f.z[z], miles })
+  let fich = await cargarFichero(ficheroDeBusqueda(q))
+  // Los ficheros muy grandes («sa») solo guardan lo grande y mandan a otro con más letras («san», «sant»)
+  while (fich && fich.d && q.length >= fich.d) fich = await cargarFichero(ficheroDeBusqueda(q, fich.d))
+  if (!fich || !fich.n) return null
+  const nombresPais = new Map<string, string>()
+  const coincidePais = (codigo: string) => {
+    if (!pais) return true
+    if (codigo.toLowerCase() === pais) return true
+    let n = nombresPais.get(codigo)
+    if (n === undefined) { n = normalizarBusqueda(nombrePais(codigo, idioma)); nombresPais.set(codigo, n) }
+    return n.startsWith(pais)
   }
-  return salida
+  const exactas: Ciudad[] = []
+  const otras: Ciudad[] = []
+  const vistos = new Set<string>() // un mismo lugar con varios nombres (Roma, Rome, Rom) se muestra una sola vez
+  for (let i = 0; i < fich.c.length && exactas.length < max; i++) {
+    const nombreNorm = fich.n![i]
+    if (!nombreNorm.startsWith(q)) continue
+    const [nom, cod, latitud, longitud, z, miles, cerca] = fich.c[i]
+    if (!coincidePais(cod)) continue
+    const lugarId = `${cod}|${latitud}|${longitud}`
+    if (vistos.has(lugarId)) continue
+    vistos.add(lugarId)
+    const c: Ciudad = { nombre: nom, pais: cod, latitud, longitud, zona: fich.z[z], miles, ...(cerca ? { cerca } : {}) }
+    if (nombreNorm === q) exactas.push(c)
+    else if (otras.length < max) otras.push(c)
+  }
+  return [...exactas, ...otras].slice(0, max)
 }
 
 /** Nombre del país en el idioma indicado (lo resuelve el propio navegador, sin tablas ni servicios). */
@@ -76,6 +122,17 @@ export function nombrePais(codigo: string, idioma: string): string {
   } catch {
     return codigo
   }
+}
+
+/** «Cercedilla, España»; si el lugar son coordenadas (sin país), solo el nombre. */
+export function etiquetaCiudad(c: Pick<Ciudad, 'nombre' | 'pais'>, idioma: string): string {
+  return c.pais ? `${c.nombre}, ${nombrePais(c.pais, idioma)}` : c.nombre
+}
+
+/** Un lugar escrito como coordenadas: sin nombre ni país (la pantalla muestra «40,42°, −3,70°»). */
+export function ciudadDeCoordenadas(latitud: number, longitud: number, zona: string): Ciudad {
+  const g = (n: number) => `${n.toFixed(2)}°`
+  return { nombre: `${g(latitud)}, ${g(longitud)}`, pais: '', latitud, longitud, zona, miles: 0 }
 }
 
 /** ¿Es una zona IANA que este navegador conoce? */

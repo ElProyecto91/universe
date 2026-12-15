@@ -12,7 +12,8 @@ import Compartir from '../components/Compartir'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
-import { buscarCiudades, nombrePais, zonaValida, type Ciudad } from '../lib/ciudades'
+import SelectorCiudad from '../components/SelectorCiudad'
+import { guardarCiudad, leerCiudadGuardada, type Ciudad } from '../lib/ciudades'
 import {
   ASOCIACION, GLIFO_PLANETA, ORDEN_CALDEO, diaPlanetario, fechaCivil, horaActual, sumarDias,
   type HoraPlanetaria, type Planeta,
@@ -20,34 +21,6 @@ import {
 
 const HERRAMIENTA = 'horas-planetarias'
 const CLAVE = 'lugarHoras'
-
-const campo = 'w-full bg-[#0d0015] border border-white/15 rounded-2xl text-white px-4 py-3 text-base placeholder:text-white/50 focus:outline-none focus:border-purple-500/60'
-
-// Ciudades de uso habitual para elegir con un toque (mismas coordenadas y zonas que el buscador)
-const RAPIDAS: Ciudad[] = [
-  { nombre: 'Madrid', pais: 'ES', latitud: 40.417, longitud: -3.703, zona: 'Europe/Madrid', miles: 3256 },
-  { nombre: 'Barcelona', pais: 'ES', latitud: 41.389, longitud: 2.159, zona: 'Europe/Madrid', miles: 1622 },
-  { nombre: 'Ciudad de México', pais: 'MX', latitud: 19.428, longitud: -99.128, zona: 'America/Mexico_City', miles: 12294 },
-  { nombre: 'Buenos Aires', pais: 'AR', latitud: -34.613, longitud: -58.377, zona: 'America/Argentina/Buenos_Aires', miles: 13076 },
-  { nombre: 'Bogotá', pais: 'CO', latitud: 4.61, longitud: -74.082, zona: 'America/Bogota', miles: 7674 },
-  { nombre: 'Lima', pais: 'PE', latitud: -12.043, longitud: -77.028, zona: 'America/Lima', miles: 7737 },
-  { nombre: 'Santiago', pais: 'CL', latitud: -33.457, longitud: -70.648, zona: 'America/Santiago', miles: 4837 },
-]
-
-function leerGuardado(): Ciudad | null {
-  try {
-    const c = JSON.parse(localStorage.getItem(CLAVE) ?? 'null') as Ciudad | null
-    if (c && typeof c.nombre === 'string' && typeof c.pais === 'string' && Math.abs(c.latitud) <= 90 && Math.abs(c.longitud) <= 180 && zonaValida(c.zona)) return c
-  } catch { /* sin almacenamiento: se pide el lugar cada vez */ }
-  return null
-}
-
-function guardar(c: Ciudad | null) {
-  try {
-    if (c) localStorage.setItem(CLAVE, JSON.stringify(c))
-    else localStorage.removeItem(CLAVE)
-  } catch { /* nada que hacer */ }
-}
 
 /** «1 h 12 min» o «23 min». */
 function duracion(ms: number): string {
@@ -60,11 +33,7 @@ export default function HorasPlanetarias() {
   const analytics = useAnalytics(HERRAMIENTA, userPlan.esPremium)
   const locale = localeActual()
 
-  const [lugar, setLugar] = useState<Ciudad | null>(leerGuardado)
-  const [editando, setEditando] = useState(false)
-  const [consulta, setConsulta] = useState('')
-  const [sugerencias, setSugerencias] = useState<Ciudad[]>([])
-  const [listaNoCargo, setListaNoCargo] = useState(false)
+  const [lugar, setLugar] = useState<Ciudad | null>(() => leerCiudadGuardada(CLAVE))
   const [ahora, setAhora] = useState(() => new Date())
   const [desplazamiento, setDesplazamiento] = useState(0) // días respecto de hoy
 
@@ -81,18 +50,8 @@ export default function HorasPlanetarias() {
     return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', alVolver) }
   }, [])
 
-  // Búsqueda con un pequeño retardo para no cargar listas a cada tecla
-  useEffect(() => {
-    if (!editando && lugar) { setSugerencias([]); return }
-    const espera = setTimeout(async () => {
-      const r = await buscarCiudades(consulta)
-      if (r === null) { setListaNoCargo(true); setSugerencias([]) } else { setListaNoCargo(false); setSugerencias(r) }
-    }, 160)
-    return () => clearTimeout(espera)
-  }, [consulta, editando, lugar])
-
   const elegir = (c: Ciudad) => {
-    setLugar(c); guardar(c); setEditando(false); setConsulta(''); setSugerencias([]); setDesplazamiento(0)
+    setLugar(c); guardarCiudad(CLAVE, c); setDesplazamiento(0)
   }
 
   const zona = lugar?.zona ?? 'UTC'
@@ -138,50 +97,9 @@ export default function HorasPlanetarias() {
         </div>
 
         {/* Lugar */}
-        {lugar && !editando ? (
-          <div className="bg-[#0d0015] border border-white/15 rounded-2xl px-4 py-3 flex items-center gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-purple-300 text-xs tracking-widest uppercase">Tu lugar</p>
-              <p className="text-white text-sm font-semibold truncate">{`${lugar.nombre}, ${nombrePais(lugar.pais, locale)}`}</p>
-              <p className="text-white/50 text-xs">{lugar.zona}</p>
-            </div>
-            <button type="button" onClick={() => { setEditando(true); setConsulta('') }} className="text-purple-300 text-sm underline py-2 pl-2">Cambiar</button>
-          </div>
-        ) : (
-          <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
-            <p className="text-purple-300 text-xs tracking-widest uppercase">Elige tu ciudad</p>
-            <input type="text" inputMode="search" autoComplete="off" value={consulta} onChange={e => setConsulta(e.target.value)}
-              placeholder="Escribe el nombre de tu ciudad" className={campo} aria-label="Ciudad" />
-            {sugerencias.length > 0 && (
-              <ul className="bg-[#0d0015] border border-white/15 rounded-2xl overflow-hidden">
-                {sugerencias.map((c, i) => (
-                  <li key={`${c.nombre}-${c.pais}-${i}`}>
-                    <button type="button" onClick={() => elegir(c)} className="w-full text-left px-4 py-3 border-b border-white/10 last:border-b-0 active:bg-white/10">
-                      <span className="text-white text-sm block">{c.nombre}</span>
-                      <span className="text-white/50 text-xs">{nombrePais(c.pais, locale)} · {new Intl.NumberFormat(locale, { notation: 'compact' }).format(c.miles * 1000)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {sugerencias.length === 0 && consulta.trim().length >= 2 && !listaNoCargo && (
-              <p className="text-white/50 text-xs leading-relaxed">No encontramos esa ciudad. Prueba con la ciudad grande más cercana: el amanecer solo cambia unos minutos entre ciudades próximas.</p>
-            )}
-            {listaNoCargo && <p className="text-white/50 text-xs leading-relaxed">No se pudo cargar la lista de ciudades. Revisa la conexión e inténtalo de nuevo.</p>}
-            {consulta.trim().length < 2 && (
-              <div className="flex flex-wrap gap-2">
-                {RAPIDAS.map(c => (
-                  <button key={c.nombre} type="button" onClick={() => elegir(c)}
-                    className="px-4 py-2 rounded-full border border-white/15 text-white text-sm active:bg-white/10">{c.nombre}</button>
-                ))}
-              </div>
-            )}
-            {lugar && <button type="button" onClick={() => setEditando(false)} className="text-purple-300 text-sm underline self-start py-1">{`Seguir con ${lugar.nombre}`}</button>}
-            <p className="text-white/50 text-xs leading-relaxed">Tu ciudad se queda solo en este dispositivo y no se envía a ningún sitio.</p>
-          </div>
-        )}
+        <SelectorCiudad lugar={lugar} onElegir={elegir} />
 
-        {lugar && !editando && (
+        {lugar && (
           <>
             {/* Ahora */}
             {actual ? (
