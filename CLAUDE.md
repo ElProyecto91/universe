@@ -20,7 +20,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
   `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
-  `test-elemento` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
+  `test-elemento`, `voz` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
@@ -176,6 +176,13 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   vez y en orden cambiante, para que el test sea imparcial (la prueba recorre las 65 536 combinaciones: cada elemento sale
   principal 16 384 veces). Si añades o cambias preguntas, mantén esa propiedad. Las respuestas no salen del dispositivo y solo se
   guarda el último resultado (`testElementoResultado`).
+- `voz.ts` + `BotonVoz.tsx` (botón «Escuchar» que sale en `TextoIA` en toda lectura de ≥200 caracteres; `sinVoz` lo quita): lee en voz alta
+  con `speechSynthesis` (0 € y sin servidor). **Solo voces locales** (`localService`): las voces de red de algunos navegadores
+  mandan el texto a un tercero y no se admiten; si el dispositivo no tiene una voz local del idioma, el botón no existe. Frases
+  de ≤200 caracteres (Chrome corta lo largo), pausa = parar y seguir desde la frase (el `pause()` del navegador falla en Android),
+  una lectura a la vez, se para al salir de la pantalla y al ocultar la app. No le añadas red ni voces de pago sin decidirlo con el
+  dueño (la alternativa estudiada es Google Cloud TTS dentro de su cupo gratis, con tope duro y caché; requiere facturación y
+  actualizar `Legal.tsx`).
 - Todo texto de estas herramientas es reflexión, nunca predicción. Las pruebas comprueban que no hay lenguaje de predicción.
 
 ## Recordatorio diario (push)
