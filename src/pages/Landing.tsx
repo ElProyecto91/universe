@@ -98,6 +98,7 @@ const CREDITOS = [
   { nombre: 'Luke Stackpoole', usuario: 'withluke' },
   { nombre: 'Franco Antonio Giovanella', usuario: 'francogio' },
   { nombre: 'Alexas_Fotos', usuario: 'alexas_fotos' },
+  { nombre: 'Adam Kring', usuario: 'adamkring' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'
