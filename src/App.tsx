@@ -89,6 +89,7 @@ const CaminoDeVida = cargaPerezosa(() => import('./pages/CaminoDeVida'))
 const ArcanoDeNacimiento = cargaPerezosa(() => import('./pages/ArcanoDeNacimiento'))
 const RetornoDeSaturno = cargaPerezosa(() => import('./pages/RetornoDeSaturno'))
 const CalendarioLunar = cargaPerezosa(() => import('./pages/CalendarioLunar'))
+const PiedraDeNacimiento = cargaPerezosa(() => import('./pages/PiedraDeNacimiento'))
 const HorasPlanetarias = cargaPerezosa(() => import('./pages/HorasPlanetarias'))
 const HoroscopoChino = cargaPerezosa(() => import('./pages/HoroscopoChino'))
 const CompatibilidadSignos = cargaPerezosa(() => import('./pages/CompatibilidadSignos'))
@@ -210,6 +211,8 @@ export default function App() {
             <Route path="/retorno-de-saturno/:slug" element={<RetornoDeSaturno />} />
             <Route path="/calendario-lunar" element={<CalendarioLunar />} />
             <Route path="/calendario-lunar/:mes" element={<CalendarioLunar />} />
+            <Route path="/piedra-de-nacimiento" element={<PiedraDeNacimiento />} />
+            <Route path="/piedra-de-nacimiento/:slug" element={<PiedraDeNacimiento />} />
             <Route path="/horas-planetarias" element={<HorasPlanetarias />} />
             <Route path="/horoscopo-chino" element={<HoroscopoChino />} />
             <Route path="/horoscopo-chino/:animal" element={<HoroscopoChino />} />
