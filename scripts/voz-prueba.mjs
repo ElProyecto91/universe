@@ -3,7 +3,8 @@
 // ============================================================
 // Verifica src/lib/voz.ts (leer en voz alta con la voz del dispositivo) con un `speechSynthesis` simulado:
 //   · Troceado: frases cortas, sin perder texto, sin emojis ni enlaces.
-//   · Elección de voz: SOLO voces locales (privacidad), del idioma, la mejor.
+//   · Elección de voz: por defecto SOLO voces locales (privacidad); las de red únicamente con el permiso expreso de la
+//     persona; la voz elegida a mano manda; preferencia guardada solo en el dispositivo.
 //   · Lectura: frase a frase, pausa y seguir desde la frase donde iba, parar, una sola lectura a la vez, y los avisos
 //     tardíos de una lectura vieja no la resucitan.
 //   · Integración: toda lectura de IA (TextoIA) lleva el botón, sin IA ni red, y el texto está traducido.
@@ -72,6 +73,39 @@ ok(V.elegirVoz(voces, 'fr', 'fr-FR') === null, 'Sin voz local en francés: ningu
 ok(V.elegirVoz(voces, 'en', 'en-GB').name === 'Samantha', 'Reconoce idiomas con guion bajo (en_US de Android)')
 ok(V.elegirVoz([], 'es') === null, 'Sin voces: ninguna')
 ok(V.elegirVoz(voces.filter(x => /espeak/i.test(x.name)), 'es', '')?.name === 'eSpeak Spanish', 'Si solo hay una eSpeak, la usa antes que nada (mejor eso que dejar sin botón a quien solo tiene esa)')
+
+console.log('\n── Voces de red solo con permiso ──')
+ok(V.vocesDelIdioma(voces, 'es', 'es-ES').every(x => x.localService), 'Por defecto la lista de voces solo trae locales')
+const conRed = V.vocesDelIdioma(voces, 'es', 'es-ES', { red: true })
+ok(conRed.some(x => !x.localService) && conRed.length === 7, 'Con permiso aparecen también las de red', conRed.map(x => x.name).join(', '))
+ok(V.elegirVoz(voces, 'es', 'es-ES', { red: true }).localService === false, 'Con permiso, una voz de red buena gana a las locales corrientes', V.elegirVoz(voces, 'es', 'es-ES', { red: true }).name)
+ok(V.elegirVoz(voces, 'es', 'es-ES', { red: false }).localService === true, 'Sin permiso (red: false) nunca sale una de red')
+ok(V.elegirVoz(voces, 'es', 'es-ES', { nombre: 'Jorge (compacta)' }).name === 'Jorge (compacta)', 'La voz elegida a mano manda sobre la «mejor»')
+ok(V.elegirVoz(voces, 'es', 'es-ES', { nombre: 'Google español' }).localService === true, 'Una voz de red elegida a mano NO se usa si no hay permiso (vuelve a la mejor local)')
+ok(V.elegirVoz(voces, 'es', 'es-ES', { nombre: 'Voz que no existe' }).name === 'Paulina (Enhanced)', 'Si la voz elegida ya no existe, vuelve a la mejor')
+ok(V.elegirVoz(voces.filter(x => !x.localService), 'es', 'es-ES') === null && V.elegirVoz(voces.filter(x => !x.localService), 'es', 'es-ES', { red: true }) !== null, 'Solo voces de red: nada sin permiso, algo con permiso')
+
+const almacen = new Map()
+globalThis.localStorage = { getItem: k => (almacen.has(k) ? almacen.get(k) : null), setItem: (k, x) => { almacen.set(k, String(x)) }, removeItem: k => { almacen.delete(k) } }
+ok(JSON.stringify(V.leerPreferenciaVoz()) === JSON.stringify({ red: false, voces: {} }), 'Sin nada guardado: voces de red apagadas')
+V.guardarPreferenciaVoz({ red: true, voces: { es: 'Monica' } })
+ok(V.leerPreferenciaVoz().red === true && V.leerPreferenciaVoz().voces.es === 'Monica', 'La preferencia se guarda y se lee')
+almacen.set('semitua_voz', '{"red":"si","voces":{"es":5,"en":"Samantha"}}')
+ok(V.leerPreferenciaVoz().red === false && JSON.stringify(V.leerPreferenciaVoz().voces) === '{"en":"Samantha"}', 'Una preferencia corrupta no activa la red (solo `true` exacto) y descarta lo que no es texto')
+almacen.set('semitua_voz', 'esto no es json')
+ok(V.leerPreferenciaVoz().red === false, 'JSON roto: vuelve a la opción privada')
+const rotoLS = globalThis.localStorage; globalThis.localStorage = { getItem() { throw new Error('x') }, setItem() { throw new Error('x') } }
+ok(V.leerPreferenciaVoz().red === false && (V.guardarPreferenciaVoz({ red: true, voces: {} }), true), 'Sin almacenamiento (modo privado): ni falla ni activa la red')
+globalThis.localStorage = rotoLS; almacen.clear()
+const disp = (() => { globalThis.speechSynthesis = { getVoices: () => voces, addEventListener() {}, removeEventListener() {}, speak() {}, cancel() {} }; globalThis.SpeechSynthesisUtterance = function () {}; return V.vocesDisponibles('es') })()
+ok(disp.locales.length === 4 && disp.deRed.length === 3, 'vocesDisponibles separa locales (4) y de red (3)', `${disp.locales.length}/${disp.deRed.length}`)
+ok(V.vocesDisponibles('fr').locales.length === 0 && V.vocesDisponibles('fr').deRed.length === 0, 'Idioma sin voces: nada')
+const soloRed = [v('Google français', 'fr-FR', false)]
+globalThis.speechSynthesis.getVoices = () => soloRed
+ok(V.hayVoz('fr') === false, 'hayVoz: con solo voces de red y sin permiso, no hay voz usable')
+V.guardarPreferenciaVoz({ red: true, voces: {} })
+ok(V.hayVoz('fr') === true, 'Con permiso, sí')
+almacen.clear()
 
 // ═══ 3. Lectura con un speechSynthesis simulado ═══
 console.log('\n── Lectura ──')
@@ -152,10 +186,13 @@ const texto = leer('src/components/TextoIA.tsx')
 ok(texto.includes('BotonVoz') && /MIN_CARACTERES_VOZ\s*=\s*\d+/.test(texto) && texto.includes('sinVoz'), 'TextoIA pone el botón en las lecturas largas y se puede quitar con sinVoz')
 const sucio = ['src/lib/voz.ts', 'src/components/BotonVoz.tsx'].filter(f => /llamarGemini|fetch\(|supabase|XMLHttpRequest|sendBeacon/i.test(leer(f).replace(/\/\/.*$/gm, '')))
 ok(sucio.length === 0, 'Ni la lógica ni el botón usan IA, base de datos ni red', sucio.join(', '))
-ok(/localService/.test(leer('src/lib/voz.ts')) && /if \(!v\.localService\) continue/.test(leer('src/lib/voz.ts')), 'El código descarta explícitamente las voces de red')
+ok(/v\.localService \|\| opciones\.red === true/.test(leer('src/lib/voz.ts')), 'El código descarta las voces de red salvo permiso expreso')
+ok(/red: leerPreferenciaVoz\(\)\.red|red: pref\.red/.test(leer('src/lib/voz.ts')) && !/red: true\s*\}\)\s*$/m.test(leer('src/components/BotonVoz.tsx')), 'El permiso sale de la preferencia guardada, nunca está activado por defecto en el código')
+const legal = leer('src/pages/Legal.tsx')
+ok(/Lectura en voz alta/.test(legal) && /Servicio de voz de tu navegador/.test(legal), 'Legal.tsx explica las voces de red (datos que recogemos y terceros)')
 ok(!/speechSynthesis\.(pause|resume)|\.pause\(\)|\.resume\(\)/.test(leer('src/lib/voz.ts').replace(/\/\/.*$/gm, '')), 'No usa pause/resume del navegador (no funcionan en Android)')
 const dic = idioma => JSON.parse(fs.readFileSync(path.join(RAIZ, `src/i18n/diccionarios/${idioma}/ui.json`), 'utf8'))
-const claves = ['Escuchar', 'Pausar', 'Seguir escuchando', 'Parar', 'Escuchar esta lectura']
+const claves = ['Escuchar', 'Pausar', 'Seguir escuchando', 'Parar', 'Escuchar esta lectura', 'Cambiar voz', 'Voz', 'Automática (la mejor)', '{0} · de red', 'Usar voces mejoradas de red']
 const falta = []
 for (const i of ['en', 'pt', 'fr', 'it', 'de']) { const d = dic(i); for (const c of claves) if (!d[c]) falta.push(`${i}:${c}`) }
 ok(falta.length === 0, 'Los textos del botón están traducidos a los 5 idiomas', falta.join(', '))

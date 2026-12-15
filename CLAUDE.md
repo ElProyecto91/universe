@@ -177,12 +177,14 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   principal 16 384 veces). Si añades o cambias preguntas, mantén esa propiedad. Las respuestas no salen del dispositivo y solo se
   guarda el último resultado (`testElementoResultado`).
 - `voz.ts` + `BotonVoz.tsx` (botón «Escuchar» que sale en `TextoIA` en toda lectura de ≥200 caracteres; `sinVoz` lo quita): lee en voz alta
-  con `speechSynthesis` (0 € y sin servidor). **Solo voces locales** (`localService`): las voces de red de algunos navegadores
-  mandan el texto a un tercero y no se admiten; si el dispositivo no tiene una voz local del idioma, el botón no existe. Frases
+  con `speechSynthesis` (0 € y sin servidor). **Por defecto solo voces locales** (`localService`); las voces de red del navegador
+  mandan el texto a un tercero y solo se usan si la persona marca «Usar voces mejoradas de red» en «Cambiar voz» (preferencia en
+  `localStorage`, clave `semitua_voz`; `Legal.tsx` lo explica y debe seguir haciéndolo). El selector elige la voz por idioma; sin
+  elección se puntúa (voces «enhanced/natural/neural» suben, «compact/espeak» bajan). Si no hay ninguna voz, el botón no existe. Frases
   de ≤200 caracteres (Chrome corta lo largo), pausa = parar y seguir desde la frase (el `pause()` del navegador falla en Android),
-  una lectura a la vez, se para al salir de la pantalla y al ocultar la app. No le añadas red ni voces de pago sin decidirlo con el
-  dueño (la alternativa estudiada es Google Cloud TTS dentro de su cupo gratis, con tope duro y caché; requiere facturación y
-  actualizar `Legal.tsx`).
+  una lectura a la vez, se para al salir de la pantalla y al ocultar la app. No le añadas voces de pago ni servidores propios sin
+  decidirlo con el dueño (la alternativa estudiada es Google Cloud TTS dentro de su cupo gratis, con tope duro y caché; requiere
+  facturación y actualizar `Legal.tsx`).
 - Todo texto de estas herramientas es reflexión, nunca predicción. Las pruebas comprueban que no hay lenguaje de predicción.
 
 ## Recordatorio diario (push)

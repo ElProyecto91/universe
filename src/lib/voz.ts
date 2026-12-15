@@ -3,8 +3,9 @@
 // Semitua — Leer en voz alta (voz del dispositivo)
 //
 // Usa la síntesis de voz del navegador (`speechSynthesis`): cuesta 0 € y no pasa por ningún servidor nuestro.
-// Solo se usan voces LOCALES (`localService`): las voces «de red» de algunos navegadores mandan el texto a un tercero y
-// aquí no se admiten. Si el dispositivo no tiene ninguna voz local del idioma, no hay botón.
+// Por defecto solo se usan voces LOCALES (`localService`): las voces «de red» (Google en Chrome, Microsoft en Edge) suenan
+// mejor, pero el navegador manda el texto a su empresa para generarlas. Solo se usan si la persona las activa de forma
+// expresa (`red` en la preferencia, guardada en su dispositivo) tras leer ese aviso.
 //
 // · El texto se trocea en frases cortas: Chrome corta una lectura larga a los ~15 s.
 // · «Pausar» no usa `speechSynthesis.pause()` (en Android no funciona): se para y se sigue desde la frase donde iba.
@@ -73,29 +74,72 @@ export interface VozDispositivo {
 
 const norm = (lang: string) => lang.replace(/_/g, '-').toLowerCase()
 
-/**
- * La mejor voz LOCAL del idioma (`es`, `en`…), o `null` si no hay ninguna.
- * Prefiere las voces «mejoradas» o «naturales» y, a igualdad, la variante de la persona (es-MX si su navegador va en es-MX);
- * penaliza las «compactas» y las robóticas (eSpeak).
- */
-export function elegirVoz<T extends VozDispositivo>(voces: readonly T[], idioma: string, preferida = ''): T | null {
+export interface OpcionesVoz {
+  /** Admitir las voces de red (el navegador manda el texto a su empresa): solo con el permiso expreso de la persona */
+  red?: boolean
+  /** Nombre de la voz que la persona eligió a mano (si existe y está permitida, manda sobre todo lo demás) */
+  nombre?: string
+}
+
+function puntuar(v: VozDispositivo, pref: string, red: boolean): number {
+  const lang = norm(v.lang)
+  let p = 0
+  if (pref && lang === pref) p += 20 // su variante (es-MX…) pesa menos que la calidad de la voz
+  if (/premium|enhanced|mejorad|natural|neural|siri|\(.*\b(enhanced|premium)\b.*\)/i.test(v.name)) p += 30
+  if (/compact/i.test(v.name)) p -= 20
+  if (/espeak|robot/i.test(v.name)) p -= 40
+  if (v.default) p += 5
+  if (red && !v.localService) p += 25 // las de red suenan mejor: con permiso, ganan a las locales corrientes
+  return p
+}
+
+/** Voces permitidas del idioma (`es`, `en`…), de la mejor a la peor. Las de red solo entran con `opciones.red`. */
+export function vocesDelIdioma<T extends VozDispositivo>(voces: readonly T[], idioma: string, preferida = '', opciones: OpcionesVoz = {}): T[] {
   const base = idioma.toLowerCase()
   const pref = norm(preferida)
-  let mejor: T | null = null
-  let puntos = -Infinity
-  for (const v of voces) {
-    if (!v.localService) continue
-    const lang = norm(v.lang)
-    if (lang.split('-')[0] !== base) continue
-    let p = 0
-    if (pref && lang === pref) p += 20 // su variante (es-MX…) pesa menos que la calidad de la voz
-    if (/premium|enhanced|mejorad|natural|neural|siri|\(.*\b(enhanced|premium)\b.*\)/i.test(v.name)) p += 30
-    if (/compact/i.test(v.name)) p -= 20
-    if (/espeak|robot/i.test(v.name)) p -= 40
-    if (v.default) p += 5
-    if (p > puntos) { puntos = p; mejor = v }
+  return voces
+    .filter(v => norm(v.lang).split('-')[0] === base && (v.localService || opciones.red === true))
+    .map(v => ({ v, p: puntuar(v, pref, opciones.red === true) }))
+    .sort((x, y) => y.p - x.p)
+    .map(x => x.v)
+}
+
+/**
+ * La mejor voz del idioma, o `null` si no hay ninguna permitida. Sin `opciones.red` solo cuentan las LOCALES.
+ * Prefiere las voces «mejoradas» o «naturales» y, a igualdad, la variante de la persona (es-MX si su navegador va en es-MX);
+ * penaliza las «compactas» y las robóticas (eSpeak). Si la persona eligió una voz concreta y está permitida, esa.
+ */
+export function elegirVoz<T extends VozDispositivo>(voces: readonly T[], idioma: string, preferida = '', opciones: OpcionesVoz = {}): T | null {
+  const candidatas = vocesDelIdioma(voces, idioma, preferida, opciones)
+  if (opciones.nombre) {
+    const elegida = candidatas.find(v => v.name === opciones.nombre)
+    if (elegida) return elegida
   }
-  return mejor
+  return candidatas[0] ?? null
+}
+
+// ── Preferencia de la persona (solo en su dispositivo) ──
+
+export interface PreferenciaVoz {
+  /** ¿Admite las voces de red? Apagado hasta que la persona lo active */
+  red: boolean
+  /** Voz elegida a mano, por idioma */
+  voces: Record<string, string>
+}
+
+const CLAVE_PREFERENCIA = 'semitua_voz'
+
+export function leerPreferenciaVoz(): PreferenciaVoz {
+  try {
+    const p = JSON.parse(localStorage.getItem(CLAVE_PREFERENCIA) ?? 'null') as Partial<PreferenciaVoz> | null
+    const voces: Record<string, string> = {}
+    if (p && typeof p.voces === 'object' && p.voces) for (const [k, n] of Object.entries(p.voces)) if (typeof n === 'string') voces[k] = n
+    return { red: p?.red === true, voces }
+  } catch { return { red: false, voces: {} } }
+}
+
+export function guardarPreferenciaVoz(p: PreferenciaVoz): void {
+  try { localStorage.setItem(CLAVE_PREFERENCIA, JSON.stringify(p)) } catch { /* sin almacenamiento: vale para esta visita */ }
 }
 
 // ── Lectura ─────────────────────────────────────────────────
@@ -113,13 +157,23 @@ function sintesis(): Sintesis | null {
   return g.speechSynthesis && g.SpeechSynthesisUtterance ? g.speechSynthesis : null
 }
 
-/** ¿Hay una voz local en este idioma? (las voces pueden tardar en cargar: ver `alCambiarVoces`) */
+function idiomaPreferido(): string {
+  try { return navigator.language } catch { return '' }
+}
+
+/** Las voces del dispositivo en este idioma, separadas en locales y de red (las voces pueden tardar en cargar: ver `alCambiarVoces`). */
+export function vocesDisponibles(idioma: string): { locales: VozDispositivo[]; deRed: VozDispositivo[] } {
+  const s = sintesis()
+  if (!s) return { locales: [], deRed: [] }
+  const todas = vocesDelIdioma(s.getVoices(), idioma, idiomaPreferido(), { red: true })
+  return { locales: todas.filter(v => v.localService), deRed: todas.filter(v => !v.localService) }
+}
+
+/** ¿Hay una voz usable ahora mismo en este idioma, con la preferencia de la persona? */
 export function hayVoz(idioma: string): boolean {
   const s = sintesis()
   if (!s) return false
-  let preferida = ''
-  try { preferida = navigator.language } catch { /* sin navegador */ }
-  return elegirVoz(s.getVoices(), idioma, preferida) !== null
+  return elegirVoz(s.getVoices(), idioma, idiomaPreferido(), { red: leerPreferenciaVoz().red }) !== null
 }
 
 /** Avisa cuando el navegador termina de cargar o cambia sus voces. Devuelve la función para dejar de escuchar. */
@@ -188,9 +242,8 @@ function hablarDesde(desde: number) {
 export function leerEnVoz(id: string, texto: string, idioma: string): boolean {
   const s = sintesis()
   if (!s) return false
-  let preferida = ''
-  try { preferida = navigator.language } catch { /* sin navegador */ }
-  const voz = elegirVoz(s.getVoices(), idioma, preferida)
+  const pref = leerPreferenciaVoz()
+  const voz = elegirVoz(s.getVoices(), idioma, idiomaPreferido(), { red: pref.red, nombre: pref.voces[idioma] })
   const frases = partirEnFrases(texto)
   if (!voz || frases.length === 0) return false
   sesion++
