@@ -5,9 +5,11 @@ interface Props {
   hashtags?: string[]
 }
 
-export default function Compartir({ titulo: tituloEs, texto, hashtags = [] }: Props) {
-  // El título se dibuja en un canvas y va al menú de compartir: no pasa por el DOM, así que se traduce aquí
+export default function Compartir({ titulo: tituloEs, texto: textoEs, hashtags = [] }: Props) {
+  // El título y el texto se dibujan en un canvas y van al menú de compartir: no pasan por el DOM, así que se traducen aquí.
+  // El texto se traduce párrafo a párrafo (una lectura de IA ya llega en el idioma elegido y se deja tal cual).
   const titulo = traducir(tituloEs)
+  const texto = textoEs.split('\n').map(traducir).join('\n')
   const appUrl = 'https://semitua.com'
   const tags   = hashtags.length > 0 ? hashtags.map(h => `#${h}`).join(' ') : ''
 
