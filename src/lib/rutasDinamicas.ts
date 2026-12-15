@@ -9,7 +9,8 @@ import { rutasChino } from './horoscopoChino'
 import { rutasSignos } from './compatibilidadSignos'
 import { rutasMarsella } from './marsella'
 import { rutasEstaciones } from './estaciones'
+import { rutasEclipses } from './eclipses'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses()]
 }

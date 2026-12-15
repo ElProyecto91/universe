@@ -95,3 +95,32 @@ export function leerGrados(texto: string, maximo: number): number | null {
   const n = Number(t)
   return Number.isFinite(n) && Math.abs(n) <= maximo ? n : null
 }
+
+// ── Ciudad elegida (solo en este dispositivo) ───────────────
+
+/** Ciudades de uso habitual para elegir con un toque (mismas coordenadas y zonas que el buscador) */
+export const CIUDADES_RAPIDAS: Ciudad[] = [
+  { nombre: 'Madrid', pais: 'ES', latitud: 40.417, longitud: -3.703, zona: 'Europe/Madrid', miles: 3256 },
+  { nombre: 'Barcelona', pais: 'ES', latitud: 41.389, longitud: 2.159, zona: 'Europe/Madrid', miles: 1622 },
+  { nombre: 'Ciudad de México', pais: 'MX', latitud: 19.428, longitud: -99.128, zona: 'America/Mexico_City', miles: 12294 },
+  { nombre: 'Buenos Aires', pais: 'AR', latitud: -34.613, longitud: -58.377, zona: 'America/Argentina/Buenos_Aires', miles: 13076 },
+  { nombre: 'Bogotá', pais: 'CO', latitud: 4.61, longitud: -74.082, zona: 'America/Bogota', miles: 7674 },
+  { nombre: 'Lima', pais: 'PE', latitud: -12.043, longitud: -77.028, zona: 'America/Lima', miles: 7737 },
+  { nombre: 'Santiago', pais: 'CL', latitud: -33.457, longitud: -70.648, zona: 'America/Santiago', miles: 4837 },
+]
+
+/** La ciudad que la persona eligió antes, si hay una válida guardada con esa clave (nada sale del dispositivo). */
+export function leerCiudadGuardada(clave: string): Ciudad | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(clave) ?? 'null') as Ciudad | null
+    if (c && typeof c.nombre === 'string' && typeof c.pais === 'string' && Math.abs(c.latitud) <= 90 && Math.abs(c.longitud) <= 180 && zonaValida(c.zona)) return c
+  } catch { /* sin almacenamiento: se pide el lugar cada vez */ }
+  return null
+}
+
+export function guardarCiudad(clave: string, c: Ciudad | null): void {
+  try {
+    if (c) localStorage.setItem(clave, JSON.stringify(c))
+    else localStorage.removeItem(clave)
+  } catch { /* nada que hacer */ }
+}
