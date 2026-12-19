@@ -5,6 +5,7 @@ import { bloqueaPlan } from '../lib/planUtils'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini } from '../lib/gemini'
+import { enteroAlAzar } from '../lib/azar'
 import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
@@ -161,42 +162,14 @@ export default function Tarot78() {
     const t0 = Date.now()
 
     try {
-      // ── Llamada 1: elegir la carta (Flash) ─────────────
-      const promptCarta = [
-        'Responde ÚNICAMENTE con el nombre de una carta de tarot. NADA MÁS.',
-        'Sin JSON, sin explicaciones, sin puntos, sin comillas, sin markdown.',
-        'EJEMPLO de respuesta correcta: La Fuerza',
-        'EJEMPLO de respuesta incorrecta: {"carta": "La Fuerza"}',
-        '',
-        `Consulta: "${pregunta}". Signo: ${signo}.`,
-        '',
-        'Elige la carta más relevante de esta lista y escribe SOLO su nombre:',
-        CARTAS_VALIDAS.join(', '),
-      ].join('\n')
-
-      const resultCarta = await llamarGemini({
-        herramienta: HERRAMIENTA, prompt: promptCarta,
-        userId: userPlan.userId, usarLite: false,
-        cacheable: false, maxTokens: 30,
-      })
-
-      const nombreRaw = resultCarta.texto
-        ?.trim()
-        .replace(/["\{\}\[\]]/g, '')
-        .replace(/\n/g, '')
-        .trim() ?? ''
-
-      const cartaValida = CARTAS_VALIDAS.find(
-        c => nombreRaw.toLowerCase().includes(c.toLowerCase())
-      ) ?? CARTAS_VALIDAS.find(
-        c => c.toLowerCase().includes(nombreRaw.toLowerCase())
-      ) ?? nombreRaw
-
+      // La carta se sortea en el navegador (como en una tirada de verdad) y la IA solo la interpreta:
+      // así la lectura cuesta una sola llamada y el sorteo no depende de lo que «elija» un modelo.
+      const cartaValida = CARTAS_VALIDAS[enteroAlAzar(CARTAS_VALIDAS.length)]
       setCartaNombre(cartaValida)
 
       await new Promise(r => setTimeout(r, 500))
 
-      // ── Llamada 2: interpretación (Lite) ────────────────
+      // ── Interpretación (Lite) ────────────────
       const promptLectura = [
         'Eres un tarotista experto en las 78 cartas del Tarot Rider-Waite.',
         'Responde SOLO con texto en español, en prosa continua. Sin asteriscos, sin guiones, sin cursivas, sin negritas, sin numeración, sin markdown.',

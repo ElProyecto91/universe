@@ -254,7 +254,7 @@ export default function CartaNatal() {
 
     try {
       const r = await llamarGemini({
-        herramienta: HERRAMIENTA, prompt, userId: userPlan.userId, usarLite: false,
+        herramienta: HERRAMIENTA, prompt, userId: userPlan.userId, usarLite: true,
         cacheable: true, cacheExpiraHoras: 720, maxTokens: 1800,
       })
       if (!r.error && r.texto) {

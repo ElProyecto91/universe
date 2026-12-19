@@ -31,7 +31,7 @@ export const LIMITES = {
   premium: { porDia: 200, porHora: 40 },
 } as const
 
-// Rutas que exigen Premium cuando PAGOS_ACTIVOS es true (modelo Flash, no cacheables o
+// Rutas que exigen Premium cuando PAGOS_ACTIVOS es true (lecturas largas, no cacheables o
 // avanzadas). Las rutas que no están aquí son gratuitas: horóscopo, carta del día,
 // astro diario, afirmaciones, meditación, luna, rueda del año, numerología universal, año
 // personal, horóscopo celta, biorritmos, color, elementos, cristales y el contenido estático.

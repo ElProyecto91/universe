@@ -20,7 +20,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
   `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
-  `test-elemento`, `voz` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
+  `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
@@ -55,6 +55,10 @@ assets-src/                      Originales en alta resolución (tarot, fondo e 
 - Toda llamada a Gemini desde la app pasa por `llamarGemini()` (`src/lib/gemini.ts`), que llama a la
   Edge Function `gemini`. La función valida el usuario, limita tamaño, aplica el kill switch
   (`ai_config.activo`), el presupuesto y el rate limit, y registra el uso en `ai_usage`.
+- Coste: todas las páginas usan Lite (`usarLite: true`); Flash solo con decisión expresa (lo vigila `costes-prueba.mjs`). Un sorteo
+  (carta, runa, figura…) se hace en el navegador con `enteroAlAzar` (`src/lib/azar.ts`), no pidiéndoselo a la IA. **No actives
+  `cacheable` en un prompt con el nombre o la pregunta de la persona**: no se repite nunca (cero aciertos) y dejaría su lectura en
+  una caché compartida. La caché solo sirve cuando el prompt depende de una elección finita (horóscopo, carta del día…).
 - La función es el ÚNICO sitio donde se aplican los límites. Los cupos de `src/lib/planUtils.ts` solo
   sirven para enseñarlos en pantalla y deben coincidir con los techos de la función (la función manda).
   Reserva el cupo de forma atómica (`reservar_consulta`), cachea en servidor (`ai_cache`), prueba Lite

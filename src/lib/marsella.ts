@@ -16,6 +16,7 @@
 import type { Pagina } from './seoPaginas'
 import { ARCANOS_MAYORES } from './motores/tarotDiario'
 import { ARCANOS_MENORES, PALOS_INFO } from './motores/taro78'
+import { enteroAlAzar } from './azar'
 
 export const RUTA_MARSELLA = '/tarot-marsella'
 export const DORSO = '/marsella/dorso.webp'
@@ -135,15 +136,8 @@ export function vecinas(c: CartaMarsella): { anterior: CartaMarsella; siguiente:
 
 // ── Tirada ───────────────────────────────────────────────────
 
-/** Entero al azar en [0, n) sin sesgo, con el generador del navegador (o de Node) si existe. */
-export function enteroAlAzar(n: number): number {
-  const c = (globalThis as { crypto?: Crypto }).crypto
-  if (!c?.getRandomValues) return Math.floor(Math.random() * n)
-  const tope = Math.floor(0x100000000 / n) * n
-  const buf = new Uint32Array(1)
-  do { c.getRandomValues(buf) } while (buf[0] >= tope)
-  return buf[0] % n
-}
+// enteroAlAzar vive en azar.ts (módulo sin datos); se reexporta para no romper a quien lo importaba de aquí.
+export { enteroAlAzar }
 
 /** `cuantas` cartas distintas, sin invertidas (el Tarot de Marsella no las usa de forma tradicional). */
 export function sacar(cuantas: number, azar: (n: number) => number = enteroAlAzar): CartaMarsella[] {
