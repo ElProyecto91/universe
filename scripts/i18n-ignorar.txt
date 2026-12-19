@@ -261,3 +261,4 @@ Adam Kring
 · casa {0} de la revolución
 {0} de la revolución {1} {2} natal (orbe {3}°)
 Revolución solar {0}{1}
+M{0} {1}A{2} {3} 0 0 0 {4} {5}
