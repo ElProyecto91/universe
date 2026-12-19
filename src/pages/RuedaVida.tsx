@@ -68,7 +68,7 @@ export default function RuedaVida() {
         'Tono: cálido, directo, empoderador. Habla en segunda persona (tú). Sin predicciones. Completa siempre los 4 párrafos.',
       ].filter(Boolean).join('\n'),
       userId,
-      usarLite: false,
+      usarLite: true,
       cacheable: false,
       maxTokens: 2800,
     })

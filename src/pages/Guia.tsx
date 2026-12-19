@@ -75,7 +75,7 @@ export default function Guia() {
       herramienta: 'guia-ia',
       prompt: `${systemPrompt}\n\n---\n\n${historialTexto}\n\nSemitua:`,
       userId,
-      usarLite: false,
+      usarLite: true,
       cacheable: false,
       maxTokens: 2500,
     })

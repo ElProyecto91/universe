@@ -149,7 +149,7 @@ export default function PaganPaths() {
       herramienta: `pagan-${caminoSeleccionado.id}`,
       prompt: caminoSeleccionado.prompt(pregunta, nombre),
       userId,
-      usarLite: false,
+      usarLite: true,
       cacheable: false,
       maxTokens: 2500,
     })

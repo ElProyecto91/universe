@@ -104,7 +104,7 @@ export default function Tarot() {
         `Da una interpretación profunda, poética y personal. Conecta las cartas entre sí. No seas genérica. Habla directamente a ${nombre}. Máximo 250 palabras. Termina con una pregunta de reflexión.`,
       ].join('\n'),
       userId,
-      usarLite: false,
+      usarLite: true,
       cacheable: false,
       maxTokens: 1800,
     })

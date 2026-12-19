@@ -141,7 +141,7 @@ export default function Runas() {
         `Escribe una interpretación rúnica de 3-4 párrafos. Primero describe la energía general de la tirada. Luego interpreta cada runa en su posición. Conecta los mensajes entre sí. Termina con una pregunta de reflexión. Habla directamente a ${nombre}.`,
       ].join('\n'),
       userId,
-      usarLite: false,
+      usarLite: true,
       cacheable: false,
       maxTokens: 3200,
     })
