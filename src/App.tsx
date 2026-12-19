@@ -95,6 +95,9 @@ const Mitologias = cargaPerezosa(() => import('./pages/Mitologias'))
 const GeometriaSagrada = cargaPerezosa(() => import('./pages/GeometriaSagrada'))
 const MiIdentidad = cargaPerezosa(() => import('./pages/MiIdentidad'))
 const Valores = cargaPerezosa(() => import('./pages/Valores'))
+const Fortalezas = cargaPerezosa(() => import('./pages/Fortalezas'))
+const Habitos = cargaPerezosa(() => import('./pages/Habitos'))
+const PreguntaDelDia = cargaPerezosa(() => import('./pages/PreguntaDelDia'))
 const CalendarioLunar = cargaPerezosa(() => import('./pages/CalendarioLunar'))
 const PiedraDeNacimiento = cargaPerezosa(() => import('./pages/PiedraDeNacimiento'))
 const RespiracionGuiada = cargaPerezosa(() => import('./pages/RespiracionGuiada'))
@@ -229,6 +232,9 @@ export default function App() {
             <Route path="/geometria-sagrada/:slug" element={<GeometriaSagrada />} />
             <Route path="/mi-identidad" element={<MiIdentidad />} />
             <Route path="/valores" element={<Valores />} />
+            <Route path="/fortalezas" element={<Fortalezas />} />
+            <Route path="/habitos" element={<Habitos />} />
+            <Route path="/pregunta-del-dia" element={<PreguntaDelDia />} />
             <Route path="/calendario-lunar" element={<CalendarioLunar />} />
             <Route path="/calendario-lunar/:mes" element={<CalendarioLunar />} />
             <Route path="/piedra-de-nacimiento" element={<PiedraDeNacimiento />} />
