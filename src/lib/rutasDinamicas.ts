@@ -14,10 +14,11 @@ import { rutasTresGrandes } from './tresGrandes'
 import { rutasCamino } from './caminoDeVida'
 import { rutasArcano } from './arcanoDeNacimiento'
 import { rutasSaturno } from './retornoSaturno'
+import { rutasRetornos } from './retornosPlanetarios'
 import { rutasLunar } from './calendarioLunar'
 import { rutasPiedra } from './piedraDeNacimiento'
 import { rutasTestElemento } from './testElemento'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno(), ...rutasLunar(), ...rutasPiedra(), ...rutasTestElemento()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno(), ...rutasRetornos(), ...rutasLunar(), ...rutasPiedra(), ...rutasTestElemento()]
 }

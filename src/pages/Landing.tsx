@@ -99,6 +99,7 @@ const CREDITOS = [
   { nombre: 'Franco Antonio Giovanella', usuario: 'francogio' },
   { nombre: 'Alexas_Fotos', usuario: 'alexas_fotos' },
   { nombre: 'Adam Kring', usuario: 'adamkring' },
+  { nombre: 'Ashwini Chaudhary', usuario: 'suicide_chewbacca' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'
