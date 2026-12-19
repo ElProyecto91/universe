@@ -17,10 +17,11 @@ import { rutasSaturno } from './retornoSaturno'
 import { rutasRetornos } from './retornosPlanetarios'
 import { rutasSimbolos } from './simbolos'
 import { rutasMitologias } from './mitologias'
+import { rutasGeometria } from './geometriaSagrada'
 import { rutasLunar } from './calendarioLunar'
 import { rutasPiedra } from './piedraDeNacimiento'
 import { rutasTestElemento } from './testElemento'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno(), ...rutasRetornos(), ...rutasSimbolos(), ...rutasMitologias(), ...rutasLunar(), ...rutasPiedra(), ...rutasTestElemento()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno(), ...rutasRetornos(), ...rutasSimbolos(), ...rutasMitologias(), ...rutasGeometria(), ...rutasLunar(), ...rutasPiedra(), ...rutasTestElemento()]
 }

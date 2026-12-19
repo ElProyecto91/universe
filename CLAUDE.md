@@ -19,7 +19,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
-  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
+  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
@@ -172,6 +172,22 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   `piedraDeNacimiento.ts` (`/piedra-de-nacimiento`: piedra, flor y color del mes de nacimiento según la lista moderna).
 - `simbolos.ts` + `Simbolos.tsx` (`/simbolos` y `/simbolos/<símbolo>`: diccionario de 31 símbolos de animales, naturaleza, objetos y formas, con buscador sin tildes que también busca en el idioma elegido): cada ficha separa «En la historia y las culturas» (ejemplos concretos y comprobables) de «Como símbolo para reflexionar» (siempre «Puede invitarte a…», nunca predicción ni diagnóstico). Sin IA, sin cupo y sin red. Los significados cambian con la cultura y la época: cita casos, no fijes «el» significado. Al añadir un símbolo, escribe sus tres ideas, su tradición y su reflexión y tradúcelos a los cinco idiomas (la prueba lo exige); el nombre de una sola palabra no lo detecta el extractor, así que comprueba que existe en el diccionario.
 - `mitologias.ts` + `Mitologias.tsx` (`/mitologias` y `/mitologias/<figura>`: atlas de 24 figuras, 6 por tradición —griega, nórdica, egipcia e hindú—, con el mismo buscador que `/simbolos`): cada ficha separa «Lo que cuentan las fuentes» (cita la fuente o el lugar: Hesíodo, la Edda, el Ramayana…) de «Como figura para reflexionar» (siempre «Puede invitarte a…»). Sin IA, sin cupo y sin red. Algunas tradiciones siguen vivas como religión (el hinduismo): se cuentan con respeto, sin jerarquizarlas ni mezclarlas, y la ficha de Ganesha lo dice. Ningún texto impone una creencia ni predice. Al añadir una figura tradúcela a los cinco idiomas; los nombres muy cortos («Ra») no los detecta el extractor, así que añádelos a mano a los `ui.json`.
+- `valores.ts` + `Valores.tsx` (`/valores`: explorador de valores): se eligen entre 5 y 10 valores de una lista de 30, se ordenan con ↑↓ y el resultado
+  enseña los principales y las tensiones habituales entre los cinco primeros (12 pares). No es un test psicológico, no mide nada y no hay valores mejores
+  que otros (la pantalla lo dice). Sin IA, sin red; el orden vive solo en `localStorage` (`valoresOrden`). Los nombres de una sola palabra («Libertad»,
+  «Amor»…) no los detecta el extractor: añádelos a mano a los `ui.json`. Cada tensión termina con «puede ayudarte…», nunca con una norma.
+- `geometriaSagrada.ts` + `GeometriaSagrada.tsx` (`/geometria-sagrada` y `/geometria-sagrada/<figura>`: 5 figuras planas y los 5 sólidos platónicos): todo se
+  DIBUJA a partir de su construcción (círculos y rectas; vértices y aristas calculados, las caras salen de la fórmula de Euler), con un deslizador de pasos
+  en las planas y giro por arrastre, botones y giro automático en los sólidos (respeta «reducir movimiento»). Cada ficha separa «Lo que se puede comprobar»,
+  «En la historia y las culturas» (autor y obra: Euclides, Platón, Fibonacci…; las lecturas modernas se marcan como modernas: el cubo de Metatrón y la flor
+  de la vida no son figuras antiguas con ese sentido) y «Como símbolo para reflexionar». Nunca se promete curación, protección ni efecto de las formas. La
+  prueba verifica la matemática (círculos que pasan por el centro del vecino, triángulo equilátero de la vesica, 78 rectas de Metatrón, cuadrados de
+  Fibonacci sin solaparse y arcos continuos, V−A+C=2 y aristas iguales). Si añades una figura, que su ficha tenga las tres capas y su prueba.
+- `miIdentidad.ts` + `MiIdentidad.tsx` (`/mi-identidad`: tarjeta de identidad simbólica): reúne lo que ya calculan las demás herramientas (Sol, Luna y, con hora
+  y ciudad, Ascendente; camino de vida; arcano de nacimiento; año chino; piedra del mes; y el último resultado del test del elemento) reutilizando sus
+  módulos y sus textos, y cada pieza enlaza con su ficha. Acepta fechas de 1901 a hoy (el calendario chino está verificado de 1900 a 2099). Comparte con
+  «Tus tres grandes» y la carta natal la clave `cartaNatalDatos` de `localStorage` y lee `testElementoResultado`; nada sale del dispositivo. Es un retrato
+  simbólico para reflexionar: las tradiciones pueden no coincidir y la pantalla lo dice. Sin IA, sin cupo y sin red.
 - `respiracion.ts` + `sonidoRespiracion.ts` + `RespiracionGuiada.tsx` (`/respiracion-guiada`): burbuja que se agranda y se encoge con
   contador y sonido suave (Web Audio sintetizado, solo se crea tras un gesto de la persona). Tres ritmos suaves (caja 4·4·4·4,
   4-7-8, coherente 5·5) y un modo de retenciones largas (30 a 90 s). **Reglas de seguridad que no se negocian**: las retenciones
