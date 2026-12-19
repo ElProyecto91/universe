@@ -257,3 +257,7 @@ Franco Antonio Giovanella
 Alexas_Fotos
 Escape
 Adam Kring
+{0} en {1} {2}°{3}{4}{5}
+· casa {0} de la revolución
+{0} de la revolución {1} {2} natal (orbe {3}°)
+Revolución solar {0}{1}

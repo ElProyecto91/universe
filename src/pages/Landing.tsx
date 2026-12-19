@@ -100,6 +100,7 @@ const CREDITOS = [
   { nombre: 'Alexas_Fotos', usuario: 'alexas_fotos' },
   { nombre: 'Adam Kring', usuario: 'adamkring' },
   { nombre: 'Ashwini Chaudhary', usuario: 'suicide_chewbacca' },
+  { nombre: 'Bernd Dittrich', usuario: 'hdbernd' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'
