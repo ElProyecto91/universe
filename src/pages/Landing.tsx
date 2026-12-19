@@ -27,6 +27,7 @@ const DESPLAZAMIENTO = [
 ]
 
 const CREDITOS = [
+  { nombre: 'Jack Sparrow', usuario: 'jack5parrow' },
   { nombre: 'VFP Fineart', usuario: 'vfp' },
   { nombre: 'Content Pixie', usuario: 'contentpixie' },
   { nombre: 'Laura Cleffmann', usuario: 'cloudett' },
