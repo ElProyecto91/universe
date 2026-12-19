@@ -41,6 +41,7 @@ export const PAGINAS: Record<string, Pagina> = {
   '/elementos': { titulo: 'Oráculo de los elementos', descripcion: 'Tierra, agua, aire y fuego: el elemento que te acompaña hoy.' },
   '/calendario-astral': { titulo: 'Calendario astral', descripcion: 'Fases de la luna, retrogradaciones, eclipses y cambios de signo del Sol de cada año, calculados con precisión astronómica.' },
   '/hoy': { titulo: 'Tu cielo de hoy: luna, Mercurio y carta', descripcion: 'La fase de la Luna, si Mercurio está retrógrado, tu carta del tarot, tu afirmación y el número del día. Gratis, en tu navegador y distinto cada día.' },
+  '/revolucion-solar': { titulo: 'Revolución solar: tu carta del cumpleaños', descripcion: 'Calcula tu revolución solar: la carta del instante exacto en que el Sol vuelve a su posición natal. Ascendente, casas, comparación con tu carta natal y lectura opcional. Gratis y en tu navegador.' },
   '/mercurio-retrogrado': { titulo: '¿Está Mercurio retrógrado hoy?', descripcion: 'Descubre si Mercurio está retrógrado hoy, cuándo empieza y termina cada periodo y qué es en realidad.' },
   '/respiracion-guiada': { titulo: 'Respiración guiada con burbuja: caja, 4-7-8 y coherente', descripcion: 'Ejercicios de respiración guiada con una burbuja que se expande y se contrae: respiración en caja, 4-7-8 y coherente, con sonido suave. Gratis y sin cuenta.' },
   '/horas-planetarias': { titulo: 'Horas planetarias de hoy', descripcion: 'Qué planeta rige la hora actual y cada una de las 24 horas del día, calculadas con el amanecer y el atardecer de tu ciudad.' },

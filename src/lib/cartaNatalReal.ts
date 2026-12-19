@@ -203,7 +203,22 @@ export function calcularCarta(datos: DatosNacimiento): CartaCalculada {
   const horaConocida = datos.hora !== null
   const iso = `${datos.fecha}T${datos.hora ?? '12:00'}`
   const local = localAUtc(iso, datos.zona)
-  const instante = local.utc
+  return construirCarta(datos, local.utc, horaConocida, local.ambigua ? 'ambigua' : local.inexistente ? 'inexistente' : null)
+}
+
+/** Carta para un instante exacto (UTC) visto desde un lugar: la base de la revolución solar. `conHora` false = sin ascendente ni casas. */
+export function calcularCartaEnInstante(instante: Date, lugar: { latitud: number; longitud: number; zona: string }, conHora = true): CartaCalculada {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: lugar.zona, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  }).formatToParts(instante).map(x => [x.type, x.value]))
+  const datos: DatosNacimiento = {
+    fecha: `${p.year}-${p.month}-${p.day}`, hora: conHora ? `${p.hour}:${p.minute}` : null,
+    zona: lugar.zona, latitud: lugar.latitud, longitud: lugar.longitud,
+  }
+  return construirCarta(datos, instante, conHora, null)
+}
+
+function construirCarta(datos: DatosNacimiento, instante: Date, horaConocida: boolean, avisoHorario: CartaCalculada['avisoHorario']): CartaCalculada {
 
   let casas: number[] | null = null
   let sistemaCasas: CartaCalculada['sistemaCasas'] = null
@@ -252,7 +267,7 @@ export function calcularCarta(datos: DatosNacimiento): CartaCalculada {
 
   return {
     datos, instante, horaConocida,
-    avisoHorario: local.ambigua ? 'ambigua' : local.inexistente ? 'inexistente' : null,
+    avisoHorario,
     puntos, ascendente, medioCielo, casas, sistemaCasas, aspectos, elementos, modalidades, regenteAscendente, signosDudosos,
   }
 }

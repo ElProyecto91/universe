@@ -89,6 +89,7 @@ const CaminoDeVida = cargaPerezosa(() => import('./pages/CaminoDeVida'))
 const ArcanoDeNacimiento = cargaPerezosa(() => import('./pages/ArcanoDeNacimiento'))
 const RetornoDeSaturno = cargaPerezosa(() => import('./pages/RetornoDeSaturno'))
 const RetornosPlanetarios = cargaPerezosa(() => import('./pages/RetornosPlanetarios'))
+const RevolucionSolar = cargaPerezosa(() => import('./pages/RevolucionSolar'))
 const CalendarioLunar = cargaPerezosa(() => import('./pages/CalendarioLunar'))
 const PiedraDeNacimiento = cargaPerezosa(() => import('./pages/PiedraDeNacimiento'))
 const RespiracionGuiada = cargaPerezosa(() => import('./pages/RespiracionGuiada'))
@@ -214,6 +215,7 @@ export default function App() {
             <Route path="/retorno-de-saturno/:slug" element={<RetornoDeSaturno />} />
             <Route path="/retornos-planetarios" element={<RetornosPlanetarios />} />
             <Route path="/retornos-planetarios/:slug" element={<RetornosPlanetarios />} />
+            <Route path="/revolucion-solar" element={<RevolucionSolar />} />
             <Route path="/calendario-lunar" element={<CalendarioLunar />} />
             <Route path="/calendario-lunar/:mes" element={<CalendarioLunar />} />
             <Route path="/piedra-de-nacimiento" element={<PiedraDeNacimiento />} />
