@@ -19,7 +19,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
-  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
+  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
@@ -167,7 +167,7 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   numerología pitagórica con 11, 22 y 33 como maestros; mismo método que la lectura con IA de `/numerologia`),
   `arcanoDeNacimiento.ts` (`/arcano-de-nacimiento`: arcano de la personalidad y del alma con la baraja Rider-Waite; ojo, el Mago y
   la Sacerdotisa solo salen como arcano del alma), `retornoSaturno.ts` (`/retorno-de-saturno`: busca cada cruce de Saturno por su
-  posición natal; sin hora de nacimiento se toma el mediodía UTC), `calendarioLunar.ts` (`/calendario-lunar`: fase, iluminación y
+  posición natal; sin hora de nacimiento se toma el mediodía UTC), `retornosPlanetarios.ts` (`/retornos-planetarios` y una ficha por planeta: retornos de Venus, Marte y Júpiter con orbes de 3°, 5° y 7°; los pases se agrupan en un solo retorno si distan menos de 100, 200 y 400 días; sin hora de nacimiento se toma el mediodía UTC), `calendarioLunar.ts` (`/calendario-lunar`: fase, iluminación y
   signo de la Luna de cada día del mes en la zona horaria del dispositivo; no calcula la «Luna sin curso») y
   `piedraDeNacimiento.ts` (`/piedra-de-nacimiento`: piedra, flor y color del mes de nacimiento según la lista moderna).
 - `respiracion.ts` + `sonidoRespiracion.ts` + `RespiracionGuiada.tsx` (`/respiracion-guiada`): burbuja que se agranda y se encoge con
