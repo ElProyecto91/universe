@@ -19,7 +19,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
-  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
+  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `academia`, `retos`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
@@ -210,6 +210,16 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
 - `herbario.ts` + `Herbario.tsx` (`/herbario` y `/herbario/<planta>`: 12 plantas, mismo buscador que `/simbolos`): folclore e historia, **nunca medicina**. La prueba rechaza
   cualquier verbo de curar, tratar, prevenir o aliviar; las plantas con riesgo (ruda, hierba de San Juan, muérdago, artemisa, salvia) llevan su campo `cuidado`. La ficha de la
   salvia habla con respeto del uso ceremonial de los pueblos indígenas. «Artemisa común» no se llama «Artemisa» porque esa clave del diccionario es la diosa. Sin IA ni red.
+- `academia.ts` + `Academia.tsx` (`/academia-de-tarot` y `/academia-de-runas`: una misma página con la prop `mazo`): tarjetas de estudio y series de 10 preguntas sobre los 22 arcanos
+  mayores y las 24 runas del Futhark. **No escribe contenido nuevo**: reutiliza nombres, números, palabras clave y significados de `arcanoDeNacimiento.ts` y `motores/runas.ts` (ya
+  traducidos); los números del tarot son los de Rider-Waite (Fuerza VIII, Justicia XI). Tres tipos de pregunta (imagen o signo, palabras clave, número o letra), siempre 4 opciones distintas;
+  en la de imagen la lámina se recorta para que no se vean el nombre ni el número impresos. Una serie usa primero las tarjetas que menos se dominan (aprendida = acertarla 2 veces seguidas).
+  El azar es `enteroAlAzar` inyectable (las pruebas pasan una semilla). El progreso vive solo en `localStorage` (`semitua_academia`). Material de estudio, nunca predicción; los nombres de las
+  runas son propios y no se traducen (están en `scripts/i18n-ignorar.txt`). Sin IA ni red.
+- `retos.ts` + `Retos.tsx` (`/retos`): tres retos de siete días (gratitud, calma e intención), una propuesta corta cada día, que se empieza cuando la persona quiere. Los días ya llegados
+  se marcan y nunca los futuros; los días de calendario se cuentan en UTC para que el cambio de hora no cuente de más ni de menos. Todo en `localStorage` (`semitua_retos`). **No es un
+  método de eficacia comprobada ni un tratamiento** (la nota lo dice; la prueba rechaza verbos de curar, tratar o prometer): no prometas resultados. Cada propuesta se puede saltar y los
+  enlaces apuntan a herramientas que ya existen (`/diario`, `/respiracion-guiada`): no hagas otro diario. Sin IA ni red.
 - `respiracion.ts` + `sonidoRespiracion.ts` + `RespiracionGuiada.tsx` (`/respiracion-guiada`): burbuja que se agranda y se encoge con
   contador y sonido suave (Web Audio sintetizado, solo se crea tras un gesto de la persona). Tres ritmos suaves (caja 4·4·4·4,
   4-7-8, coherente 5·5) y un modo de retenciones largas (30 a 90 s). **Reglas de seguridad que no se negocian**: las retenciones
