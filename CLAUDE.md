@@ -19,7 +19,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
-  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
+  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
@@ -200,6 +200,16 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
 - `preguntaDelDia.ts` + `PreguntaDelDia.tsx` (`/pregunta-del-dia`): una de 40 preguntas de reflexión por fecha local (nunca la misma dos días seguidos; salen todas cada 40
   días) y «Otra pregunta». No guarda nada: para escribir la respuesta enlaza al **Diario espiritual que ya existe** (`/diario`, `Diario.tsx` con `lib/motores/diario`); no hagas
   otro diario. Ninguna pregunta predice ni diagnostica y la nota dice que no es una terapia ni un test.
+- `decisiones.ts` + `Decisiones.tsx` (`/laboratorio-de-decisiones`): matriz de decisión con 2 a 4 opciones, 2 a 6 criterios con peso de 1 a 5 y notas de 1 a 5; el
+  resultado es una suma ponderada sobre 100, avisa si la diferencia es menor de 10 puntos (ajustada) o nula (empate) y comprueba qué criterio, al quitarlo, cambia quién va primera.
+  Ordena el pensamiento: **no decide por la persona ni promete que algo saldrá bien** (la nota remite a un profesional en salud, dinero o ley). Lo escrito (opciones y
+  criterios) lo pone la persona y no se traduce. Sin IA, sin red; todo en `localStorage` (`semitua_decision`). La prueba verifica a mano la suma y 400 casos al azar.
+- `emociones.ts` + `MapaEmocional.tsx` (`/mapa-emocional`): cinco familias (alegría, tristeza, miedo, enfado, calma) con cuatro matices, tres intensidades y un registro local de
+  los últimos 14 días (`semitua_emociones`, tope de 200). Ninguna emoción es buena ni mala; no es un test, un diagnóstico ni una terapia. **Con intensidad alta sale el aviso de
+  cuidado** (hablar con alguien de confianza o un profesional; en peligro, emergencias de tu país): no lo quites. Sin IA ni red.
+- `herbario.ts` + `Herbario.tsx` (`/herbario` y `/herbario/<planta>`: 12 plantas, mismo buscador que `/simbolos`): folclore e historia, **nunca medicina**. La prueba rechaza
+  cualquier verbo de curar, tratar, prevenir o aliviar; las plantas con riesgo (ruda, hierba de San Juan, muérdago, artemisa, salvia) llevan su campo `cuidado`. La ficha de la
+  salvia habla con respeto del uso ceremonial de los pueblos indígenas. «Artemisa común» no se llama «Artemisa» porque esa clave del diccionario es la diosa. Sin IA ni red.
 - `respiracion.ts` + `sonidoRespiracion.ts` + `RespiracionGuiada.tsx` (`/respiracion-guiada`): burbuja que se agranda y se encoge con
   contador y sonido suave (Web Audio sintetizado, solo se crea tras un gesto de la persona). Tres ritmos suaves (caja 4·4·4·4,
   4-7-8, coherente 5·5) y un modo de retenciones largas (30 a 90 s). **Reglas de seguridad que no se negocian**: las retenciones
