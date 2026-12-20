@@ -19,6 +19,7 @@ import {
   tiempoRestante, type Fase, type IdModo, type Momento, type RetencionMax,
 } from '../lib/respiracion'
 import { crearSonido, type Sonido } from '../lib/sonidoRespiracion'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'respiracion-guiada'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -289,7 +290,7 @@ export default function RespiracionGuiada() {
         <CabeceraPagina titulo="Respiración guiada" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-4xl leading-none mb-3">🫧</p>
+          <Emblema simbolo="burbuja" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Respiración guiada</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Una burbuja que se agranda y se encoge para que respires a su ritmo. Sin cuenta y sin coste: todo ocurre en tu dispositivo.</p>
         </div>

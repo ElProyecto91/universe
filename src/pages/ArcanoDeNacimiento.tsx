@@ -19,6 +19,7 @@ import { aplicarSeo, registrarSeo } from '../lib/seo'
 import {
   ARCANOS, RUTA_ARCANO, SEO_ARCANO, buscarArcano, calcularArcano, rutaDeArcano, seoDeArcano, type Arcano, type Calculo,
 } from '../lib/arcanoDeNacimiento'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'arcano-de-nacimiento'
 const CLAVE_FECHA = 'arcanoNacimientoFecha'
@@ -204,7 +205,7 @@ export default function ArcanoDeNacimiento() {
         <CabeceraPagina titulo="Tu arcano de nacimiento" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-4xl leading-none mb-3">🃏</p>
+          <Emblema simbolo="carta" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Tu arcano de nacimiento</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">La carta del tarot que se desprende de tu fecha de nacimiento: una tradición para mirarte con calma, no para predecir nada.</p>
         </div>

@@ -17,6 +17,7 @@ import {
   AVISO_INTENSA, CLAVE_EMOCIONES, DIAS_RESUMEN, FAMILIAS, INTENSIDADES, TEXTO_NOTA, agregarRegistro, familiaPorSlug, fechaLocal, leerRegistros,
   matizPorSlug, quitarRegistro, recientes, resumen, serializarRegistros, type Familia, type Intensidad, type Matiz, type Registro,
 } from '../lib/emociones'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'mapa-emocional'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -72,7 +73,7 @@ export default function MapaEmocional() {
         <div className="flex flex-col gap-5">
           {cab}
           <div className="text-center">
-            <p aria-hidden="true" className="text-5xl mb-2">🌊</p>
+            <Emblema simbolo="ola" className="mb-2" />
             <h1 className="text-white font-bold text-2xl leading-snug">Ponle nombre a lo que sientes</h1>
             <p className="text-white/80 text-sm leading-relaxed mt-2">
               Nombrar con precisión una emoción ayuda a entenderla. Elige la familia que más se parece a cómo estás ahora.

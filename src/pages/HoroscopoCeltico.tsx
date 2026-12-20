@@ -10,6 +10,7 @@ import AvisoFalloIA from '../components/AvisoFalloIA'
 import { sePuedeReintentar } from '../lib/gemini'
 import { llamarGemini, supabase, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import { localeActual } from '../i18n/motor'
+import CargandoLectura from '../components/CargandoLectura'
 
 const ARBOLES_CELTAS = [
   { nombre: 'Abedul',   imagen: '/arboles/abedul.webp',  color: '#a3e635', fechas: 'Dec 24 – Jan 20', keywords: ['Nuevo comienzo', 'Pureza', 'Resiliencia'],   elemento: 'Tierra',  planeta: 'Venus',    descripcion: 'El Abedul es el árbol del amanecer, el primero en florecer tras el invierno. Representa el valor de empezar de nuevo y la belleza en la sencillez.' },
@@ -180,11 +181,7 @@ export default function HoroscopoCeltico() {
               {fromCache && <span className="text-green-400 text-xs font-medium">⚡ Instantáneo</span>}
             </div>
             {cargando ? (
-              <div className="flex gap-2 py-4 justify-center">
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-              </div>
+              <CargandoLectura centrado />
             ) : fallo ? (
               <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
             ) : (

@@ -11,6 +11,8 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import CargandoLectura from '../components/CargandoLectura'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'coin-oracle'
 
@@ -131,7 +133,7 @@ export default function CoinOracle() {
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-6">
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6 text-center">
-              <p className="text-5xl mb-4">🪙</p>
+              <Emblema simbolo="moneda" className="mb-4" />
               <p className="text-white/60 text-sm leading-relaxed">Tres monedas, seis posibles patrones. La aleatoriedad como espejo de la energía presente en tu pregunta.</p>
             </div>
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">
@@ -182,11 +184,7 @@ export default function CoinOracle() {
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">
               <p className="text-purple-400 text-xs tracking-widest uppercase mb-4">Interpretación</p>
               {cargando ? (
-                <div className="flex gap-2 py-2">
-                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                </div>
+                <CargandoLectura />
               ) : errorMsg
                 ? <p className="text-red-300 text-sm">{errorMsg}</p>
                 : <TextoIA texto={interpretacion} />

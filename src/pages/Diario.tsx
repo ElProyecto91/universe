@@ -11,6 +11,8 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import { localeActual } from '../i18n/motor'
+import CargandoLectura from '../components/CargandoLectura'
+import Emblema from '../components/Emblema'
 
 export default function Diario() {
   const [entradas, setEntradas] = useState<EntradaDiario[]>([])
@@ -159,7 +161,7 @@ export default function Diario() {
 
             {entradas.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-5xl mb-3">📖</p>
+                <Emblema simbolo="libro" className="mb-3" />
                 <p className="text-white/40 text-sm">Tu diario está vacío.</p>
               </div>
             ) : (
@@ -284,11 +286,7 @@ export default function Diario() {
             )}
 
             {cargando && (
-              <div className="flex gap-2 justify-center py-4">
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-              </div>
+              <CargandoLectura centrado />
             )}
 
             {interpretacion && (

@@ -9,6 +9,8 @@ import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
+import CargandoLectura from '../components/CargandoLectura'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'omikuji'
 
@@ -146,7 +148,7 @@ export default function Omikuji() {
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6 text-center">
-              <p className="text-5xl mb-3">🎋</p>
+              <Emblema simbolo="estrella" className="mb-3" />
               <p className="text-white/60 text-sm leading-relaxed">Escribe tu pregunta y el espíritu del templo sorteará tu fortuna.</p>
             </div>
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">
@@ -213,11 +215,7 @@ export default function Omikuji() {
                   {/* Texto de la lectura */}
                   <div className={`w-full ${fortuna.texto} text-xs leading-relaxed text-center`}>
                     {cargando ? (
-                      <div className="flex justify-center gap-2 py-4">
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                      </div>
+                      <CargandoLectura centrado />
                     ) : errorMsg
                       ? <p className="text-red-600 text-xs">{errorMsg}</p>
                       : <p className="whitespace-pre-wrap">{interpretacion}</p>

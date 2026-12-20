@@ -6,6 +6,7 @@ import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import AvisoIA from '../components/AvisoIA'
+import CargandoLectura from '../components/CargandoLectura'
 
 interface Mensaje {
   rol: 'usuario' | 'asistente'
@@ -128,11 +129,7 @@ export default function Guia() {
         {cargando && (
           <div className="flex justify-start">
             <div className="bg-white/10 backdrop-blur border border-white/10 px-4 py-3 rounded-2xl rounded-bl-sm">
-              <div className="flex gap-1">
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-              </div>
+              <CargandoLectura />
             </div>
           </div>
         )}
