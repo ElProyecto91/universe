@@ -14,11 +14,17 @@ import PWAInstallPrompt from '../components/PWAInstallPrompt'
 import RecordatorioDiario from '../components/RecordatorioDiario'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
-import { localeActual, t } from '../i18n/motor'
+import { localeActual, t, traducir } from '../i18n/motor'
 import { SIGNOS } from '../lib/efemerides'
+import { CLAVE_RETOS } from '../lib/retos'
+import { CLAVE_HABITOS } from '../lib/habitos'
+import { CLAVE_EMOCIONES } from '../lib/emociones'
+import { tuDia, type TuDia } from '../lib/miDia'
 import { CLAVE_RACHA, GLIFOS_SIGNO, fechaLocal, hoy as calcularHoy, leerEstadoRacha, registrarVisita, type EstadoRacha, type Hoy as DatosHoy } from '../lib/hoy'
 
 const HERRAMIENTA = 'hoy'
+const FOCO_ENLACE = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
+const enlaceDia = `flex items-start gap-3 border border-white/15 rounded-2xl p-4 transition hover:border-purple-500/50 ${FOCO_ENLACE}`
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
 
 /** El signo que la persona ya eligió en otra parte de la app (o aquí), si es válido */
@@ -42,6 +48,7 @@ export default function Hoy() {
   const [eligiendo, setEligiendo] = useState(false)
   const [datos, setDatos] = useState<DatosHoy | null>(null)
   const [racha, setRacha] = useState<EstadoRacha | null>(null)
+  const [tuDia_, setTuDia_] = useState<TuDia | null>(null)
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()
@@ -63,6 +70,12 @@ export default function Hoy() {
     } catch {
       // Sin almacenamiento (modo privado…): la página funciona igual, sin racha
     }
+  }, [ahora])
+
+  // «Tu día»: lo que cada herramienta ya guarda en este navegador. Nada sale del dispositivo.
+  useEffect(() => {
+    const leer = (clave: string) => { try { return localStorage.getItem(clave) } catch { return null } }
+    setTuDia_(tuDia(fechaLocal(ahora), { retos: leer(CLAVE_RETOS), habitos: leer(CLAVE_HABITOS), emociones: leer(CLAVE_EMOCIONES) }))
   }, [ahora])
 
   const elegir = (s: (typeof SIGNOS)[number]) => {
@@ -203,6 +216,46 @@ export default function Hoy() {
                   ? <span className="ml-auto text-xs font-semibold text-[#C8980A]">👑 Mes</span>
                   : racha.racha >= 7 && <span className="ml-auto text-xs font-semibold text-[#C8980A]">🏆 Semana</span>}
               </div>
+            )}
+
+            {/* Tu día: la pregunta, el reto, los hábitos y la emoción de hoy, con un enlace a cada herramienta */}
+            {tuDia_ && (
+              <section className="bg-[#0d0015] border border-white/15 rounded-3xl p-5 flex flex-col gap-3">
+                <h2 className="text-purple-300 text-xs tracking-widest uppercase">Tu día</h2>
+                <Link to="/pregunta-del-dia" className={enlaceDia}>
+                  <span aria-hidden="true" className="text-xl">💭</span>
+                  <span className="min-w-0">
+                    <span className="block text-white/50 text-xs">Pregunta de hoy</span>
+                    <span className="block text-white text-sm leading-relaxed mt-1">{tuDia_.pregunta}</span>
+                  </span>
+                </Link>
+                {tuDia_.reto ? (
+                  <Link to="/retos" className={enlaceDia}>
+                    <span aria-hidden="true" className="text-xl">{tuDia_.reto.icono}</span>
+                    <span className="min-w-0">
+                      <span className="block text-white/50 text-xs">{`Día ${tuDia_.reto.dia} de 7 · ${traducir(tuDia_.reto.nombre)}`}</span>
+                      <span className="block text-white text-sm font-semibold mt-1">{tuDia_.reto.propuesta.titulo}</span>
+                      <span className="block text-purple-300 text-xs mt-1">{tuDia_.reto.hechoHoy ? 'Hecho hoy' : 'Pendiente de hoy'}</span>
+                    </span>
+                  </Link>
+                ) : (
+                  <Link to="/retos" className={enlaceDia}>
+                    <span aria-hidden="true" className="text-xl">🌱</span>
+                    <span className="text-white text-sm">Empieza un reto de siete días</span>
+                  </Link>
+                )}
+                <Link to="/habitos" className={enlaceDia}>
+                  <span aria-hidden="true" className="text-xl">🌙</span>
+                  <span className="text-white text-sm">
+                    {tuDia_.habitos ? `Hábitos de hoy: ${tuDia_.habitos.hechosHoy} de ${tuDia_.habitos.total}` : 'Elige tus hábitos del ciclo lunar'}
+                  </span>
+                </Link>
+                <Link to="/mapa-emocional" className={enlaceDia}>
+                  <span aria-hidden="true" className="text-xl">🧭</span>
+                  <span className="text-white text-sm">{tuDia_.emocionHoy ? 'Ya anotaste cómo te sientes hoy' : '¿Cómo te sientes hoy?'}</span>
+                </Link>
+                <Link to="/mi-evolucion" className={`text-purple-300 text-sm text-center py-2 ${FOCO}`}>Mira tu evolución en Semitua</Link>
+              </section>
             )}
 
             <Compartir

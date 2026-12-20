@@ -19,7 +19,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
-  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `academia`, `retos`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
+  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `academia`, `retos`, `evolucion`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
@@ -220,6 +220,13 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   se marcan y nunca los futuros; los días de calendario se cuentan en UTC para que el cambio de hora no cuente de más ni de menos. Todo en `localStorage` (`semitua_retos`). **No es un
   método de eficacia comprobada ni un tratamiento** (la nota lo dice; la prueba rechaza verbos de curar, tratar o prometer): no prometas resultados. Cada propuesta se puede saltar y los
   enlaces apuntan a herramientas que ya existen (`/diario`, `/respiracion-guiada`): no hagas otro diario. Sin IA ni red.
+- `miDia.ts` («Tu día», sección de `/hoy`) y `evolucion.ts` + `Evolucion.tsx` (`/mi-evolucion`): **no calculan ni escriben contenido nuevo, solo leen lo que las demás herramientas ya guardan en `localStorage`**
+  (`semitua_retos`, `semitua_habitos`, `semitua_emociones`, `semitua_academia`, `semitua_hoy`) con sus propios lectores (`leerRetos`, `leerEstado`, `leerRegistros`, `leerProgreso`, `leerEstadoRacha`), que ya
+  descartan lo roto. «Tu día» enseña la pregunta del día, el reto en curso (el último empezado, dentro de sus siete días y sin completar), los hábitos marcados hoy y si hay una emoción de hoy, cada uno con enlace a su herramienta:
+  no hagas otra pregunta, otro reto ni otro diario. «Mi evolución» enseña racha, retos, academias, días marcados en los dos últimos ciclos lunares, emociones de 30 días y una línea temporal (20 eventos, lo más reciente primero;
+  de las emociones solo familia y matiz, nunca la intensidad). **Cuenta lo hecho, no puntúa**: sin notas, sin comparar con nadie y sin tratar un día en blanco como un fallo (la nota lo dice). Es solo lectura: la página no
+  escribe ni borra nada. Si una herramienta nueva guarda datos, añade aquí su lector en vez de leer su JSON a mano. Los id internos de estado (`encurso`, `incompleto`, `nuevo`) van sin tilde ni espacios a propósito: así el
+  extractor de traducciones no los toma por texto visible. Sin IA ni red.
 - `respiracion.ts` + `sonidoRespiracion.ts` + `RespiracionGuiada.tsx` (`/respiracion-guiada`): burbuja que se agranda y se encoge con
   contador y sonido suave (Web Audio sintetizado, solo se crea tras un gesto de la persona). Tres ritmos suaves (caja 4·4·4·4,
   4-7-8, coherente 5·5) y un modo de retenciones largas (30 a 90 s). **Reglas de seguridad que no se negocian**: las retenciones

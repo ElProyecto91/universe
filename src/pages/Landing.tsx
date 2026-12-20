@@ -49,6 +49,7 @@ const CREDITOS = [
   { nombre: 'Zena Rice-Sarantis', usuario: 'zenarice' },
   { nombre: 'Ilya Chunin', usuario: 'ilyachunin' },
   { nombre: 'Jessica Mangano', usuario: 'jfdelp' },
+  { nombre: 'KC Shum', usuario: 'kcshum' },
   { nombre: 'Marc Sendra Martorell', usuario: 'marcsm' },
   { nombre: 'Daniel Olah', usuario: 'danesduet' },
   { nombre: 'Meritt Thomas', usuario: 'merittthomas' },
