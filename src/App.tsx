@@ -7,6 +7,7 @@ import { EVENTO_IDIOMA_LISTO } from './i18n/motor'
 import Landing from './pages/Landing'
 import PuertaPlan from './components/PuertaPlan'
 import CookieBanner from './components/CookieBanner'
+import MedirNavegacion from './components/MedirNavegacion'
 import NoEncontrada from './pages/NoEncontrada'
 
 // Cada página se descarga al entrar en ella; solo la portada va en el primer paquete
@@ -146,6 +147,7 @@ export default function App() {
     <BrowserRouter>
       <SeoRuta />
       <ActualizarAlNavegar />
+      <MedirNavegacion />
       <CookieBanner />
       <Suspense fallback={<div className="min-h-screen" style={{ backgroundColor: '#0d0015' }} />}>
         <Routes>

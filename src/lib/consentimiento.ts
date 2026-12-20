@@ -9,6 +9,8 @@
 
 const CLAVE = 'cookies_consentimiento'
 export const EVENTO_PREFERENCIAS_COOKIES = 'semitua:cookies'
+/** Se emite al guardar una decisión: así la pantalla que ya está abierta se anota (sin esto, la primera página vista se perdía). */
+export const EVENTO_CONSENTIMIENTO = 'semitua:consentimiento'
 
 export interface Consentimiento {
   fecha: string
@@ -37,6 +39,7 @@ export function guardarConsentimiento(analiticas: boolean): void {
       version: '1.0',
     } satisfies Consentimiento))
   } catch { /* sin almacenamiento: la decisión no se podrá recordar */ }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(EVENTO_CONSENTIMIENTO))
 }
 
 /** ¿Ha aceptado la analítica? Sin decisión previa cuenta como que no. */

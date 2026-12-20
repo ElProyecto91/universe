@@ -85,12 +85,14 @@ export function Barra({ valor, max, tono = 'morado', etiqueta }: {
 }
 
 /** Fila «nombre — cifra» con una barra proporcional debajo. */
-export function FilaBarra({ etiqueta, valor, max, unidad = '', detalle, tono }: {
+export function FilaBarra({ etiqueta, valor, max, unidad = '', detalle, nota, tono }: {
   etiqueta: string
   valor: number
   max: number
   unidad?: string
   detalle?: string
+  /** Texto largo bajo la barra (el detalle de la derecha no se parte y en el móvil desbordaría). */
+  nota?: string
   tono?: keyof typeof COLORES_BARRA
 }) {
   return (
@@ -103,6 +105,7 @@ export function FilaBarra({ etiqueta, valor, max, unidad = '', detalle, tono }: 
         </span>
       </div>
       <Barra valor={valor} max={max} tono={tono} etiqueta={etiqueta} />
+      {nota && <p className="mt-1.5 text-xs leading-snug text-white/50">{nota}</p>}
     </li>
   )
 }
@@ -134,6 +137,22 @@ export function GraficoBarras({ puntos, resumen, alto = 96 }: { puntos: PuntoBar
       </div>
     </div>
   )
+}
+
+/** Últimos `dias` días terminando hoy (UTC): rellena con ceros los días sin actividad, que las vistas no devuelven. */
+export function serieDiaria(
+  filas: { fecha: string; valor: number }[],
+  rotulo: (valor: number) => string,
+  dias = 30,
+): PuntoBarra[] {
+  const porFecha = new Map(filas.map(f => [f.fecha, f.valor]))
+  const hoy = Date.now()
+  return Array.from({ length: dias }, (_, i) => {
+    const iso = new Date(hoy - (dias - 1 - i) * 86_400_000).toISOString().slice(0, 10)
+    const [, mes, dia] = iso.split('-')
+    const valor = porFecha.get(iso) ?? 0
+    return { clave: iso, valor, titulo: `${dia}/${mes}: ${rotulo(valor)}`, marca: i % 7 === 0 ? `${dia}/${mes}` : undefined }
+  })
 }
 
 // ── Botones e insignias ─────────────────────────────────────

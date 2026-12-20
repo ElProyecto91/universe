@@ -3,6 +3,7 @@
 
 import { cargarCacheHoy, cargarIAHoy, cargarPersonas } from './consultas'
 import { entero, porcentaje, useCarga, usd, type PestanaId } from './nucleo'
+import NegocioResumen from './NegocioResumen'
 import { Aviso, Barra, Boton, Cifra, Datos, Tarjeta } from './ui'
 
 // Por encima del 80 % del límite el gasto se marca en dorado; al llegar al 100 %, en rojo.
@@ -50,6 +51,8 @@ export default function TabResumen({ refresco, irA }: { refresco: number; irA: (
             )}
           </Datos>
         </Tarjeta>
+
+        <NegocioResumen refresco={refresco} irAAudiencia={() => irA('audiencia')} />
 
         <Tarjeta titulo="IA hoy" ayuda="Llamadas reales a Gemini (día UTC). Lo servido desde la caché no cuenta.">
           <Datos carga={ia}>

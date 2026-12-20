@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { registrarEvento } from '../hooks/useAnalytics'
 import { activarAviso, avisoConfigurado, desactivarAviso, estadoAviso, type EstadoAviso } from '../lib/push'
 
 export default function RecordatorioDiario() {
@@ -37,6 +38,7 @@ export default function RecordatorioDiario() {
     const r = await activarAviso()
     if (r.ok) {
       setEstado(r.estado)
+      void registrarEvento({ evento: 'push_activado' })
     } else {
       setEstado(await estadoAviso())
       setMensaje(r.motivo === 'permiso'

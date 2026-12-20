@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase'
 import { analiticasPermitidas } from '../lib/consentimiento'
 import { sesionActual } from '../lib/sesion'
 import { origenParaEvento } from '../lib/origen'
+import { detalleMedible, rutaMedible } from '../lib/medicion'
 
 // Detectar dispositivo
 function getDispositivo(): 'mobile' | 'tablet' | 'desktop' {
@@ -55,6 +56,17 @@ type TipoEvento =
   | 'paywall_alcanzado'
   | 'valoracion'
   | 'limite_alcanzado'
+  // Páginas y acciones (ver src/lib/medicion.ts)
+  | 'pagina_vista'
+  | 'permanencia'
+  | 'instalacion_pwa'
+  | 'compartir'
+  | 'escucha_voz'
+  | 'fallo_ia'
+  | 'registro_enviado'
+  | 'sesion_iniciada'
+  | 'lista_espera'
+  | 'push_activado'
 
 interface RegistrarEventoParams {
   evento?: TipoEvento
@@ -68,6 +80,10 @@ interface RegistrarEventoParams {
   limiteAlcanzado?: boolean
   completoLectura?: boolean
   herramientaAnterior?: string
+  /** Texto corto y controlado: qué botón, qué código de fallo, qué plan. Nunca contenido de la persona. */
+  detalle?: string
+  /** Ruta de la web donde ocurre. Si no se pasa, se toma la de la pantalla actual. */
+  ruta?: string
 
   // Forma antigua, que aún usan varias páginas. Se traduce a la actual; el resto de campos
   // sueltos (signo, user_id…) se ignoran: el usuario sale de la sesión.
@@ -91,12 +107,12 @@ function nombreDeEvento(p: RegistrarEventoParams, desdeCache: boolean): string {
 }
 
 // Tope por pestaña: un bucle con un fallo no debe llenar la tabla
-const MAX_EVENTOS_POR_SESION = 300
+const MAX_EVENTOS_POR_SESION = 400
 let eventosEnviados = 0
 let avisoFalloEmitido = false
-// Si la base aún no tiene las columnas de origen (migración pendiente), se deja de enviarlas: el resto del
-// evento se guarda igual y la analítica no se pierde
-let sinColumnasOrigen = false
+// Si la base aún no tiene las columnas nuevas (origen, campaña, ruta y detalle: migración pendiente), se deja de
+// enviarlas: el resto del evento se guarda igual y la analítica no se pierde
+let sinColumnasNuevas = false
 
 // ── Función principal ────────────────────────────────────────
 export async function registrarEvento(params: RegistrarEventoParams): Promise<void> {
@@ -128,6 +144,10 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
     const tiempo = params.tiempoMs ?? params.tiempo_respuesta_ms
     const esLectura = evento === 'lectura_completada' || evento === 'lectura_cacheada'
     const { origen, campana } = origenParaEvento(sessionStorage, sesion.nueva)
+    // Solo la ruta (sin «?» ni «#»); las pantallas internas devuelven null y no se anotan con ruta
+    const ruta = params.ruta !== undefined ? rutaMedible(params.ruta) : rutaMedible(window.location.pathname)
+    if (ruta === null && (evento === 'pagina_vista' || evento === 'permanencia')) return
+    const detalle = detalleMedible(params.detalle)
 
     const fila = {
       user_id:              userId,
@@ -162,9 +182,9 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
     }
 
     let { error } = await supabase.from('analytics_eventos')
-      .insert((sinColumnasOrigen ? fila : { ...fila, origen, campana }) as typeof fila)
-    if (error && !sinColumnasOrigen && /origen|campana/i.test(error.message ?? '')) {
-      sinColumnasOrigen = true
+      .insert((sinColumnasNuevas ? fila : { ...fila, origen, campana, ruta, detalle }) as typeof fila)
+    if (error && !sinColumnasNuevas && /origen|campana|ruta|detalle/i.test(error.message ?? '')) {
+      sinColumnasNuevas = true
       ;({ error } = await supabase.from('analytics_eventos').insert(fila))
     }
 
@@ -183,6 +203,17 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
     // Silencioso — las analíticas nunca deben romper la app
     console.warn('[analytics]', err)
   }
+}
+
+/**
+ * Como registrarEvento, pero espera (como mucho `maxMs`) a que salga la petición. Sirve justo antes de cambiar de
+ * página (`window.location.href = …`), donde el navegador cancelaría un envío en curso. Nunca lanza.
+ */
+export async function registrarEventoYEsperar(params: RegistrarEventoParams, maxMs = 800): Promise<void> {
+  await Promise.race([
+    registrarEvento(params),
+    new Promise<void>(r => setTimeout(r, maxMs)),
+  ])
 }
 
 // ── Hook React para uso en componentes ──────────────────────

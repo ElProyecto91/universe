@@ -10,6 +10,7 @@ import {
   cargarConfigIA, cargarCostes, guardarEstadoIA, guardarPresupuestos,
   type ConfigIA, type CostesIA,
 } from './consultas'
+import SaludIA from './SaludIA'
 import { describirError, entero, usd, useCarga } from './nucleo'
 import { Aviso, Barra, Boton, Cifra, Datos, GraficoBarras, Insignia, Tarjeta, useAviso, type PuntoBarra } from './ui'
 
@@ -249,6 +250,8 @@ export default function TabIA({ refresco, alCambiar }: { refresco: number; alCam
           {c => <Costes costes={c} />}
         </Datos>
       </Tarjeta>
+
+      <SaludIA refresco={refresco} />
 
       {config && (
         <div className="md:col-span-2">

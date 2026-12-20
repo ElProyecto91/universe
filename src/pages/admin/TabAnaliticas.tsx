@@ -1,42 +1,21 @@
 // src/pages/admin/TabAnaliticas.tsx
-// Qué se usa, cuándo y cómo de contenta está la gente. Todo sale de las vistas v_* de Supabase,
-// que cuentan solo eventos de quien aceptó la analítica (ver src/lib/consentimiento.ts).
+// Qué herramientas se usan, qué acciones hace la gente y cómo de contenta está. Todo sale de las vistas
+// v_* de Supabase, que cuentan solo eventos de quien aceptó la analítica (ver src/lib/consentimiento.ts).
+// Quién llega, de dónde y cuándo está en la pestaña Audiencia.
 
 import {
-  cargarDispositivos, cargarModelos, cargarOrigenes, cargarPaywalls, cargarRanking,
-  cargarSatisfaccion, cargarUsoPorHora, cargarUsuariosDiarios,
+  cargarAcciones, cargarHerramientasSesiones, cargarModelos, cargarPaywalls, cargarSatisfaccion,
 } from './consultas'
+import { EVENTOS_DE_LA_IA, etiquetaAccion, pct } from './etiquetas'
 import { entero, useCarga } from './nucleo'
-import { Aviso, Datos, FilaBarra, GraficoBarras, Tarjeta, type PuntoBarra } from './ui'
-
-const DIAS_GRAFICO = 30
-
-/** Rellena con ceros los días sin actividad: la vista solo devuelve los días con eventos. */
-function ultimosDias(filas: { fecha: string; activos: number }[]): PuntoBarra[] {
-  const porFecha = new Map(filas.map(f => [f.fecha, f.activos]))
-  const hoy = Date.now()
-  return Array.from({ length: DIAS_GRAFICO }, (_, i) => {
-    const iso = new Date(hoy - (DIAS_GRAFICO - 1 - i) * 86_400_000).toISOString().slice(0, 10)
-    const [, mes, dia] = iso.split('-')
-    const valor = porFecha.get(iso) ?? 0
-    return {
-      clave: iso,
-      valor,
-      titulo: `${dia}/${mes}: ${valor} ${valor === 1 ? 'persona activa' : 'personas activas'}`,
-      marca: i % 7 === 0 ? `${dia}/${mes}` : undefined,
-    }
-  })
-}
+import { Aviso, Datos, FilaBarra, Tarjeta } from './ui'
 
 export default function TabAnaliticas({ refresco }: { refresco: number }) {
-  const ranking = useCarga(cargarRanking, refresco)
-  const diarios = useCarga(cargarUsuariosDiarios, refresco)
-  const horas = useCarga(cargarUsoPorHora, refresco)
+  const herramientas = useCarga(cargarHerramientasSesiones, refresco)
+  const acciones = useCarga(cargarAcciones, refresco)
   const satisfaccion = useCarga(cargarSatisfaccion, refresco)
   const paywalls = useCarga(cargarPaywalls, refresco)
-  const dispositivos = useCarga(cargarDispositivos, refresco)
   const modelos = useCarga(cargarModelos, refresco)
-  const origenes = useCarga(cargarOrigenes, refresco)
 
   return (
     <div className="flex flex-col gap-4">
@@ -45,47 +24,57 @@ export default function TabAnaliticas({ refresco }: { refresco: number }) {
       </Aviso>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Tarjeta titulo="Herramientas más usadas" ayuda="Eventos registrados por herramienta, con personas distintas y lecturas completadas." className="md:col-span-2">
-          <Datos carga={ranking} esVacio={r => r.length === 0}>
+        <Tarjeta
+          titulo="Herramientas, últimos 30 días"
+          ayuda="Aperturas, lecturas terminadas (con IA o desde la caché) y veces que se topan con el límite. «Leen» es el porcentaje de aperturas que acaban en lectura."
+          className="md:col-span-2"
+        >
+          <Datos carga={herramientas} esVacio={r => r.length === 0} vacio="Aún no hay uso de herramientas registrado en 30 días.">
             {filas => {
-              const max = Math.max(...filas.map(f => f.total_usos), 1)
+              const max = Math.max(...filas.map(f => f.aperturas), 1)
               return (
                 <ul className="flex flex-col gap-4">
-                  {filas.map(f => (
-                    <FilaBarra
-                      key={f.herramienta}
-                      etiqueta={f.herramienta}
-                      valor={f.total_usos}
-                      max={max}
-                      detalle={`${entero(f.usuarios_unicos)} pers.${f.pct_completadas !== null ? ` · ${f.pct_completadas} % completadas` : ''}`}
-                    />
-                  ))}
+                  {filas.map(f => {
+                    const lecturas = f.lecturasIA + f.lecturasCache
+                    const partes: string[] = []
+                    if (lecturas > 0) partes.push(`${entero(lecturas)} lecturas (${pct(f.lecturasCache, lecturas)} % de la caché)`)
+                    if (f.aperturas > 0 && lecturas > 0) partes.push(`leen ${Math.min(100, pct(lecturas, f.aperturas))} %`)
+                    if (f.limites > 0) partes.push(`${f.limites} veces al límite`)
+                    return (
+                      <FilaBarra
+                        key={f.herramienta}
+                        etiqueta={f.herramienta}
+                        valor={f.aperturas}
+                        max={max}
+                        detalle={`${entero(f.sesiones)} ses.`}
+                        nota={partes.length > 0 ? partes.join(' · ') : undefined}
+                      />
+                    )
+                  })}
                 </ul>
               )
             }}
           </Datos>
         </Tarjeta>
 
-        <Tarjeta titulo="Personas activas por día" ayuda="Últimos 30 días.">
-          <Datos carga={diarios} esVacio={d => d.length === 0}>
-            {filas => {
-              const puntos = ultimosDias(filas)
-              const pico = puntos.reduce((a, b) => (b.valor > a.valor ? b : a), puntos[0])
-              return <GraficoBarras puntos={puntos} resumen={`Personas activas por día en los últimos 30 días. Máximo: ${pico.titulo}`} />
-            }}
-          </Datos>
-        </Tarjeta>
-
-        <Tarjeta titulo="Uso por hora" ayuda="Últimos 7 días, en hora UTC (en España, sumar 1 h en invierno y 2 h en verano).">
-          <Datos carga={horas} esVacio={h => h.length === 0}>
-            {filas => {
-              const porHora = new Map(filas.map(f => [f.hora, f.total]))
-              const puntos: PuntoBarra[] = Array.from({ length: 24 }, (_, h) => {
-                const valor = porHora.get(h) ?? 0
-                return { clave: String(h), valor, titulo: `${h} h UTC: ${valor} eventos`, marca: h % 6 === 0 ? `${h} h` : undefined }
-              })
-              const pico = puntos.reduce((a, b) => (b.valor > a.valor ? b : a), puntos[0])
-              return <GraficoBarras puntos={puntos} resumen={`Uso por hora en los últimos 7 días. Máximo: ${pico.titulo}`} />
+        <Tarjeta titulo="Acciones" ayuda="Instalar la app, compartir, escuchar, cuenta, lista de espera y avisos. Últimos 30 días." className="md:col-span-2">
+          <Datos carga={acciones} esVacio={a => a.filter(x => !EVENTOS_DE_LA_IA.has(x.evento)).length === 0} vacio="Aún no hay acciones registradas.">
+            {todas => {
+              const filas = todas.filter(a => !EVENTOS_DE_LA_IA.has(a.evento))
+              const max = Math.max(...filas.map(f => f.veces), 1)
+              return (
+                <ul className="flex flex-col gap-4">
+                  {filas.map(f => (
+                    <FilaBarra
+                      key={`${f.evento}|${f.detalle}`}
+                      etiqueta={etiquetaAccion(f.evento, f.detalle)}
+                      valor={f.veces}
+                      max={max}
+                      detalle={`${f.sesiones} ses.`}
+                    />
+                  ))}
+                </ul>
+              )
             }}
           </Datos>
         </Tarjeta>
@@ -122,39 +111,6 @@ export default function TabAnaliticas({ refresco }: { refresco: number }) {
                 </ul>
               )
             }}
-          </Datos>
-        </Tarjeta>
-
-        <Tarjeta titulo="De dónde llegan" ayuda="Sesiones de los últimos 30 días por enlace o web de origen. «directo» es quien escribe la dirección o abre la app instalada. Si publicas con un enlace como semitua.com/hoy?utm_source=instagram&utm_campaign=carta-del-dia, aparece aquí con ese nombre." className="md:col-span-2">
-          <Datos carga={origenes} esVacio={o => o.length === 0} vacio="Aún no hay visitas con origen registrado.">
-            {filas => {
-              const max = Math.max(...filas.map(f => f.sesiones), 1)
-              return (
-                <ul className="flex flex-col gap-4">
-                  {filas.map(f => (
-                    <FilaBarra
-                      key={`${f.origen}|${f.campana ?? ''}`}
-                      etiqueta={f.campana ? `${f.origen} · ${f.campana}` : f.origen}
-                      valor={f.sesiones}
-                      max={max}
-                      detalle={`${f.vuelven} vuelven · ${f.lecturas} lecturas`}
-                    />
-                  ))}
-                </ul>
-              )
-            }}
-          </Datos>
-        </Tarjeta>
-
-        <Tarjeta titulo="Dispositivos">
-          <Datos carga={dispositivos} esVacio={d => d.length === 0}>
-            {filas => (
-              <ul className="flex flex-col gap-4">
-                {filas.map(f => (
-                  <FilaBarra key={f.dispositivo} etiqueta={f.dispositivo} valor={f.pct} unidad=" %" max={100} detalle={`${f.usuarios} pers.`} />
-                ))}
-              </ul>
-            )}
           </Datos>
         </Tarjeta>
 
