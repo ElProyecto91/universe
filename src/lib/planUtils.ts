@@ -28,7 +28,7 @@ export const EXPERTOS_ACTIVOS = false
 export const LIMITES = {
   invitado: { porDia: 6, porHora: 3 },
   free: { porDia: 10, porHora: 6 },
-  premium: { porDia: 200, porHora: 40 },
+  premium: { porDia: 80, porHora: 15 },
 } as const
 
 // Rutas que exigen Premium cuando PAGOS_ACTIVOS es true (lecturas largas, no cacheables o

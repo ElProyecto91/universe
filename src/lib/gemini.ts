@@ -102,7 +102,7 @@ const pausa = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 export async function llamarGemini(params: LlamarGeminiParams): Promise<LlamarGeminiResult> {
   const {
     herramienta,
-    usarLite = false,
+    usarLite = true, // Lite por defecto: Flash solo con `usarLite: false` y decisión expresa
     cacheable = false,
     cacheExpiraHoras = 24,
     temperatura = 0.8,

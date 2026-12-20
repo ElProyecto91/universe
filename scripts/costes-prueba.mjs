@@ -39,5 +39,24 @@ for (const f of readdirSync(new URL('../src/pages/', import.meta.url))) {
 }
 ok(malCacheadas.length === 0, `ninguna página cachea un prompt con nombre o pregunta${malCacheadas.length ? ' (' + malCacheadas.join(', ') + ')' : ''}`)
 
+console.log('── Techos de gasto por plan (cliente y servidor coinciden) ──')
+const fn = leer('supabase/functions/gemini/index.ts')
+const plan = leer('src/lib/planUtils.ts')
+const cli = leer('src/lib/gemini.ts')
+const num = (txt, re) => { const m = txt.match(re); return m ? Number(m[1]) : NaN }
+const srvFree = { hora: num(fn, /free:\s*\{\s*hora:\s*(\d+)/), dia: num(fn, /free:\s*\{[^}]*dia:\s*(\d+)/), gasto: num(fn, /free:\s*\{[^}]*gastoDiaUsd:\s*([\d.]+)/) }
+const srvPrem = { hora: num(fn, /premium:\s*\{\s*hora:\s*(\d+)/), dia: num(fn, /premium:\s*\{[^}]*dia:\s*(\d+)/), gasto: num(fn, /premium:\s*\{[^}]*gastoDiaUsd:\s*([\d.]+)/) }
+const cliFree = { hora: num(plan, /free:\s*\{\s*porDia:\s*\d+,\s*porHora:\s*(\d+)/), dia: num(plan, /free:\s*\{\s*porDia:\s*(\d+)/) }
+const cliPrem = { hora: num(plan, /premium:\s*\{\s*porDia:\s*\d+,\s*porHora:\s*(\d+)/), dia: num(plan, /premium:\s*\{\s*porDia:\s*(\d+)/) }
+ok(srvFree.dia === cliFree.dia && srvFree.hora === cliFree.hora, `cupo gratuito igual en pantalla y en la función (${cliFree.dia}/día, ${cliFree.hora}/hora)`)
+ok(srvPrem.dia === cliPrem.dia && srvPrem.hora === cliPrem.hora, `cupo premium igual en pantalla y en la función (${cliPrem.dia}/día, ${cliPrem.hora}/hora)`)
+// Peor caso por persona y mes = techo diario × 30: debe quedar en una fracción de lo que paga el plan
+ok(srvFree.gasto > 0 && srvFree.gasto <= 0.05, `techo de gasto gratuito ≤ 0,05 USD/día (${srvFree.gasto}) → peor caso ${(srvFree.gasto * 30).toFixed(2)} USD/mes`)
+ok(srvPrem.gasto > 0 && srvPrem.gasto <= 0.3, `techo de gasto premium ≤ 0,30 USD/día (${srvPrem.gasto}) → peor caso ${(srvPrem.gasto * 30).toFixed(2)} USD/mes`)
+ok(num(fn, /INVITADOS_TOTAL_DIA\s*=\s*(\d+)/) <= 150, 'tope global de invitados ≤ 150 consultas al día')
+ok(/usarLite\s*=\s*true/.test(cli), 'el cliente usa Lite por defecto')
+ok(/body\?\.usarLite\s*!==\s*false/.test(fn) && !/body\?\.usarLite\s*===\s*true/.test(fn), 'la función usa Lite salvo que se pida Flash de forma expresa')
+ok(num(fn, /presupuesto_diario_usd\s*\?\?\s*(\d+)/) <= 1 && num(fn, /presupuesto_mensual_usd\s*\?\?\s*(\d+)/) <= 15, 'presupuestos por defecto de la función ≤ 1 USD/día y ≤ 15 USD/mes')
+
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`)
 process.exit(fallos ? 1 : 0)

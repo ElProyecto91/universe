@@ -48,16 +48,18 @@ const LIMITES = {
 
 // Cupo por plan. Son TECHOS del código: ai_config puede bajarlos pero no subirlos, así una
 // fila mal editada no abre el grifo. El mismo reparto está en src/lib/planUtils.ts.
+// gastoDiaUsd es el TECHO DE GASTO por persona y día (ai_usage): corta aunque queden consultas. Una consulta
+// típica con Lite cuesta ~0,0004 USD y una lectura larga ~0,005 USD, así que el uso normal queda muy por debajo.
 const PLANES = {
-  free: { hora: 6, dia: 10, gastoDiaUsd: 0.1 },
-  premium: { hora: 40, dia: 200, gastoDiaUsd: 1.5 },
+  free: { hora: 6, dia: 10, gastoDiaUsd: 0.05 },
+  premium: { hora: 15, dia: 80, gastoDiaUsd: 0.3 },
 }
 
 // Invitados: por IP (en memoria, por instancia; best-effort) y un tope global durable
 // (se cuenta en ai_usage con user_id null) para que ningún grupo de IPs agote el presupuesto.
 const INVITADOS_POR_HORA = 3
 const INVITADOS_POR_DIA = 6
-const INVITADOS_TOTAL_DIA = 300
+const INVITADOS_TOTAL_DIA = 150
 const ipHits = new Map<string, number[]>()
 
 // Sufijo de ai_usage para consultas que fallaron habiendo gastado tokens: cuentan para el
@@ -368,8 +370,9 @@ serve(async (req) => {
       return json({ error: 'Consulta demasiado larga.', codigo: 'peticion' }, 413, cors)
     }
 
+    // Lite es el modelo por defecto: Flash solo si la petición lo pide de forma expresa (`usarLite: false`).
     // Los invitados usan siempre el modelo barato: quien no ha creado cuenta no gasta Flash.
-    const usarLite = esInvitado ? true : body?.usarLite === true
+    const usarLite = esInvitado ? true : body?.usarLite !== false
     const maxTokens = Math.round(numero(body?.maxTokens, 1500, 1, lim.maxTokens))
     const temperatura = numero(body?.temperatura, 0.8, 0, 1.5)
     const herramienta =
@@ -402,8 +405,8 @@ serve(async (req) => {
     const cfg = cfgR?.data
     const config = {
       activo: cfg?.activo ?? true,
-      presupuesto_diario_usd: Number(cfg?.presupuesto_diario_usd ?? 5),
-      presupuesto_mensual_usd: Number(cfg?.presupuesto_mensual_usd ?? 50),
+      presupuesto_diario_usd: Number(cfg?.presupuesto_diario_usd ?? 1),
+      presupuesto_mensual_usd: Number(cfg?.presupuesto_mensual_usd ?? 15),
       hora_free: Number(cfg?.limite_calls_hora_free ?? PLANES.free.hora),
       dia_free: Number(cfg?.limite_calls_dia_free ?? PLANES.free.dia),
       hora_premium: Number(cfg?.limite_calls_hora_premium ?? PLANES.premium.hora),
