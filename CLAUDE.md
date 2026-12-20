@@ -19,7 +19,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
-  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
+  `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
@@ -188,6 +188,18 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   módulos y sus textos, y cada pieza enlaza con su ficha. Acepta fechas de 1901 a hoy (el calendario chino está verificado de 1900 a 2099). Comparte con
   «Tus tres grandes» y la carta natal la clave `cartaNatalDatos` de `localStorage` y lee `testElementoResultado`; nada sale del dispositivo. Es un retrato
   simbólico para reflexionar: las tradiciones pueden no coincidir y la pantalla lo dice. Sin IA, sin cupo y sin red.
+- `fortalezas.ts` + `Fortalezas.tsx` (`/fortalezas`: mapa de fortalezas): 24 fortalezas en cinco áreas (mente, corazón, acción, convivencia y calma; lista propia, no la de ningún
+  instrumento con marca), valoradas de 1 a 4. El resultado enseña las que más describen (todas las del nivel más alto, y si son menos de tres se baja un nivel: sin
+  desempates por el orden de la lista, que sesgarían hacia las primeras áreas), el promedio por áreas y, solo si la diferencia es clara (≥0,4 y sin empate), un área «con
+  más espacio para crecer». No es un test psicológico, no mide ni diagnostica y no hay fortalezas mejores que otras (la pantalla lo dice); cada reflexión es «Puede invitarte
+  a…». Sin IA, sin red; las respuestas viven solo en `localStorage` (`fortalezasRespuestas`). Los nombres de una sola palabra los detecta mal el extractor: comprueba que existen.
+- `habitos.ts` + `Habitos.tsx` (`/habitos`: hábitos por ciclos lunares): hasta cinco hábitos que se marcan día a día dentro del ciclo lunar actual (de una luna nueva a la
+  siguiente: 29 o 30 días locales; las fases salen de `fasesEntre` de `calendarioLunar.ts`) con el resumen del ciclo anterior. No se pueden marcar días futuros y se
+  conservan 400 días. Es una forma de dar ritmo a los días, **no un método de eficacia comprobada** (la nota lo dice): no prometas resultados. Sin IA, sin red; todo en
+  `localStorage` (`semitua_habitos`). Los hábitos los escribe la persona, así que no se traducen. La prueba recorre cuatro años de ciclos.
+- `preguntaDelDia.ts` + `PreguntaDelDia.tsx` (`/pregunta-del-dia`): una de 40 preguntas de reflexión por fecha local (nunca la misma dos días seguidos; salen todas cada 40
+  días) y «Otra pregunta». No guarda nada: para escribir la respuesta enlaza al **Diario espiritual que ya existe** (`/diario`, `Diario.tsx` con `lib/motores/diario`); no hagas
+  otro diario. Ninguna pregunta predice ni diagnostica y la nota dice que no es una terapia ni un test.
 - `respiracion.ts` + `sonidoRespiracion.ts` + `RespiracionGuiada.tsx` (`/respiracion-guiada`): burbuja que se agranda y se encoge con
   contador y sonido suave (Web Audio sintetizado, solo se crea tras un gesto de la persona). Tres ritmos suaves (caja 4·4·4·4,
   4-7-8, coherente 5·5) y un modo de retenciones largas (30 a 90 s). **Reglas de seguridad que no se negocian**: las retenciones
