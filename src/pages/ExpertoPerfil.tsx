@@ -1,6 +1,7 @@
 // src/pages/ExpertoPerfil.tsx
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { registrarEvento } from '../hooks/useAnalytics'
 import { EXPERTOS_ACTIVOS } from '../lib/planUtils'
 import { localeActual } from '../i18n/motor'
 
@@ -156,6 +157,7 @@ export default function ExpertoPerfil() {
       console.error('[expertos] lista de espera:', error.message)
       setMsgAviso('No hemos podido apuntarte ahora mismo. Inténtalo de nuevo más tarde.')
     } else {
+      void registrarEvento({ evento: 'lista_espera', detalle: 'expertos' })
       setMsgAviso('✅ Apuntado. Te avisaremos por email cuando se abran las consultas.')
     }
     setAvisando(false)

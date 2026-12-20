@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { registrarEvento } from '../hooks/useAnalytics'
 import { LIMITES } from '../lib/planUtils'
 
 const BENEFICIOS_FREE = [
@@ -80,6 +81,7 @@ export default function Premium() {
         setErrorEnvio('No hemos podido apuntarte ahora mismo. Inténtalo de nuevo en unos minutos.')
       } else {
         setEnviado(true)
+        void registrarEvento({ evento: 'lista_espera', detalle: String(planSeleccionado) })
       }
     } catch (err) {
       console.error('[premium] lista de espera:', err)

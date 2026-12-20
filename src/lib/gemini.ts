@@ -17,6 +17,7 @@
 // ============================================================
 
 import { supabase } from './supabase'
+import { registrarEvento } from '../hooks/useAnalytics'
 import { idiomaActual } from '../i18n/motor'
 import { adaptarPrompt, factorTokens } from '../i18n/ia'
 
@@ -125,6 +126,8 @@ export async function llamarGemini(params: LlamarGeminiParams): Promise<LlamarGe
       await pausa(PAUSA_REINTENTO_MS)
       resultado = await intentar(peticion)
     }
+    // Un fallo que la persona ve (tras el reintento) se anota con su código; nunca el prompt ni la respuesta
+    if (resultado.error) void registrarEvento({ evento: 'fallo_ia', detalle: resultado.codigo ?? 'desconocido' })
     return resultado
   })()
 

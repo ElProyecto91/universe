@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import { supabase } from '../lib/supabase'
+import { registrarEvento, registrarEventoYEsperar } from '../hooks/useAnalytics'
 import SelectorIdioma from '../components/SelectorIdioma'
 
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8980A]'
@@ -83,12 +84,14 @@ export default function Auth() {
     try {
       if (modo === 'registro') {
         const { error } = await supabase.auth.signUp({ email: correo, password })
+        if (!error) void registrarEvento({ evento: 'registro_enviado', detalle: 'email' })
         setMensaje(error ? textoDeError(error, true) : 'Revisa tu email para confirmar tu cuenta.')
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: correo, password })
         if (error) {
           setMensaje(textoDeError(error, false))
         } else {
+          await registrarEventoYEsperar({ evento: 'sesion_iniciada', detalle: 'email' })
           window.location.href = '/universo'
         }
       }
@@ -102,6 +105,7 @@ export default function Auth() {
     if (cargandoGoogle) return
     setCargandoGoogle(true)
     setMensaje('')
+    void registrarEvento({ evento: 'registro_enviado', detalle: 'google' })
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

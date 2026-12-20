@@ -8,6 +8,7 @@
 
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { idiomaActual, t } from '../i18n/motor'
+import { registrarEvento } from '../hooks/useAnalytics'
 import {
   alCambiarVoces, estadoVoz, guardarPreferenciaVoz, leerEnVoz, leerPreferenciaVoz, pararVoz, pausarVoz, seguirVoz,
   suscribirVoz, vocesDisponibles, type PreferenciaVoz, type VozDispositivo,
@@ -50,6 +51,7 @@ export default function BotonVoz({ texto }: { texto: string }) {
   const escuchar = () => {
     if (sinVozPermitida) { setAjustes(true); return }
     leerEnVoz(id, texto, idioma)
+    void registrarEvento({ evento: 'escucha_voz' })
   }
 
   return (

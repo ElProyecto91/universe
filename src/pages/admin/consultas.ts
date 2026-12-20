@@ -213,6 +213,128 @@ export async function cargarOrigenes(): Promise<{ origen: string; campana: strin
   }))
 }
 
+// ── Audiencia y acciones (migración 20261221000000_analytics_medicion) ─────────
+// Todo se cuenta por SESIÓN (la mayoría de las visitas son anónimas y no tienen user_id), de los últimos
+// 30 días y sin la cuenta administradora. Si la migración aún no está aplicada, cada tarjeta enseña
+// «Aún no activado» (ver describirError).
+
+type Fila = Record<string, unknown>
+const filasDe = (r: { data: unknown; error: { message: string; code?: string } | null }): Fila[] => (comprobar(r as { data: Fila[] | null; error: { message: string; code?: string } | null }) ?? [])
+
+export interface KpisSesiones {
+  hoy: number; sietedias: number; treintadias: number
+  vuelven: number; conLectura: number; conLimite: number
+  conPaginas: number; unaPagina: number
+  paginasPorSesion: number; segundosPorSesion: number
+}
+
+export async function cargarKpisSesiones(): Promise<KpisSesiones> {
+  const f = comprobar(await supabase.from('v_kpis_sesiones').select('*').maybeSingle()) as Fila | null
+  return {
+    hoy: numero(f?.sesiones_hoy), sietedias: numero(f?.sesiones_7d), treintadias: numero(f?.sesiones_30d),
+    vuelven: numero(f?.vuelven_30d), conLectura: numero(f?.con_lectura_30d), conLimite: numero(f?.con_limite_30d),
+    conPaginas: numero(f?.con_paginas_30d), unaPagina: numero(f?.una_pagina_30d),
+    paginasPorSesion: numero(f?.paginas_por_sesion), segundosPorSesion: numero(f?.segundos_por_sesion),
+  }
+}
+
+export async function cargarSesionesDiarias(): Promise<{ fecha: string; valor: number; vuelven: number; conLectura: number }[]> {
+  return filasDe(await supabase.from('v_sesiones_diarias').select('fecha, sesiones, vuelven, con_lectura').order('fecha'))
+    .map(f => ({ fecha: String(f.fecha), valor: numero(f.sesiones), vuelven: numero(f.vuelven), conLectura: numero(f.con_lectura) }))
+}
+
+export async function cargarEtapasVisita(): Promise<{ etapa: string; sesiones: number }[]> {
+  return filasDe(await supabase.from('v_etapas_visita').select('orden, etapa, sesiones').order('orden'))
+    .map(f => ({ etapa: String(f.etapa), sesiones: numero(f.sesiones) }))
+}
+
+export async function cargarPaginas(): Promise<{ ruta: string; vistas: number; sesiones: number; segundos: number }[]> {
+  return filasDe(await supabase.from('v_paginas').select('ruta, vistas, sesiones, segundos_medios').limit(15))
+    .map(f => ({ ruta: String(f.ruta), vistas: numero(f.vistas), sesiones: numero(f.sesiones), segundos: numero(f.segundos_medios) }))
+}
+
+export async function cargarEntradas(): Promise<{ ruta: string; sesiones: number; siguen: number; conLectura: number }[]> {
+  return filasDe(await supabase.from('v_entradas').select('ruta, sesiones, siguen, con_lectura').limit(10))
+    .map(f => ({ ruta: String(f.ruta), sesiones: numero(f.sesiones), siguen: numero(f.siguen), conLectura: numero(f.con_lectura) }))
+}
+
+export async function cargarFlujoPaginas(): Promise<{ origen: string; destino: string; veces: number }[]> {
+  return filasDe(await supabase.from('v_flujo_paginas').select('origen, destino, veces').limit(10))
+    .map(f => ({ origen: String(f.origen), destino: String(f.destino), veces: numero(f.veces) }))
+}
+
+export async function cargarRetencionSesiones(): Promise<{ tramo: string; sesiones: number; conLectura: number }[]> {
+  return filasDe(await supabase.from('v_retencion_sesiones').select('tramo, orden, sesiones, con_lectura').order('orden'))
+    .map(f => ({ tramo: String(f.tramo), sesiones: numero(f.sesiones), conLectura: numero(f.con_lectura) }))
+}
+
+export type DimensionPerfil = 'idioma' | 'pais' | 'dispositivo' | 'navegador' | 'hora' | 'dia' | 'signo' | 'edad' | 'intencion'
+
+export async function cargarPerfilVisitantes(): Promise<Record<DimensionPerfil, { valor: string; sesiones: number }[]>> {
+  const vacio = (): Record<DimensionPerfil, { valor: string; sesiones: number }[]> =>
+    ({ idioma: [], pais: [], dispositivo: [], navegador: [], hora: [], dia: [], signo: [], edad: [], intencion: [] })
+  const salida = vacio()
+  for (const f of filasDe(await supabase.from('v_perfil_visitantes').select('dimension, valor, sesiones'))) {
+    const d = String(f.dimension) as DimensionPerfil
+    if (salida[d]) salida[d].push({ valor: String(f.valor), sesiones: numero(f.sesiones) })
+  }
+  for (const d of Object.keys(salida) as DimensionPerfil[]) salida[d].sort((a, b) => b.sesiones - a.sesiones)
+  return salida
+}
+
+export interface AccionMedida { evento: string; detalle: string; veces: number; sesiones: number }
+
+export async function cargarAcciones(): Promise<AccionMedida[]> {
+  return filasDe(await supabase.from('v_acciones').select('evento, detalle, veces, sesiones'))
+    .map(f => ({ evento: String(f.evento), detalle: String(f.detalle ?? ''), veces: numero(f.veces), sesiones: numero(f.sesiones) }))
+}
+
+export interface HerramientaSesiones {
+  herramienta: string; sesiones: number; aperturas: number; lecturasIA: number; lecturasCache: number
+  limites: number; positivas: number; negativas: number
+}
+
+export async function cargarHerramientasSesiones(): Promise<HerramientaSesiones[]> {
+  return filasDe(await supabase.from('v_herramientas_sesiones')
+    .select('herramienta, sesiones, aperturas, lecturas_ia, lecturas_cache, limites, positivas, negativas').limit(15))
+    .map(f => ({
+      herramienta: String(f.herramienta), sesiones: numero(f.sesiones), aperturas: numero(f.aperturas),
+      lecturasIA: numero(f.lecturas_ia), lecturasCache: numero(f.lecturas_cache), limites: numero(f.limites),
+      positivas: numero(f.positivas), negativas: numero(f.negativas),
+    }))
+}
+
+export async function cargarLatenciaIA(): Promise<{ modelo: string; llamadas: number; p50: number; p95: number }[]> {
+  return filasDe(await supabase.from('v_latencia_ia').select('modelo_ia, llamadas, p50_ms, p95_ms'))
+    .map(f => ({ modelo: String(f.modelo_ia), llamadas: numero(f.llamadas), p50: numero(f.p50_ms), p95: numero(f.p95_ms) }))
+}
+
+export interface ContadoresNegocio {
+  registradas: number; registradas7d: number; registradas30d: number; premium: number
+  listaEspera: number; listaEspera7d: number; listaEsperaPorPlan: Record<string, number>
+  pushActivos: number; lecturasGuardadas30d: number; personasConHistorial: number
+  horoscopoDiasCompletos7d: number; horoscopoUltimoDiaCompleto: string | null
+  cacheIAFilas: number; iaLlamadas30d: number; iaFallos30d: number; iaCoste30d: number
+}
+
+export async function cargarContadoresNegocio(): Promise<ContadoresNegocio> {
+  const f = comprobar(await supabase.rpc('admin_contadores')) as Fila | null
+  const porPlan: Record<string, number> = {}
+  const crudo = (f?.lista_espera_por_plan ?? {}) as Record<string, unknown>
+  for (const [plan, n] of Object.entries(crudo)) porPlan[plan] = numero(n)
+  return {
+    registradas: numero(f?.registradas), registradas7d: numero(f?.registradas_7d), registradas30d: numero(f?.registradas_30d),
+    premium: numero(f?.premium),
+    listaEspera: numero(f?.lista_espera_total), listaEspera7d: numero(f?.lista_espera_7d), listaEsperaPorPlan: porPlan,
+    pushActivos: numero(f?.push_activos), lecturasGuardadas30d: numero(f?.lecturas_guardadas_30d),
+    personasConHistorial: numero(f?.personas_con_historial),
+    horoscopoDiasCompletos7d: numero(f?.horoscopo_dias_completos_7d),
+    horoscopoUltimoDiaCompleto: f?.horoscopo_ultimo_dia_completo ? String(f.horoscopo_ultimo_dia_completo) : null,
+    cacheIAFilas: numero(f?.cache_ia_filas), iaLlamadas30d: numero(f?.ia_llamadas_30d),
+    iaFallos30d: numero(f?.ia_fallos_30d), iaCoste30d: numero(f?.ia_coste_30d_usd),
+  }
+}
+
 // ── IA ──────────────────────────────────────────────────────
 
 export interface CostesIA {

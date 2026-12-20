@@ -105,7 +105,7 @@ const hook = fs.readFileSync(path.join(RAIZ, 'src/hooks/useAnalytics.ts'), 'utf8
 const iConsent = hook.indexOf('analiticasPermitidas()')
 const iOrigen = hook.indexOf('origenParaEvento(')
 ok(iConsent > 0 && iOrigen > iConsent, 'useAnalytics calcula el origen después de comprobar el consentimiento')
-ok(/sinColumnasOrigen/.test(hook) && /origen\|campana/.test(hook), 'si las columnas aún no existen, el evento se guarda sin ellas')
+ok(/sinColumnasNuevas/.test(hook) && /origen\|campana/.test(hook), 'si las columnas aún no existen, el evento se guarda sin ellas')
 const main = fs.readFileSync(path.join(RAIZ, 'src/main.tsx'), 'utf8')
 ok(/iniciarCapturaDeOrigen\(window\.location\.search, document\.referrer/.test(main), 'main.tsx captura el origen al arrancar')
 const origenTs = fs.readFileSync(path.join(RAIZ, 'src/lib/origen.ts'), 'utf8')

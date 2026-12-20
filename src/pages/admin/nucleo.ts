@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type PestanaId = 'resumen' | 'analiticas' | 'ia' | 'usuarios' | 'registro'
+export type PestanaId = 'resumen' | 'audiencia' | 'analiticas' | 'ia' | 'usuarios' | 'registro'
 
 export class ErrorAdmin extends Error {
   codigo?: string

@@ -7,6 +7,7 @@
 // ============================================================
 
 import { useState, useEffect } from 'react'
+import { registrarEvento } from '../hooks/useAnalytics'
 
 const CLAVE_RECHAZADO = 'pwa_prompt_rechazado'
 const ESPERA_MS = 30000
@@ -39,7 +40,12 @@ export default function PWAInstallPrompt() {
     }
 
     let temporizador: ReturnType<typeof setTimeout> | undefined
-    const mostrarTras = () => { temporizador = setTimeout(() => setVisible(true), ESPERA_MS) }
+    const mostrarTras = () => {
+      temporizador = setTimeout(() => {
+        setVisible(true)
+        void registrarEvento({ evento: 'instalacion_pwa', detalle: 'aviso_mostrado' })
+      }, ESPERA_MS)
+    }
 
     const alInstalar = (e: Event) => {
       e.preventDefault()
@@ -49,7 +55,7 @@ export default function PWAInstallPrompt() {
       clearTimeout(temporizador)
       mostrarTras()
     }
-    const alInstalada = () => setInstalado(true)
+    const alInstalada = () => { setInstalado(true); void registrarEvento({ evento: 'instalacion_pwa', detalle: 'instalada' }) }
 
     window.addEventListener('beforeinstallprompt', alInstalar)
     window.addEventListener('appinstalled', alInstalada)
@@ -71,6 +77,7 @@ export default function PWAInstallPrompt() {
     if (!prompt) return
     prompt.prompt()
     const { outcome } = await prompt.userChoice
+    void registrarEvento({ evento: 'instalacion_pwa', detalle: outcome === 'accepted' ? 'aceptada' : 'rechazada' })
     if (outcome === 'accepted') {
       setVisible(false)
       setInstalado(true)
@@ -80,6 +87,7 @@ export default function PWAInstallPrompt() {
   }
 
   const rechazar = () => {
+    void registrarEvento({ evento: 'instalacion_pwa', detalle: 'cerrada' })
     try { localStorage.setItem(CLAVE_RECHAZADO, 'true') } catch { /* sin almacenamiento: no pasa nada */ }
     setVisible(false)
   }

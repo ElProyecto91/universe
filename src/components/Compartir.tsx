@@ -1,4 +1,5 @@
 import { traducir } from '../i18n/motor'
+import { registrarEvento } from '../hooks/useAnalytics'
 interface Props {
   titulo: string
   texto: string
@@ -143,12 +144,14 @@ export default function Compartir({ titulo: tituloEs, texto: textoEs, hashtags =
             text:  `✨ ${appUrl}`,
             files: [file],
           })
+          void registrarEvento({ evento: 'compartir', detalle: 'imagen' })
         } else {
           // Fallback — descargar imagen
           const a = document.createElement('a')
           a.href = URL.createObjectURL(blob)
           a.download = 'universe-lectura.png'
           a.click()
+          void registrarEvento({ evento: 'compartir', detalle: 'descarga' })
         }
       }, 'image/png')
 
@@ -161,12 +164,14 @@ export default function Compartir({ titulo: tituloEs, texto: textoEs, hashtags =
           text:  `${titulo} 🌌\n\n${texto.substring(0, 200)}...\n\n${appUrl}`,
           url:   appUrl,
         })
+        void registrarEvento({ evento: 'compartir', detalle: 'texto' })
       }
     }
   }
 
   const copiarEnlace = () => {
     navigator.clipboard.writeText(appUrl)
+    void registrarEvento({ evento: 'compartir', detalle: 'enlace' })
   }
 
   return (

@@ -19,6 +19,7 @@ import '@fontsource/cormorant-garamond/latin-500.css'
 import { comprobarAcceso } from './admin/consultas'
 import { useCarga, type PestanaId } from './admin/nucleo'
 import TabAnaliticas from './admin/TabAnaliticas'
+import TabAudiencia from './admin/TabAudiencia'
 import TabIA from './admin/TabIA'
 import TabRegistro from './admin/TabRegistro'
 import TabResumen from './admin/TabResumen'
@@ -27,6 +28,7 @@ import { Boton, Esqueleto, FalloCarga, ProveedorAvisos } from './admin/ui'
 
 const PESTANAS: { id: PestanaId; etiqueta: string }[] = [
   { id: 'resumen', etiqueta: 'Resumen' },
+  { id: 'audiencia', etiqueta: 'Audiencia' },
   { id: 'analiticas', etiqueta: 'Analíticas' },
   { id: 'ia', etiqueta: 'IA' },
   { id: 'usuarios', etiqueta: 'Personas' },
@@ -176,6 +178,7 @@ export default function Admin() {
           {PESTANAS.filter(p => visitadas.has(p.id)).map(p => (
             <div key={p.id} role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`pestana-${p.id}`} hidden={pestana !== p.id}>
               {p.id === 'resumen' && <TabResumen refresco={refresco + cambios} irA={elegir} />}
+              {p.id === 'audiencia' && <TabAudiencia refresco={refresco} />}
               {p.id === 'analiticas' && <TabAnaliticas refresco={refresco} />}
               {p.id === 'ia' && <TabIA refresco={refresco} alCambiar={alCambiar} />}
               {p.id === 'usuarios' && <TabUsuarios refresco={refresco} yo={yo} alCambiar={alCambiar} />}
