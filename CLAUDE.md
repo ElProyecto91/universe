@@ -55,7 +55,7 @@ assets-src/                      Originales en alta resolución (tarot, fondo e 
 - Toda llamada a Gemini desde la app pasa por `llamarGemini()` (`src/lib/gemini.ts`), que llama a la
   Edge Function `gemini`. La función valida el usuario, limita tamaño, aplica el kill switch
   (`ai_config.activo`), el presupuesto y el rate limit, y registra el uso en `ai_usage`.
-- Coste: todas las páginas usan Lite (`usarLite: true`); Flash solo con decisión expresa (lo vigila `costes-prueba.mjs`). Un sorteo
+- Coste: todas las páginas usan Lite (`usarLite: true`), que además es el valor por defecto en `llamarGemini` y en la función; Flash solo con `usarLite: false` y decisión expresa (lo vigila `costes-prueba.mjs`, que también comprueba que los cupos de pantalla y de la función coinciden y que el techo de gasto diario por persona no sube). Un sorteo
   (carta, runa, figura…) se hace en el navegador con `enteroAlAzar` (`src/lib/azar.ts`), no pidiéndoselo a la IA. **No actives
   `cacheable` en un prompt con el nombre o la pregunta de la persona**: no se repite nunca (cero aciertos) y dejaría su lectura en
   una caché compartida. La caché solo sirve cuando el prompt depende de una elección finita (horóscopo, carta del día…).
