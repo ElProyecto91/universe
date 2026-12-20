@@ -12,6 +12,8 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import CargandoLectura from '../components/CargandoLectura'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'geomancia'
 
@@ -261,7 +263,7 @@ export default function Geomancia() {
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
             <div className="bg-[#0d0015] border border-amber-800/40 rounded-3xl p-6 text-center">
-              <p className="text-4xl mb-3">🏺</p>
+              <Emblema simbolo="espiral" className="mb-3" />
               <p className="text-amber-600 text-xs tracking-widest uppercase mb-2">ʿIlm al-Raml · علم الرمل</p>
               <p className="text-white/60 text-xs leading-relaxed">La ciencia de la arena nació en el norte de África en el siglo IX. Dieciséis figuras formadas por puntos revelan la energía de cualquier pregunta. Patrimonio de la sabiduría islámica medieval.</p>
             </div>
@@ -290,7 +292,7 @@ export default function Geomancia() {
         {fase === 'lanzar' && (
           <div className="flex flex-col gap-4">
             <div className="bg-[#0d0015] border border-amber-800/40 rounded-3xl p-8 text-center">
-              <p className="text-5xl mb-4">✍️</p>
+              <Emblema simbolo="espiral" className="mb-4" />
               <p className="text-amber-600 text-xs tracking-widest uppercase mb-3">El geomante traza los puntos</p>
               <p className="text-white/60 text-xs leading-relaxed mb-4">
                 En la tradición árabe, el geomante traza hileras de puntos al azar sobre la arena — de derecha a izquierda, como la escritura árabe. Los puntos pares e impares revelan una de las 16 figuras sagradas.
@@ -335,11 +337,7 @@ export default function Geomancia() {
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">
               <p className="text-amber-600 text-xs tracking-widest uppercase mb-4">La lectura del geomante</p>
               {cargando ? (
-                <div className="flex gap-2 py-2">
-                  <div className="w-2 h-2 bg-amber-700 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-amber-700 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-amber-700 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                </div>
+                <CargandoLectura />
               ) : errorMsg ? (
                 <p className="text-red-300 text-sm">{errorMsg}</p>
               ) : (

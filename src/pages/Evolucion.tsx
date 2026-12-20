@@ -19,6 +19,7 @@ import { evolucion, type EstadoReto, type Guardado } from '../lib/evolucion'
 import { CLAVE_HABITOS } from '../lib/habitos'
 import { CLAVE_RACHA } from '../lib/hoy'
 import { CLAVE_RETOS, DIAS_RETO } from '../lib/retos'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'mi-evolucion'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -66,7 +67,7 @@ export default function Evolucion() {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Mi evolución" rutaAtras="/tradiciones" />
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">🌿</p>
+          <Emblema simbolo="espiral" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">Lo que has ido haciendo</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             Un repaso de tus retos, tus academias, tus hábitos y tus emociones, con sus fechas. Sin notas y sin compararte con nadie.

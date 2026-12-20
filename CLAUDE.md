@@ -51,6 +51,13 @@ assets-src/                      Originales en alta resolución (tarot, fondo e 
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
 
+## Aspecto de las herramientas
+- Las cabeceras de herramienta llevan `<Emblema simbolo="…" />` (medallón SVG dorado y morado, `src/components/Emblema.tsx`), no un emoji
+  grande: el emoji cambia con cada móvil y es lo que más delata una pantalla hecha deprisa. Para un símbolo nuevo, añade su trazo a `GLIFOS`
+  (24×24, línea de 1,4). El emoji pequeño dentro de listas y botones sí vale.
+- Toda espera de una lectura de IA usa `<CargandoLectura />` (`src/components/CargandoLectura.tsx`), no puntos que rebotan. Ambos giran muy
+  despacio y se quedan quietos con «reducir movimiento» (CSS en `src/index.css`).
+
 ## Cómo se usa la IA
 - Toda llamada a Gemini desde la app pasa por `llamarGemini()` (`src/lib/gemini.ts`), que llama a la
   Edge Function `gemini`. La función valida el usuario, limita tamaño, aplica el kill switch

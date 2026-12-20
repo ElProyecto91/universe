@@ -18,6 +18,7 @@ import { aplicarSeo, registrarSeo } from '../lib/seo'
 import {
   FICHAS, NUMEROS, RUTA_CAMINO, SEO_CAMINO, calcularCamino, parsearSlug, rutaDe, seoDeNumero, type Calculo, type Numero,
 } from '../lib/caminoDeVida'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'camino-de-vida'
 const CLAVE_FECHA = 'caminoDeVidaFecha'
@@ -219,7 +220,7 @@ export default function CaminoDeVida() {
         <CabeceraPagina titulo="Tu camino de vida" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-4xl leading-none mb-3">🔢</p>
+          <Emblema simbolo="numeros" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Tu camino de vida</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">El número que se desprende de tu fecha de nacimiento en la numerología pitagórica: una tradición para mirarte con calma, no para predecir nada.</p>
         </div>

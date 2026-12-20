@@ -19,6 +19,7 @@ import {
   decisionVacia, leerDecision, notasCompletas, opcionesValidas, primeras, quitarCriterio, ranking, serializarDecision, totales, ventajasDe,
   type Decision,
 } from '../lib/decisiones'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'decisiones'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -82,7 +83,7 @@ export default function Decisiones() {
         <div className="flex flex-col gap-5">
           {cab}
           <div className="text-center">
-            <p aria-hidden="true" className="text-5xl mb-2">⚖️</p>
+            <Emblema simbolo="balanza" className="mb-2" />
             <h1 className="text-white font-bold text-2xl leading-snug">Piensa una decisión</h1>
             <p className="text-white/80 text-sm leading-relaxed mt-2">
               Escribe lo que estás decidiendo y entre qué opciones dudas. Después pondrás lo que te importa y verás cómo sale cada una.
@@ -249,7 +250,7 @@ export default function Decisiones() {
       <div className="flex flex-col gap-6">
         {cab}
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">⚖️</p>
+          <Emblema simbolo="balanza" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">{d.pregunta.trim() || t('Tu decisión')}</h1>
         </div>
 

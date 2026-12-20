@@ -11,6 +11,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import CargandoLectura from '../components/CargandoLectura'
 
 const HERRAMIENTA = 'feng-shui'
 
@@ -217,11 +218,7 @@ export default function FengShui() {
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">
               <p className="text-xs tracking-widest uppercase mb-4" style={{ color: areaSeleccionada.colorHex }}>Guía de activación</p>
               {cargando ? (
-                <div className="flex gap-2 py-2">
-                  <div className="w-2 h-2 rounded-full animate-bounce" style={{ backgroundColor: areaSeleccionada.colorHex, animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 rounded-full animate-bounce" style={{ backgroundColor: areaSeleccionada.colorHex, animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 rounded-full animate-bounce" style={{ backgroundColor: areaSeleccionada.colorHex, animationDelay: '300ms' }} />
-                </div>
+                <CargandoLectura color={areaSeleccionada.colorHex} />
               ) : errorMsg ? (
                 <p className="text-red-300 text-sm">{errorMsg}</p>
               ) : (

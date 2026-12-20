@@ -10,6 +10,8 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import CargandoLectura from '../components/CargandoLectura'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'oracle-mix'
 
@@ -254,7 +256,7 @@ export default function OracleMix() {
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
             <div className="bg-[#080810] border border-purple-900/40 rounded-3xl p-6 text-center">
-              <p className="text-4xl mb-3">🔮</p>
+              <Emblema simbolo="cristal" className="mb-3" />
               <p className="text-purple-400 text-xs tracking-widest uppercase mb-2">Tres tradiciones · Una respuesta</p>
               <p className="text-white/60 text-xs leading-relaxed">El Oracle Mix combina el simbolismo arquetípico del Tarot, la energía planetaria de la Astrología y la vibración numérica del día. Tres voces antiguas para una sola pregunta.</p>
             </div>
@@ -360,11 +362,7 @@ export default function OracleMix() {
             <div className="bg-[#080810] border border-white/10 rounded-3xl p-6">
               <p className="text-purple-400 text-xs tracking-widest uppercase mb-4">Las tres voces · Una lectura</p>
               {cargando ? (
-                <div className="flex gap-2 py-2">
-                  <div className="w-2 h-2 bg-purple-600 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-amber-600 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                </div>
+                <CargandoLectura />
               ) : errorMsg ? (
                 <p className="text-red-300 text-sm">{errorMsg}</p>
               ) : (

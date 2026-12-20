@@ -17,6 +17,7 @@ import {
   AREAS, FORTALEZAS, NIVELES, TEXTO_NOTA, areaConMasEspacio, contestadas, destacadas, fortalezasDeArea, limpiarRespuestas,
   promediosPorArea, respuestasCompletas, type Respuestas,
 } from '../lib/fortalezas'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'fortalezas'
 const CLAVE = 'fortalezasRespuestas'
@@ -64,7 +65,7 @@ export default function Fortalezas() {
         <div className="flex flex-col gap-5">
           <CabeceraPagina titulo="Mapa de fortalezas" rutaAtras="/tradiciones" />
           <div className="text-center">
-            <p aria-hidden="true" className="text-5xl mb-2">🌟</p>
+            <Emblema simbolo="estrella" className="mb-2" />
             <h1 className="text-white font-bold text-2xl leading-snug">Lo que ya haces bien</h1>
             <p className="text-white/80 text-sm leading-relaxed mt-2">
               Valora de 1 a 4 cuánto te describe cada fortaleza en esta etapa de tu vida. No hay respuestas correctas: piensa en cómo eres de verdad, no en cómo te gustaría ser.
@@ -115,7 +116,7 @@ export default function Fortalezas() {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Mapa de fortalezas" rutaAtras="/tradiciones" />
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">🌟</p>
+          <Emblema simbolo="estrella" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">Tu mapa de fortalezas</h1>
         </div>
 

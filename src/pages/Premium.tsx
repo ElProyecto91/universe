@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { registrarEvento } from '../hooks/useAnalytics'
 import { LIMITES } from '../lib/planUtils'
+import Emblema from '../components/Emblema'
 
 const BENEFICIOS_FREE = [
   `${LIMITES.free.porDia} consultas con IA al día`,
@@ -114,7 +115,7 @@ export default function Premium() {
 
         {/* Hero */}
         <div className="text-center py-4">
-          <p className="text-5xl mb-3">✨</p>
+          <Emblema simbolo="estrella" className="mb-3" />
           <h1 className="text-2xl font-bold text-white mb-2">Más consultas, más profundidad</h1>
           <p className="text-white/60 text-sm leading-relaxed">
             Premium sube tu cupo diario de consultas con IA de {LIMITES.free.porDia} a {LIMITES.premium.porDia} y desbloquea todas las herramientas.

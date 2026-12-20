@@ -11,6 +11,8 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
+import CargandoLectura from '../components/CargandoLectura'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'ifa-oracle'
 
@@ -131,7 +133,7 @@ export default function IfaOracle() {
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
             <div className="bg-[#0d0015] border border-amber-500/30 rounded-3xl p-6 text-center">
-              <p className="text-4xl mb-3">🌴</p>
+              <Emblema simbolo="hoja" className="mb-3" />
               <p className="text-amber-400 text-xs tracking-widest uppercase mb-2">Oráculo de Ifá</p>
               <p className="text-white/60 text-xs leading-relaxed">El sistema adivinatorio más antiguo de África occidental. Patrimonio Inmaterial de la Humanidad UNESCO. Los 16 Odù son las voces de la sabiduría ancestral yoruba.</p>
             </div>
@@ -160,7 +162,7 @@ export default function IfaOracle() {
         {fase === 'lanzar' && (
           <div className="flex flex-col gap-4">
             <div className="bg-[#0d0015] border border-amber-500/30 rounded-3xl p-8 text-center">
-              <p className="text-5xl mb-4">🌰</p>
+              <Emblema simbolo="espiral" className="mb-4" />
               <p className="text-amber-400 text-xs tracking-widest uppercase mb-3">Las nueces de palma esperan</p>
               <p className="text-white/60 text-xs leading-relaxed mb-2">En la tradición yoruba, el Babaláwo lanza nueces de palma sagradas para revelar el Odù. Sostén tu pregunta en la mente con claridad y respeto.</p>
               <div className="bg-[#0d0015] border border-amber-500/20 rounded-2xl px-4 py-3 mt-4">
@@ -210,11 +212,7 @@ export default function IfaOracle() {
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">
               <p className="text-amber-400 text-xs tracking-widest uppercase mb-4">La voz del Babaláwo</p>
               {cargando ? (
-                <div className="flex gap-2 py-2">
-                  <div className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-amber-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                </div>
+                <CargandoLectura />
               ) : errorMsg ? (
                 <p className="text-red-300 text-sm">{errorMsg}</p>
               ) : (

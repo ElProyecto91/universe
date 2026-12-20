@@ -21,6 +21,7 @@ import {
   relacionadas, rutaDe, seoDeFigura,
   type Categoria, type Figura, type Plana, type Solido,
 } from '../lib/geometriaSagrada'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'geometria-sagrada'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -251,7 +252,7 @@ export default function GeometriaSagrada() {
         <CabeceraPagina titulo="Geometría sagrada" rutaAtras="/universo" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">⬡</p>
+          <Emblema simbolo="hexagono" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">Geometría sagrada</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             Dibuja paso a paso la flor de la vida, el cubo de Metatrón o la espiral áurea y gira los cinco sólidos platónicos. En cada figura separamos lo que se puede comprobar, lo que cuenta la historia y una pregunta para pensar.

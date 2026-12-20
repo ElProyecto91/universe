@@ -6,6 +6,7 @@ import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
+import CargandoLectura from '../components/CargandoLectura'
 
 const AREAS_VIDA = [
   { id: 'salud',          icono: '🌿', label: 'Salud y energía' },
@@ -161,11 +162,7 @@ export default function RuedaVida() {
             <div className="border border-white/20 rounded-3xl p-5" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
               <p className="text-purple-300 text-xs tracking-widest uppercase mb-4 font-semibold">Tu análisis</p>
               {cargando ? (
-                <div className="flex gap-2 py-4 justify-center">
-                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                </div>
+                <CargandoLectura centrado />
               ) : errorMsg ? (
                 <p className="text-red-400 text-sm">{errorMsg}</p>
               ) : (

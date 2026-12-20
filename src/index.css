@@ -63,3 +63,16 @@
 @media (prefers-reduced-motion: reduce) {
   .caleidoscopio::before, .caleidoscopio::after { animation: none; }
 }
+
+/* Emblema (medallón de las cabeceras de herramienta) y cargador de lecturas.
+   Giran muy despacio; con «reducir movimiento» se quedan quietos. */
+@keyframes emblema-giro { to { transform: rotate(360deg); } }
+@keyframes emblema-latido { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.emblema-anillo { transform-origin: 50% 50%; animation: emblema-giro 90s linear infinite; }
+.emblema-anillo-inverso { transform-origin: 50% 50%; animation: emblema-giro 140s linear infinite reverse; }
+.emblema-luz { animation: emblema-latido 5s ease-in-out infinite; }
+.cargador-arco { transform-origin: 50% 50%; animation: emblema-giro 1.6s linear infinite; }
+.cargador-estrella { transform-origin: 50% 50%; animation: emblema-latido 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .emblema-anillo, .emblema-anillo-inverso, .emblema-luz, .cargador-arco, .cargador-estrella { animation: none; }
+}

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { EXPERTOS_ACTIVOS } from '../lib/planUtils'
+import Emblema from '../components/Emblema'
 
 interface Experto {
   id: string
@@ -203,7 +204,7 @@ export default function Expertos() {
 
         {!cargando && expertosFiltrados.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-4xl mb-3">🔮</p>
+            <Emblema simbolo="cristal" className="mb-3" />
             <p className="text-white text-sm">No hay expertos con estos filtros.</p>
           </div>
         )}

@@ -16,6 +16,7 @@ import { t, traducir } from '../i18n/motor'
 import {
   MAX_ELEGIDOS, MIN_ELEGIDOS, PRINCIPALES, VALORES, alternar, eleccionValida, mover, tensionesEntre, valorPorSlug,
 } from '../lib/valores'
+import Emblema from '../components/Emblema'
 
 const HERRAMIENTA = 'valores'
 const CLAVE = 'valoresOrden'
@@ -66,7 +67,7 @@ export default function Valores() {
         <div className="flex flex-col gap-5">
           <CabeceraPagina titulo="Explorador de valores" rutaAtras="/tradiciones" />
           <div className="text-center">
-            <p aria-hidden="true" className="text-5xl mb-2">🧭</p>
+            <Emblema simbolo="brujula" className="mb-2" />
             <h1 className="text-white font-bold text-2xl leading-snug">Qué te importa de verdad</h1>
             <p className="text-white/80 text-sm leading-relaxed mt-2">
               Elige entre 5 y 10 valores que te resulten importantes en esta etapa de tu vida. No hay respuestas correctas: es una forma de ordenar lo que te mueve.
@@ -143,7 +144,7 @@ export default function Valores() {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Explorador de valores" rutaAtras="/tradiciones" />
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">🧭</p>
+          <Emblema simbolo="brujula" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">Tus valores</h1>
           {primero && <p className="text-purple-300 text-sm mt-2">{t('Lo primero para ti ahora: {0}', [traducir(primero.nombre)])}</p>}
         </div>
