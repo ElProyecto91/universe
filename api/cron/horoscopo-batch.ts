@@ -19,8 +19,8 @@
 //   SUPABASE_URL              — ya existe (o VITE_SUPABASE_URL)
 //   SUPABASE_SERVICE_ROLE_KEY — clave SERVICE ROLE (no la anon key)
 //   CRON_SECRET               — string aleatorio para proteger el endpoint
-//   HOROSCOPO_MODEL           — opcional; por defecto el mismo modelo Flash que
-//                               usa la Edge Function `gemini`
+//   HOROSCOPO_MODEL           — opcional; por defecto el modelo Lite, el mismo que usa por
+//                               defecto la Edge Function `gemini` (más barato y rápido)
 //
 // Es idempotente: los signos que ya tienen horóscopo de hoy se saltan, así que
 // se puede volver a lanzar a mano para rellenar los que fallaron.
@@ -33,13 +33,15 @@ const SIGNOS = [
   'libra', 'escorpio', 'sagitario', 'capricornio', 'acuario', 'piscis'
 ]
 
-const MODELO_POR_DEFECTO = 'gemini-3.6-flash'
+// Lite: el horóscopo es un texto corto y no necesita Flash. Con Flash el cron fallaba casi a diario
+// (tiempos de espera de 20 s y errores 503 por demanda) y dejaba días enteros sin horóscopo guardado.
+const MODELO_POR_DEFECTO = 'gemini-3.1-flash-lite'
 
 // Errores transitorios de Gemini: se reintentan con espera creciente.
 const ESTADOS_REINTENTABLES = [429, 500, 502, 503, 504]
 const MAX_INTENTOS = 3
 const ESPERAS_REINTENTO_MS = [4000, 10000]
-const TIMEOUT_PETICION_MS = 20000
+const TIMEOUT_PETICION_MS = 30000
 
 // Separación mínima entre CUALQUIER petición a Gemini (también los reintentos).
 // La clave de este proyecto está en el plan gratuito de Gemini, que permite 5
@@ -110,7 +112,8 @@ async function generarHoroscopo(signo: string): Promise<{ texto: string; tokens:
               maxOutputTokens: 400,
               // Los tokens de «pensar» se facturan como salida y cuentan para el límite de 400:
               // sin esto pueden dejar el horóscopo cortado o vacío
-              ...(pensamientoAceptado ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
+              // (Lite ya trabaja en mínimo por defecto: solo Flash lo necesita)
+              ...(pensamientoAceptado && !/lite/i.test(modelo) ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}),
             }
           })
         }

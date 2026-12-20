@@ -3,7 +3,7 @@
 // que cuentan solo eventos de quien aceptó la analítica (ver src/lib/consentimiento.ts).
 
 import {
-  cargarDispositivos, cargarModelos, cargarPaywalls, cargarRanking,
+  cargarDispositivos, cargarModelos, cargarOrigenes, cargarPaywalls, cargarRanking,
   cargarSatisfaccion, cargarUsoPorHora, cargarUsuariosDiarios,
 } from './consultas'
 import { entero, useCarga } from './nucleo'
@@ -36,6 +36,7 @@ export default function TabAnaliticas({ refresco }: { refresco: number }) {
   const paywalls = useCarga(cargarPaywalls, refresco)
   const dispositivos = useCarga(cargarDispositivos, refresco)
   const modelos = useCarga(cargarModelos, refresco)
+  const origenes = useCarga(cargarOrigenes, refresco)
 
   return (
     <div className="flex flex-col gap-4">
@@ -117,6 +118,27 @@ export default function TabAnaliticas({ refresco }: { refresco: number }) {
                 <ul className="flex flex-col gap-4">
                   {filas.map(f => (
                     <FilaBarra key={f.herramienta} etiqueta={f.herramienta} valor={f.veces} max={max} tono="dorado" detalle={`${f.usuarios} pers.`} />
+                  ))}
+                </ul>
+              )
+            }}
+          </Datos>
+        </Tarjeta>
+
+        <Tarjeta titulo="De dónde llegan" ayuda="Sesiones de los últimos 30 días por enlace o web de origen. «directo» es quien escribe la dirección o abre la app instalada. Si publicas con un enlace como semitua.com/hoy?utm_source=instagram&utm_campaign=carta-del-dia, aparece aquí con ese nombre." className="md:col-span-2">
+          <Datos carga={origenes} esVacio={o => o.length === 0} vacio="Aún no hay visitas con origen registrado.">
+            {filas => {
+              const max = Math.max(...filas.map(f => f.sesiones), 1)
+              return (
+                <ul className="flex flex-col gap-4">
+                  {filas.map(f => (
+                    <FilaBarra
+                      key={`${f.origen}|${f.campana ?? ''}`}
+                      etiqueta={f.campana ? `${f.origen} · ${f.campana}` : f.origen}
+                      valor={f.sesiones}
+                      max={max}
+                      detalle={`${f.vuelven} vuelven · ${f.lecturas} lecturas`}
+                    />
                   ))}
                 </ul>
               )

@@ -58,5 +58,10 @@ ok(/usarLite\s*=\s*true/.test(cli), 'el cliente usa Lite por defecto')
 ok(/body\?\.usarLite\s*!==\s*false/.test(fn) && !/body\?\.usarLite\s*===\s*true/.test(fn), 'la función usa Lite salvo que se pida Flash de forma expresa')
 ok(num(fn, /presupuesto_diario_usd\s*\?\?\s*(\d+)/) <= 1 && num(fn, /presupuesto_mensual_usd\s*\?\?\s*(\d+)/) <= 15, 'presupuestos por defecto de la función ≤ 1 USD/día y ≤ 15 USD/mes')
 
+console.log('── Cron de horóscopos ──')
+const cron = leer('api/cron/horoscopo-batch.ts')
+ok(/MODELO_POR_DEFECTO\s*=\s*'gemini-3\.1-flash-lite'/.test(cron), 'el cron de horóscopos usa Lite por defecto (con Flash fallaba casi a diario)')
+ok(num(cron, /TIMEOUT_PETICION_MS\s*=\s*(\d+)/) >= 30000, 'el cron espera al menos 30 s por petición')
+
 console.log(fallos === 0 ? '\nTODO CORRECTO' : `\n${fallos} FALLOS`)
 process.exit(fallos ? 1 : 0)

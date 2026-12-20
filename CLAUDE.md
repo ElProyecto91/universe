@@ -20,7 +20,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
   `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `academia`, `retos`, `evolucion`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
-  `test-elemento`, `voz`, `costes` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
+  `test-elemento`, `voz`, `costes`, `origen` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
@@ -302,7 +302,7 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   `sePuedeReintentar(result.codigo)` para el botón), sin `DisclaimerIA`, `Valoracion`, compartir ni
   historial. No sustituyas `result.error` por un texto fijo: oculta si el motivo es el cupo. Ante la
   persona nunca aparece la palabra «error» ni un detalle técnico.
-- La analítica solo se registra si hay consentimiento (`src/lib/consentimiento.ts`). `num_sesion` lo cuenta `src/lib/sesion.ts` (sesión nueva tras 30 min sin actividad); antes nada escribía el contador. No consultes
+- La analítica solo se registra si hay consentimiento (`src/lib/consentimiento.ts`). El origen de la visita (`src/lib/origen.ts`: `utm_source`/`ref`, campaña o solo el dominio del referrer) se captura en memoria al arrancar y no se guarda hasta que hay consentimiento; solo el dominio, nunca la ruta ni lo que lleve detrás. Si cambias lo que se guarda, actualiza `Legal.tsx` y sus traducciones. Las columnas `origen` y `campana` las crea una migración; `useAnalytics` guarda el evento sin ellas si aún no existen. `num_sesion` lo cuenta `src/lib/sesion.ts` (sesión nueva tras 30 min sin actividad); antes nada escribía el contador. No consultes
   servicios de terceros con la IP del visitante.
 - Una herramienta nueva sigue siempre estos pasos: módulo puro en `src/lib/` → página → ruta lazy en `App.tsx` → SEO (`seoPaginas.ts` o
   `rutasDinamicas.ts`) → foto única + tarjeta en `Tradiciones.tsx` + crédito en `Landing.tsx` → traducciones → prueba en `scripts/` →
