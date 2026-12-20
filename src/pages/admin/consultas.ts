@@ -200,6 +200,19 @@ export async function cargarModelos(): Promise<{ modelo: string; llamadas: numbe
   return (filas ?? []).map(f => ({ modelo: String(f.modelo_ia), llamadas: numero(f.total_llamadas), tiempoMs: numeroONulo(f.tiempo_medio_ms) }))
 }
 
+export async function cargarOrigenes(): Promise<{ origen: string; campana: string | null; sesiones: number; vuelven: number; lecturas: number }[]> {
+  const filas = comprobar(
+    await supabase.from('v_origenes').select('origen, campana, sesiones, sesiones_que_vuelven, lecturas').limit(12),
+  ) as Record<string, unknown>[] | null
+  return (filas ?? []).map(f => ({
+    origen: String(f.origen),
+    campana: f.campana ? String(f.campana) : null,
+    sesiones: numero(f.sesiones),
+    vuelven: numero(f.sesiones_que_vuelven),
+    lecturas: numero(f.lecturas),
+  }))
+}
+
 // ── IA ──────────────────────────────────────────────────────
 
 export interface CostesIA {

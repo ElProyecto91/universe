@@ -9,6 +9,7 @@
 import { supabase } from '../lib/supabase'
 import { analiticasPermitidas } from '../lib/consentimiento'
 import { sesionActual } from '../lib/sesion'
+import { origenParaEvento } from '../lib/origen'
 
 // Detectar dispositivo
 function getDispositivo(): 'mobile' | 'tablet' | 'desktop' {
@@ -93,6 +94,9 @@ function nombreDeEvento(p: RegistrarEventoParams, desdeCache: boolean): string {
 const MAX_EVENTOS_POR_SESION = 300
 let eventosEnviados = 0
 let avisoFalloEmitido = false
+// Si la base aún no tiene las columnas de origen (migración pendiente), se deja de enviarlas: el resto del
+// evento se guarda igual y la analítica no se pierde
+let sinColumnasOrigen = false
 
 // ── Función principal ────────────────────────────────────────
 export async function registrarEvento(params: RegistrarEventoParams): Promise<void> {
@@ -123,8 +127,9 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
     const evento = nombreDeEvento(params, desdeCache)
     const tiempo = params.tiempoMs ?? params.tiempo_respuesta_ms
     const esLectura = evento === 'lectura_completada' || evento === 'lectura_cacheada'
+    const { origen, campana } = origenParaEvento(sessionStorage, sesion.nueva)
 
-    const { error } = await supabase.from('analytics_eventos').insert({
+    const fila = {
       user_id:              userId,
       session_id:           sesion.id,
       es_nuevo_usuario:     esNuevoUsuario,
@@ -154,7 +159,14 @@ export async function registrarEvento(params: RegistrarEventoParams): Promise<vo
       idioma:               navigator.language?.substring(0, 2) || null,
       hora_dia:             now.getUTCHours(),
       dia_semana:           now.getDay(),
-    })
+    }
+
+    let { error } = await supabase.from('analytics_eventos')
+      .insert((sinColumnasOrigen ? fila : { ...fila, origen, campana }) as typeof fila)
+    if (error && !sinColumnasOrigen && /origen|campana/i.test(error.message ?? '')) {
+      sinColumnasOrigen = true
+      ;({ error } = await supabase.from('analytics_eventos').insert(fila))
+    }
 
     // Supabase no lanza: devuelve el fallo. Se avisa una vez por pestaña para que se vea en consola.
     if (error && !avisoFalloEmitido) {
