@@ -100,6 +100,8 @@ const Habitos = cargaPerezosa(() => import('./pages/Habitos'))
 const PreguntaDelDia = cargaPerezosa(() => import('./pages/PreguntaDelDia'))
 const Decisiones = cargaPerezosa(() => import('./pages/Decisiones'))
 const MapaEmocional = cargaPerezosa(() => import('./pages/MapaEmocional'))
+const Academia = cargaPerezosa(() => import('./pages/Academia'))
+const Retos = cargaPerezosa(() => import('./pages/Retos'))
 const Herbario = cargaPerezosa(() => import('./pages/Herbario'))
 const CalendarioLunar = cargaPerezosa(() => import('./pages/CalendarioLunar'))
 const PiedraDeNacimiento = cargaPerezosa(() => import('./pages/PiedraDeNacimiento'))
@@ -240,6 +242,9 @@ export default function App() {
             <Route path="/pregunta-del-dia" element={<PreguntaDelDia />} />
             <Route path="/laboratorio-de-decisiones" element={<Decisiones />} />
             <Route path="/mapa-emocional" element={<MapaEmocional />} />
+            <Route path="/academia-de-tarot" element={<Academia mazo="tarot" />} />
+            <Route path="/academia-de-runas" element={<Academia mazo="runas" />} />
+            <Route path="/retos" element={<Retos />} />
             <Route path="/herbario" element={<Herbario />} />
             <Route path="/herbario/:slug" element={<Herbario />} />
             <Route path="/calendario-lunar" element={<CalendarioLunar />} />
