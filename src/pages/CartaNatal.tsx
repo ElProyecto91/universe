@@ -17,6 +17,7 @@ import Compartir from '../components/Compartir'
 import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import AvisoFalloIA from '../components/AvisoFalloIA'
+import CargandoLectura from '../components/CargandoLectura'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
@@ -704,9 +705,7 @@ export default function CartaNatal() {
               <div className={`${card} p-5`}>
                 <p className="text-purple-300 text-xs tracking-widest uppercase mb-3">Tu carta natal</p>
                 {cargandoIA ? (
-                  <div className="flex gap-2 py-4" aria-live="polite">
-                    {[0, 150, 300].map(d => <div key={d} className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
-                  </div>
+                  <CargandoLectura />
                 ) : fallo ? (
                   <AvisoFalloIA mensaje={fallo.mensaje} onReintentar={fallo.reintentar ? generarLectura : undefined} />
                 ) : (
