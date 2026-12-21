@@ -462,6 +462,28 @@ export async function cargarAuditoria(limite = 100): Promise<FilaAuditoria[]> {
   return (filas ?? []) as FilaAuditoria[]
 }
 
+export type FilaOpinion = {
+  id: string
+  created_at: string
+  tipo: 'fallo' | 'idea' | 'otro'
+  mensaje: string
+  ruta: string | null
+  idioma: string | null
+  user_id: string | null
+}
+
+/** Opiniones de la beta (tabla beta_opiniones, migración 20261222000000): solo las lee una administradora. */
+export async function cargarOpiniones(limite = 50): Promise<FilaOpinion[]> {
+  const filas = comprobar(
+    await supabase
+      .from('beta_opiniones')
+      .select('id, created_at, tipo, mensaje, ruta, idioma, user_id')
+      .order('created_at', { ascending: false })
+      .limit(limite),
+  )
+  return (filas ?? []) as FilaOpinion[]
+}
+
 /** Anota una exportación. Devuelve false (sin lanzar) si el registro aún no está activado. */
 export async function registrarExportacion(detalle: Record<string, unknown>): Promise<boolean> {
   try {

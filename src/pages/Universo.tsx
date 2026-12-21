@@ -12,6 +12,7 @@ import PWAInstallPrompt from '../components/PWAInstallPrompt'
 import { supabase } from '../lib/supabase'
 import { localeActual } from '../i18n/motor'
 import SelectorIdioma from '../components/SelectorIdioma'
+import OpinionBeta from '../components/OpinionBeta'
 
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8980A]'
 const TARJETA = 'rounded-3xl border border-white/15 bg-[#0d0015]'
@@ -196,12 +197,15 @@ export default function Universo() {
           >
             <Destello className="h-6 w-6 flex-shrink-0 text-[#C8980A]" />
             <div className="flex-1">
-              <p className="text-sm font-semibold text-white">Descubre Semitua Premium</p>
-              <p className="mt-0.5 text-xs text-purple-300">Más consultas con IA y todas las herramientas · desde €4,17/mes</p>
+              <p className="text-sm font-semibold text-white">Semitua Premium, próximamente</p>
+              <p className="mt-0.5 text-xs text-purple-300">Apúntate a la lista de espera y te avisamos cuando se abra.</p>
             </div>
             <span aria-hidden="true" className="text-purple-300">›</span>
           </Link>
         )}
+
+        {/* Beta: canal de opiniones */}
+        <OpinionBeta />
 
         {/* Alerta retrógrado */}
         {retrogradosActivos.length > 0 && (

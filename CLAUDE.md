@@ -20,7 +20,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
   `tres-grandes`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `academia`, `retos`, `evolucion`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
-  `test-elemento`, `voz`, `costes`, `origen`, `medicion` y `etiquetas`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
+  `test-elemento`, `voz`, `costes`, `origen`, `medicion`, `etiquetas` y `beta`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
@@ -50,6 +50,15 @@ public/fotos/                    Fotos por herramienta (Unsplash), 4:5, 520×650
 assets-src/                      Originales en alta resolución (tarot, fondo e imagenes/). No se despliegan: la app usa public/.
 .github/workflows/               deploy-edge-functions, monitor-gemini, security-review.
 ```
+
+## Fase beta
+- Beta cerrada: `PAGOS_ACTIVOS` y `EXPERTOS_ACTIVOS` (`src/lib/planUtils.ts`) están en `false`, no hay ningún flujo de pago en el código y la base de
+  datos impide que una persona se cambie el plan (trigger `proteger_columnas_profiles`). Premium solo se concede a mano desde `/admin` → Personas.
+  Mientras no se pueda pagar, ningún texto enseña precios ni habla de pagar (`Paywall.tsx`, `Universo.tsx`): lo vigila `beta-prueba.mjs`.
+- Canal de opiniones: `OpinionBeta.tsx` (en Universo y Perfil) guarda en `beta_opiniones` (migración `20261222000000`); solo lo lee una administradora, en
+  `/admin` → Registro. Guarda solo lo que se escribe a propósito, el tipo, la ruta y el idioma; `Legal.tsx` lo explica. Al acabar la beta, decide si se
+  conserva y actualiza `Legal.tsx`.
+- Licencia: todos los derechos reservados (`LICENSE`). Las fotos y datos de terceros conservan la suya.
 
 ## Aspecto de las herramientas
 - Las cabeceras de herramienta llevan `<Emblema simbolo="…" />` (medallón SVG dorado y morado, `src/components/Emblema.tsx`), no un emoji

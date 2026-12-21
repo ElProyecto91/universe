@@ -174,9 +174,13 @@ export function t(es: string, vars?: ReadonlyArray<string | number>): string {
 const ATRIBUTOS = ['placeholder', 'title', 'aria-label', 'alt']
 const ETIQUETAS_IGNORADAS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'])
 
-function permitido(el: Element | null): boolean {
+/**
+ * ¿Se puede traducir lo que hay en este elemento? Un <textarea> no se toca por dentro (es lo que escribe la persona),
+ * pero su atributo `placeholder` sí es texto de la interfaz y se traduce (`paraAtributo`).
+ */
+function permitido(el: Element | null, paraAtributo = false): boolean {
   if (!el) return true
-  if (ETIQUETAS_IGNORADAS.has(el.tagName)) return false
+  if (ETIQUETAS_IGNORADAS.has(el.tagName) && !(paraAtributo && el.tagName === 'TEXTAREA')) return false
   return !el.closest('[translate="no"]')
 }
 
@@ -191,7 +195,7 @@ function traducirAtributo(el: Element, nombre: string): void {
   const v = el.getAttribute(nombre)
   if (!v) return
   const nuevo = traducir(v)
-  if (nuevo !== v && permitido(el)) el.setAttribute(nombre, nuevo)
+  if (nuevo !== v && permitido(el, true)) el.setAttribute(nombre, nuevo)
 }
 
 function procesar(raiz: Node): void {
