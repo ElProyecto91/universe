@@ -397,7 +397,12 @@ export default function RevolucionSolar() {
           <h2 className={etiqueta}>Lectura de tu año</h2>
           {!generado ? (
             <div className="flex flex-col gap-3 items-center text-center">
-              <p className="text-white/50 text-sm leading-relaxed">Una lectura que une el ascendente, la Luna, los planetas y los aspectos de tu revolución en una reflexión sobre el año. La IA recibe solo posiciones: no tu nombre, ni tu fecha, ni tu lugar.</p>
+              <p className="text-white text-sm leading-relaxed">
+                {rev.ascendente && rev.casaNatalDelAscendente
+                  ? t('Tu revolución solar de los {0} años tiene el ascendente en {1}, sobre tu casa natal {2}. Si quieres, puedes pedir una lectura de cinco párrafos que una ese punto de partida con tu Luna, tus planetas y tus aspectos con la carta natal, y que termina con una pregunta para que te la lleves.', [String(rev.edad), traducir(rev.ascendente.signo), String(rev.casaNatalDelAscendente)])
+                  : t('Tu revolución solar de los {0} años ya está calculada. Si quieres, puedes pedir una lectura de cinco párrafos sobre sus signos y sus aspectos con tu carta natal, y que termina con una pregunta para que te la lleves.', [String(rev.edad)])}
+              </p>
+              <p className="text-white/50 text-sm leading-relaxed">Para escribirla solo se usan las posiciones de la revolución y sus aspectos con tu carta natal, junto con la edad que cumples: tu nombre, tu fecha de nacimiento y tu lugar no se envían.</p>
               <button onClick={generarLectura} className={botonPrincipal}>Generar la lectura de mi año</button>
             </div>
           ) : (
