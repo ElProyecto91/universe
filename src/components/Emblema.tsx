@@ -8,10 +8,16 @@
 
 export type SimboloEmblema =
   | 'estrella' | 'luna' | 'sol' | 'ojo' | 'hoja' | 'ola' | 'brujula' | 'numeros' | 'burbuja'
-  | 'balanza' | 'templo' | 'hexagono' | 'carta' | 'dado' | 'moneda' | 'cristal' | 'libro' | 'espiral'
+  | 'lunanegra' | 'balanza' | 'templo' | 'hexagono' | 'carta' | 'dado' | 'moneda' | 'cristal' | 'libro' | 'espiral'
 
 // Trazos de 24×24 con la misma línea (1.4) y extremos redondos.
 const GLIFOS: Record<SimboloEmblema, JSX.Element> = {
+  lunanegra: (
+    <>
+      <path d="M15.2 3.2A6.1 6.1 0 1 0 17.6 12 5 5 0 0 1 15.2 3.2Z" />
+      <path d="M12 14.6V21M9.4 17.8h5.2" />
+    </>
+  ),
   estrella: <path d="M12 3 13.8 10.2 21 12 13.8 13.8 12 21 10.2 13.8 3 12 10.2 10.2Z" />,
   luna: <path d="M15.5 4.5A8.5 8.5 0 1 0 19.5 15.5 7 7 0 0 1 15.5 4.5Z" />,
   sol: (

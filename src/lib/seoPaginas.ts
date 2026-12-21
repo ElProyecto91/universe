@@ -58,6 +58,7 @@ export const PAGINAS: Record<string, Pagina> = {
   '/horas-planetarias': { titulo: 'Horas planetarias de hoy', descripcion: 'Qué planeta rige la hora actual y cada una de las 24 horas del día, calculadas con el amanecer y el atardecer de tu ciudad.' },
   '/tarot-si-o-no': { titulo: 'Tarot Sí o No gratis', descripcion: 'Saca una carta y descubre si la tradición del tarot la lee como un sí, un no o un quizá, con una pregunta para reflexionar sobre tu decisión.' },
   '/pendulo-si-o-no': { titulo: 'Péndulo digital: sí o no', descripcion: 'Consulta el péndulo digital: se balancea para decirte sí, no o quizá, y te invita a notar cómo reaccionas ante la respuesta.' },
+  '/lilith': { titulo: 'Lilith: Luna Negra media y verdadera, mito e historia', descripcion: 'Calcula tu Lilith (Luna Negra) media y verdadera con tu fecha de nacimiento y descubre qué es de verdad, de dónde viene la figura y qué puede invitarte a pensar. Con fuentes, gratis y en tu navegador.' },
   '/legal': { titulo: 'Términos, privacidad y cookies', descripcion: 'Condiciones de uso, política de privacidad y cookies de Semitua.' },
   '/disclaimer': { titulo: 'Aviso importante', descripcion: 'Semitua es una herramienta de entretenimiento y reflexión personal, no de asesoramiento.' },
 }
