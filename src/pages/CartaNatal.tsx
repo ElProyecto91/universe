@@ -21,7 +21,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { guardarLectura } from '../hooks/useHistorial'
 import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
-import { localeActual, t } from '../i18n/motor'
+import { localeActual, t, traducir } from '../i18n/motor'
 import { SIGNOS, retornoSolar } from '../lib/efemerides'
 import {
   ASPECTOS, ELEMENTOS, MODALIDADES, POLARIDADES, calcularCarta, transitosSobre, type Aspecto, type CartaCalculada, type IdPunto, type PuntoNatal,
@@ -692,7 +692,12 @@ export default function CartaNatal() {
             {!generado ? (
               <div className="flex flex-col gap-4 items-center text-center">
                 <p className="text-6xl">🌌</p>
-                <p className="text-white/50 text-sm leading-relaxed">Una lectura que une tus posiciones, aspectos y casas en una interpretación para reflexionar. La IA recibe solo las posiciones: no tu nombre, ni tu fecha, ni tu lugar.</p>
+                <p className="text-white text-sm leading-relaxed">
+                  {carta?.ascendente
+                    ? t('Tu Sol está en {0}, tu Luna en {1} y tu ascendente en {2}. Si quieres, puedes pedir una lectura de cinco párrafos que una esas tres piezas con tus planetas, tus casas y tus aspectos más exactos, y que termina con una pregunta para que te la lleves.', [traducir(sol?.signo ?? ''), traducir(luna?.signo ?? ''), traducir(carta.ascendente.signo)])
+                    : t('Tu Sol está en {0} y tu Luna en {1}. Si quieres, puedes pedir una lectura de cinco párrafos que una esas dos piezas con tus planetas y tus aspectos más exactos, y que termina con una pregunta para que te la lleves.', [traducir(sol?.signo ?? ''), traducir(luna?.signo ?? '')])}
+                </p>
+                <p className="text-white/50 text-sm leading-relaxed">Para escribirla solo se usan las posiciones de tu carta (signos, grados, casas y aspectos): tu nombre, tu fecha y tu lugar de nacimiento no se envían.</p>
                 <button onClick={generarLectura} className={botonPrincipal}>Generar mi lectura</button>
               </div>
             ) : (
