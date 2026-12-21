@@ -14,7 +14,7 @@ import Emblema from '../components/Emblema'
 import Compartir from '../components/Compartir'
 import SelectorCiudad from '../components/SelectorCiudad'
 import { useUserPlan } from '../hooks/useUserPlan'
-import { useAnalytics } from '../hooks/useAnalytics'
+import { useAnalytics, registrarEvento } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
 import { zonaValida, type Ciudad } from '../lib/ciudades'
 import { calcularCarta, casaDe, type CartaCalculada } from '../lib/cartaNatalReal'
@@ -164,6 +164,8 @@ export default function Lilith() {
         avisoHorario: carta.avisoHorario,
       })
       setSignoElegido(pos.media.signo)
+      // Solo se anota que se calculó y si hubo hora (nunca la fecha, el lugar ni el resultado)
+      void registrarEvento({ evento: 'lilith_calculada', detalle: carta.horaConocida ? 'con_hora' : 'sin_hora', herramienta: HERRAMIENTA })
       setTimeout(() => document.getElementById('resultado-lilith')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
     } catch (err) {
       console.error('[Lilith]', err)

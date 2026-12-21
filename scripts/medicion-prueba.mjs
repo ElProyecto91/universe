@@ -95,7 +95,11 @@ const hook = leer('src/hooks/useAnalytics.ts')
 const tipo = /type TipoEvento =([\s\S]*?)\n\ninterface/.exec(hook)?.[1] ?? ''
 const enTipo = [...tipo.matchAll(/'([a-z_]+)'/g)].map(m => m[1])
 const migracion = leer('supabase/migrations/20261221000000_analytics_medicion.sql')
-const bloqueAcciones = /create or replace view public\.v_acciones[\s\S]*?order by/.exec(migracion)?.[0] ?? ''
+// La vista de acciones se redefine en migraciones posteriores: vale la última (todas las acciones deben salir en ella)
+const migracionAcciones = leer('supabase/migrations/20261223000000_analytics_lilith_calculada.sql')
+const bloqueAcciones = /create or replace view public\.v_acciones[\s\S]*?order by/.exec(migracionAcciones)?.[0] ?? ''
+ok(/alter view public\.v_acciones set \(security_invoker = true\)/.test(migracionAcciones), 'v_acciones (migración nueva): security_invoker = true')
+ok(/from public\.v_eventos_30d/.test(bloqueAcciones), 'v_acciones sigue leyendo de v_eventos_30d (que excluye a la administradora)')
 for (const a of M.EVENTOS_ACCION) {
   ok(enTipo.includes(a), `${a} está en el tipo TipoEvento de useAnalytics`)
   ok(bloqueAcciones.includes(`'${a}'`), `${a} sale en la vista v_acciones`)
@@ -122,12 +126,12 @@ for (const [ev, det] of [['instalacion_pwa', 'aviso_mostrado'], ['instalacion_pw
   ['instalacion_pwa', 'cerrada'], ['instalacion_pwa', 'instalada'], ['compartir', 'imagen'], ['compartir', 'texto'],
   ['compartir', 'descarga'], ['compartir', 'enlace'], ['escucha_voz', ''], ['registro_enviado', 'email'],
   ['registro_enviado', 'google'], ['sesion_iniciada', 'email'], ['sesion_iniciada', 'google'], ['lista_espera', 'monthly'],
-  ['lista_espera', 'yearly'], ['lista_espera', 'expertos'], ['push_activado', '']]) {
+  ['lista_espera', 'yearly'], ['lista_espera', 'expertos'], ['push_activado', ''], ['lilith_calculada', 'con_hora'], ['lilith_calculada', 'sin_hora']]) {
   ok(hayEtiqueta(ev, det), `etiqueta en español para ${ev}${det ? ' · ' + det : ''}`)
 }
 // Los detalles que escribe el código existen como etiqueta
 const codigo = ['src/components/PWAInstallPrompt.tsx', 'src/components/Compartir.tsx', 'src/pages/Auth.tsx', 'src/pages/AuthCallback.tsx',
-  'src/pages/Premium.tsx', 'src/pages/ExpertoPerfil.tsx', 'src/components/BotonVoz.tsx', 'src/components/RecordatorioDiario.tsx'].map(leer).join('\n')
+  'src/pages/Premium.tsx', 'src/pages/ExpertoPerfil.tsx', 'src/components/BotonVoz.tsx', 'src/components/RecordatorioDiario.tsx', 'src/pages/Lilith.tsx'].map(leer).join('\n')
 // Solo se comprueban los detalles escritos como texto fijo; los dinámicos (aceptada/rechazada, plan) ya están en la lista de arriba
 const pares = [...codigo.matchAll(/evento:\s*'([a-z_]+)'(?:,\s*detalle:\s*('([a-z_]+)'|[^}]+))?/g)]
   .filter(m => m[2] === undefined || m[3] !== undefined)
@@ -135,6 +139,9 @@ const pares = [...codigo.matchAll(/evento:\s*'([a-z_]+)'(?:,\s*detalle:\s*('([a-
 ok(pares.length >= 15, 'se encuentran los puntos donde el código anota acciones', String(pares.length))
 const sinEtiqueta = pares.filter(([e, d]) => !hayEtiqueta(e, d)).map(([e, d]) => `${e}|${d}`)
 ok(sinEtiqueta.length === 0, 'todo (evento, detalle) que escribe el código tiene etiqueta en el panel', sinEtiqueta.join('; '))
+const lil = leer('src/pages/Lilith.tsx')
+ok(/evento: 'lilith_calculada'[^\n]*'con_hora'[^\n]*'sin_hora'/.test(lil), 'Lilith anota «calculada» con detalle con_hora o sin_hora (nunca fecha, lugar ni resultado)')
+ok(!/evento: 'lilith_calculada'[^\n]*(fecha|ciudad|pos\.|signo)/.test(lil), 'el evento de Lilith no lleva datos de la persona')
 ok(E.EVENTOS_DE_LA_IA.has('fallo_ia'), 'los fallos de la IA tienen su propia tarjeta')
 ok(E.etiquetaAccion('cosa_rara', 'x') === 'cosa_rara · x', 'una acción desconocida se enseña con su código (nada queda oculto)')
 

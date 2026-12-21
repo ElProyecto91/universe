@@ -422,11 +422,12 @@ export function LecturaIA({ carta, pos, metodo, casa, userId, analytics }: Props
   const [texto, setTexto] = useState('')
   const [fallo, setFallo] = useState<{ mensaje: string; reintentar: boolean } | null>(null)
   const [valorado, setValorado] = useState(false)
+  const posElegida = metodo === 'media' ? pos.media : pos.verdadera
 
   const generar = async () => {
     const t0 = Date.now()
     setCargando(true); setGenerado(true); setFallo(null)
-    const p = metodo === 'media' ? pos.media : pos.verdadera
+    const p = posElegida
     const aspectos = aspectosDeLilith(metodo, carta.instante, objetivosDe(carta), false)
     const lineasAspectos = aspectos.map(a => `${nombreAspecto(a.tipo)?.nombre.toLowerCase()} con ${a.objetivo} (orbe ${a.orbe.toFixed(1)}°)`)
     // Solo posiciones ya calculadas: ni el nombre, ni la fecha, ni el lugar de nacimiento
@@ -468,8 +469,13 @@ export function LecturaIA({ carta, pos, metodo, casa, userId, analytics }: Props
       <h3 id="lilith-ia" className={titulo2}>Una lectura con IA, si quieres</h3>
       {!generado ? (
         <div className="flex flex-col gap-3">
+          <p className="text-white text-sm leading-relaxed">
+            {casa
+              ? t('Tu Lilith está en {0}, en la casa {1}. Si quieres, puedes pedir una lectura de tres párrafos pensada para esa combinación: qué puede invitarte a mirar tu signo, qué añade tu casa y qué cambian tus aspectos más cerrados. Termina con una pregunta para que te la lleves.', [traducir(posElegida.signo), String(casa)])
+              : t('Tu Lilith está en {0}. Si quieres, puedes pedir una lectura breve pensada para tu signo y tus aspectos más cerrados: qué puede invitarte a mirar y qué cambian esos aspectos. Termina con una pregunta para que te la lleves.', [traducir(posElegida.signo)])}
+          </p>
           <p className="text-white/50 text-sm leading-relaxed">
-            Todo lo de esta página funciona sin IA. Si lo prefieres, puedes pedir una lectura que una el signo, la casa y los aspectos de tu Lilith en unos párrafos. La IA recibe solo posiciones ya calculadas: no tu nombre, ni tu fecha, ni tu lugar de nacimiento.
+            Todo lo demás de esta página funciona sin IA. Para escribir la lectura solo se usan la posición de tu Lilith, su casa y sus aspectos: tu nombre, tu fecha y tu lugar de nacimiento no se envían.
           </p>
           <button type="button" onClick={generar} className={botonSecundario}>Pedir una lectura de mi Lilith</button>
         </div>
