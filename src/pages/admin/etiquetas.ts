@@ -26,6 +26,8 @@ const ACCIONES: Record<string, string> = {
   'lista_espera|yearly': 'Lista de espera: plan anual',
   'lista_espera|expertos': 'Lista de espera: consultas con expertos',
   'push_activado|': 'Activó el recordatorio diario',
+  'lilith_calculada|con_hora': 'Calculó su Lilith con hora de nacimiento',
+  'lilith_calculada|sin_hora': 'Calculó su Lilith sin hora de nacimiento',
 }
 
 /** Frase para una acción medida. Si no se conoce, enseña el código tal cual para que nada quede oculto. */

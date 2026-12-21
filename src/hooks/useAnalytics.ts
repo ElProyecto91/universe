@@ -67,6 +67,7 @@ type TipoEvento =
   | 'sesion_iniciada'
   | 'lista_espera'
   | 'push_activado'
+  | 'lilith_calculada'
 
 interface RegistrarEventoParams {
   evento?: TipoEvento
