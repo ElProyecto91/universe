@@ -8,6 +8,7 @@
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import PageLayout from '../components/PageLayout'
 import CabeceraPagina from '../components/CabeceraPagina'
 import RuedaNatal, { GLIFO, GLIFO_SIGNO } from '../components/RuedaNatal'
@@ -23,7 +24,7 @@ import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
 import { localeActual, t } from '../i18n/motor'
 import { SIGNOS, retornoSolar } from '../lib/efemerides'
 import {
-  ASPECTOS, ELEMENTOS, MODALIDADES, calcularCarta, transitosSobre, type Aspecto, type CartaCalculada, type IdPunto, type PuntoNatal,
+  ASPECTOS, ELEMENTOS, MODALIDADES, POLARIDADES, calcularCarta, transitosSobre, type Aspecto, type CartaCalculada, type IdPunto, type PuntoNatal,
 } from '../lib/cartaNatalReal'
 import { etiquetaCiudad, leerGrados, zonaValida, type Ciudad } from '../lib/ciudades'
 import { useBuscarCiudades } from '../hooks/useBuscarCiudades'
@@ -94,6 +95,31 @@ function fechaInicial(): string {
   return ''
 }
 
+// Lecturas de lo que predomina: reflexión para pensar, nunca predicción.
+const LECTURA_POLARIDAD: Record<'Masculina' | 'Femenina' | 'equilibrio', string> = {
+  Masculina: 'Predominan los signos masculinos (fuego y aire): una polaridad más abierta a la acción y al intercambio con el exterior. Puede invitarte a reservar también tiempo para parar y recibir.',
+  Femenina: 'Predominan los signos femeninos (tierra y agua): una polaridad más receptiva y de mundo interior. Puede invitarte a dar también pasos hacia fuera y a expresar lo que sientes.',
+  equilibrio: 'Lo masculino y lo femenino están equilibrados en tu carta: combinas acción y receptividad a partes parecidas. Puede invitarte a notar cuál de las dos usas más según el momento.',
+}
+
+const LECTURA_CUADRANTE = [
+  'Tus planetas se concentran en el primer cuadrante (casas 1 a 3): lo personal, la identidad, los recursos propios y el entorno cercano. Puede invitarte a mirar también hacia los demás.',
+  'Tus planetas se concentran en el segundo cuadrante (casas 4 a 6): lo íntimo y lo cotidiano, como el hogar, la creatividad y las rutinas. Puede invitarte a abrir esa vida interior al mundo.',
+  'Tus planetas se concentran en el tercer cuadrante (casas 7 a 9): lo que ocurre con los demás, las relaciones y la búsqueda de sentido. Puede invitarte a cuidar también tu espacio propio.',
+  'Tus planetas se concentran en el cuarto cuadrante (casas 10 a 12): lo colectivo, la vocación y los ideales. Puede invitarte a no olvidar tu vida íntima mientras construyes hacia fuera.',
+]
+// Qué es cada aspecto, para leerlos: descripción del ángulo, sin juicios de «bueno» o «malo».
+const SENTIDO_ASPECTO: Record<string, string> = {
+  conjuncion: 'Dos astros en el mismo punto del cielo: sus energías se mezclan y se refuerzan. Puede invitarte a notar cómo actúan juntos.',
+  sextil: 'Dos astros a 60°: una oportunidad que se activa cuando haces algo con ella. Puede invitarte a probar esa vía.',
+  cuadratura: 'Dos astros a 90°: una tensión que pide moverse y buscar un equilibrio. Puede invitarte a ver qué te impulsa a crecer.',
+  trigono: 'Dos astros a 120°: una facilidad natural entre ambos, que a veces se da por hecha. Puede invitarte a usarla a propósito.',
+  oposicion: 'Dos astros a 180°: dos polos que se miran de frente. Puede invitarte a buscar cómo conviven en vez de elegir uno.',
+}
+const NOTA_RETROGRADO = 'Un planeta retrógrado parece moverse hacia atrás visto desde la Tierra; es un efecto óptico de las órbitas. En astrología se lee como una energía más interior o revisada. Puede invitarte a mirar ese tema con calma y por dentro.'
+
+const LECTURA_CUADRANTE_REPARTIDO = 'Tus planetas se reparten de forma parecida entre varios cuadrantes: no hay un área de vida que concentre claramente la carta. Puede invitarte a mirar cuál sientes más viva hoy.'
+
 // ── Piezas pequeñas ──────────────────────────────────────────
 
 function Fila({ izquierda, derecha }: { izquierda: React.ReactNode; derecha?: React.ReactNode }) {
@@ -108,7 +134,7 @@ function Fila({ izquierda, derecha }: { izquierda: React.ReactNode; derecha?: Re
 function Barra({ etiqueta, valor, total }: { etiqueta: string; valor: number; total: number }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="text-white text-sm w-20 shrink-0">{etiqueta}</span>
+      <span className="text-white text-sm w-24 shrink-0">{etiqueta}</span>
       <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
         <div className="h-full rounded-full bg-gradient-to-r from-purple-600 to-pink-600" style={{ width: `${total ? (valor / total) * 100 : 0}%` }} />
       </div>
@@ -368,6 +394,15 @@ export default function CartaNatal() {
   const totalEl = Object.values(carta.elementos).reduce((a, b) => a + b, 0)
   const dominante = ELEMENTOS.reduce((a, b) => (carta.elementos[b] > carta.elementos[a] ? b : a))
   const modDominante = MODALIDADES.reduce((a, b) => (carta.modalidades[b] > carta.modalidades[a] ? b : a))
+  const polDif = carta.polaridades.Masculina - carta.polaridades.Femenina
+  const lecturaPolaridad = LECTURA_POLARIDAD[polDif === 0 ? 'equilibrio' : polDif > 0 ? 'Masculina' : 'Femenina']
+  const totalCuad = carta.cuadrantes ? carta.cuadrantes.reduce((a, b) => a + b, 0) : 0
+  const maxCuad = carta.cuadrantes ? Math.max(...carta.cuadrantes) : 0
+  const cuadMax = carta.cuadrantes ? carta.cuadrantes.flatMap((n, i) => (n === maxCuad ? [i] : [])) : []
+  const lecturaCuadrante = cuadMax.length === 1 ? LECTURA_CUADRANTE[cuadMax[0]] : LECTURA_CUADRANTE_REPARTIDO
+  const utc = carta.instante.toISOString()
+  const horaUniversal = `${utc.slice(0, 10)} ${utc.slice(11, 16)}`
+  const decimal = (n: number) => n.toLocaleString(localeActual(), { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })
   const descripcionRueda = `${t('Carta natal')}: ${planetas.map(p => `${p.id} ${p.signo} ${Math.floor(p.grados)}°`).join(', ')}${asc ? `, ${t('Ascendente')} ${asc.signo}` : ''}`
 
   return (
@@ -429,6 +464,31 @@ export default function CartaNatal() {
                   ? 'Calculada con efemérides astronómicas: zodiaco trópico, casas de signo completo (cerca de los polos Placidus no se puede calcular) y nodo lunar medio.'
                   : 'Calculada con efemérides astronómicas: zodiaco trópico y nodo lunar medio.'}
             </p>
+
+            <div className={`${card} p-4 flex flex-col gap-2`}>
+              <p className="text-white font-semibold text-sm">Datos del cálculo</p>
+              <Fila izquierda={<span className="text-white/50 text-xs">Hora universal</span>} derecha={<span className="text-white text-sm">{horaUniversal}</span>} />
+              <Fila izquierda={<span className="text-white/50 text-xs">Zona horaria</span>} derecha={<span className="text-white text-sm">{carta.datos.zona}</span>} />
+              <Fila izquierda={<span className="text-white/50 text-xs">Latitud</span>} derecha={<span className="text-white text-sm">{decimal(carta.datos.latitud)}°</span>} />
+              <Fila izquierda={<span className="text-white/50 text-xs">Longitud</span>} derecha={<span className="text-white text-sm">{decimal(carta.datos.longitud)}°</span>} />
+              <p className="text-white/50 text-xs leading-relaxed">Con estos datos y la hora universal se calcula todo. Si un dato no es el tuyo, pulsa «Cambiar mis datos».</p>
+            </div>
+
+            <div className={`${card} p-4`}>
+              <p className="text-white font-semibold text-sm mb-3">Sigue explorando</p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { ruta: '/tus-tres-grandes', nombre: 'Tus Tres Grandes' },
+                  { ruta: '/camino-de-vida', nombre: 'Tu Camino de Vida' },
+                  { ruta: '/arcano-de-nacimiento', nombre: 'Tu Arcano de Nacimiento' },
+                  { ruta: '/retorno-de-saturno', nombre: 'Tu Retorno de Saturno' },
+                  { ruta: '/revolucion-solar', nombre: 'Revolución solar' },
+                  { ruta: '/mi-identidad', nombre: 'Mi identidad simbólica' },
+                ].map(e => (
+                  <Link key={e.ruta} to={e.ruta} className="text-white text-xs border border-white/15 rounded-full px-3 py-1.5 hover:border-purple-500/50">{e.nombre}</Link>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
@@ -481,6 +541,21 @@ export default function CartaNatal() {
                 </div>
               )
             })}
+            {carta.puntos.some(p => p.retrogrado && p.id !== 'Nodo Norte') && (
+              <p className="text-white/50 text-xs leading-relaxed text-center">{NOTA_RETROGRADO}</p>
+            )}
+            {carta.fortuna && (
+              <div className={`${card} p-4`}>
+                <Fila izquierda={<NombrePunto id="Parte de la Fortuna" />} derecha={<span className="text-white font-semibold">{carta.fortuna.signo} {grados(carta.fortuna.grados)}</span>} />
+                <p className="text-white/50 text-xs mt-1">Punto calculado{carta.fortuna.casa ? <> · <CasaN n={carta.fortuna.casa} /></> : null}</p>
+                <p className="text-white/50 text-xs leading-relaxed mt-2">La tradición la asocia con el área donde se busca el bienestar. Puede invitarte a mirar qué te sienta bien en esa área de tu vida.</p>
+              </div>
+            )}
+            <div className={`${card} p-4`}>
+              <Fila izquierda={<NombrePunto id="Lilith" />} derecha={<span className="text-white font-semibold">{carta.lilith.signo} {grados(carta.lilith.grados)}</span>} />
+              <p className="text-white/50 text-xs mt-1">Luna Negra media{carta.lilith.casa ? <> · <CasaN n={carta.lilith.casa} /></> : null}</p>
+              <p className="text-white/50 text-xs leading-relaxed mt-2">Es el punto más lejano de la órbita de la Luna, no un cuerpo físico. Su lectura es moderna y las escuelas no coinciden. Puede invitarte a mirar qué partes de ti has dejado a un lado.</p>
+            </div>
           </div>
         )}
 
@@ -536,6 +611,26 @@ export default function CartaNatal() {
               <Fila izquierda={<span className="text-white/50 text-xs">Modalidad dominante</span>} derecha={<span className="text-white text-sm">{modDominante}</span>} />
             </div>
 
+            <div className={`${card} p-4 flex flex-col gap-2.5`}>
+              <p className="text-white font-semibold text-sm">Polaridad</p>
+              {POLARIDADES.map(pl => <Barra key={pl} etiqueta={pl} valor={carta.polaridades[pl]} total={totalEl} />)}
+              <p className="text-white/50 text-xs leading-relaxed">{lecturaPolaridad}</p>
+              <p className="text-white/50 text-xs leading-relaxed">Masculino y femenino son los polos tradicionales del yang y el yin; no hablan de género.</p>
+            </div>
+
+            <div className={`${card} p-4 flex flex-col gap-2.5`}>
+              <p className="text-white font-semibold text-sm">Cuadrantes</p>
+              {carta.cuadrantes ? (
+                <>
+                  {carta.cuadrantes.map((n, i) => <Barra key={i} etiqueta={t('Cuadrante {0}', [String(i + 1)])} valor={n} total={totalCuad} />)}
+                  <p className="text-white/50 text-xs leading-relaxed">{lecturaCuadrante}</p>
+                  <p className="text-white/50 text-xs leading-relaxed">Los cuadrantes agrupan las casas de tres en tres. Es una lectura para pensar, no una predicción.</p>
+                </>
+              ) : (
+                <p className="text-white/50 text-xs leading-relaxed">Los cuadrantes necesitan la hora de nacimiento para colocar los planetas en las casas.</p>
+              )}
+            </div>
+
             <p className="text-purple-300 text-xs uppercase tracking-widest mt-1">Aspectos entre planetas</p>
             {carta.aspectos.length === 0 && <p className="text-white/50 text-sm">Esta carta no tiene aspectos mayores dentro de los orbes.</p>}
             {carta.aspectos.map((a, i) => (
@@ -548,6 +643,16 @@ export default function CartaNatal() {
                 <p className="text-white/50 text-xs text-center mt-1">{NOMBRE_ASPECTO[a.tipo]} · orbe {grados(a.orbe)}</p>
               </div>
             ))}
+            {carta.aspectos.length > 0 && (
+              <div className={`${card} p-4 flex flex-col gap-2`}>
+                <p className="text-white font-semibold text-sm">Qué significa cada aspecto</p>
+                {ASPECTOS.filter(a => carta.aspectos.some(x => x.tipo === a.id)).map(a => (
+                  <p key={a.id} className="text-white/50 text-xs leading-relaxed">
+                    <span className="text-purple-300">{a.simbolo + TEXTO}</span> <span className="text-white">{a.nombre}</span>. {SENTIDO_ASPECTO[a.id]}
+                  </p>
+                ))}
+              </div>
+            )}
             <p className="text-white/50 text-xs text-center leading-relaxed">Orbes: 8° con el Sol o la Luna, 6° entre el resto de planetas, 4° en los sextiles y 5° con el ascendente y el medio cielo.</p>
           </div>
         )}

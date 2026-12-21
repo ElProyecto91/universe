@@ -9,6 +9,8 @@
 // Convenciones:
 //   · Zodiaco trópico, longitudes geocéntricas aparentes (las de cualquier programa astrológico occidental).
 //   · Nodo Norte MEDIO (fórmula de Meeus), no el verdadero.
+//   · Lilith = Luna Negra MEDIA (el apogeo medio de la Luna, fórmula de Meeus), no la verdadera ni los asteroides.
+//   · Parte de la Fortuna: Asc + Luna − Sol de día y Asc + Sol − Luna de noche (de día = el Sol sobre el horizonte).
 //   · Placidus no se define por encima de ~66° de latitud: ahí se usan casas de signo completo.
 //   · Sin hora de nacimiento no hay ascendente ni casas: se calcula a las 12:00 locales y se avisa de si
 //     algún astro cambió de signo durante ese día (la Luna lo hace casi siempre cada 2,5 días).
@@ -23,7 +25,7 @@ const rad = (g: number) => (g * Math.PI) / 180
 const deg = (r: number) => (r * 180) / Math.PI
 
 export type NombreSigno = (typeof SIGNOS)[number]
-export type IdPunto = Cuerpo | 'Nodo Norte' | 'Ascendente' | 'Medio Cielo'
+export type IdPunto = Cuerpo | 'Nodo Norte' | 'Ascendente' | 'Medio Cielo' | 'Parte de la Fortuna' | 'Lilith'
 
 // ── Casas ────────────────────────────────────────────────────
 
@@ -92,6 +94,22 @@ export function nodoNorteMedio(fecha: Date): number {
   return normalizar(omega)
 }
 
+// ── Lilith (Luna Negra media) y Parte de la Fortuna ──────────
+
+/** Longitud de la Luna Negra MEDIA: el apogeo medio de la órbita lunar (perigeo medio de Meeus, cap. 50, + 180°). */
+export function lilithMedia(fecha: Date): number {
+  const jd = fecha.getTime() / 86_400_000 + 2440587.5
+  const T = (jd - 2451545) / 36525
+  const perigeo = 83.3532465 + 4069.0137287 * T - 0.01032 * T * T - (T * T * T) / 80053 + (T * T * T * T) / 18999000
+  return normalizar(perigeo + 180)
+}
+
+/** Parte de la Fortuna. De día (el Sol sobre el horizonte, es decir, a más de 180° del ascendente en el sentido del zodiaco): Asc + Luna − Sol. De noche, al revés. */
+export function parteDeLaFortuna(ascendente: number, sol: number, luna: number): number {
+  const diurna = normalizar(sol - ascendente) >= 180
+  return normalizar(diurna ? ascendente + luna - sol : ascendente + sol - luna)
+}
+
 // ── Aspectos ─────────────────────────────────────────────────
 
 export const ASPECTOS = [
@@ -140,6 +158,11 @@ export const ELEMENTOS = ['Fuego', 'Tierra', 'Aire', 'Agua'] as const
 export const MODALIDADES = ['Cardinal', 'Fija', 'Mutable'] as const
 export type Elemento = (typeof ELEMENTOS)[number]
 export type Modalidad = (typeof MODALIDADES)[number]
+
+export const POLARIDADES = ['Masculina', 'Femenina'] as const
+export type Polaridad = (typeof POLARIDADES)[number]
+/** Fuego y aire son los signos masculinos (yang); tierra y agua, los femeninos (yin). */
+export const polaridadDe = (signo: NombreSigno): Polaridad => (SIGNOS.indexOf(signo) % 2 === 0 ? 'Masculina' : 'Femenina')
 
 export const elementoDe = (signo: NombreSigno): Elemento => ELEMENTOS[SIGNOS.indexOf(signo) % 4]
 export const modalidadDe = (signo: NombreSigno): Modalidad => MODALIDADES[SIGNOS.indexOf(signo) % 3]
@@ -190,6 +213,14 @@ export interface CartaCalculada {
   elementos: Record<Elemento, number>
   modalidades: Record<Modalidad, number>
   regenteAscendente: PuntoNatal | null
+  /** Signos masculinos (fuego y aire) y femeninos (tierra y agua), contados igual que los elementos. */
+  polaridades: Record<Polaridad, number>
+  /** Planetas (Sol a Plutón) en cada cuadrante: casas 1–3, 4–6, 7–9 y 10–12. null sin hora de nacimiento. */
+  cuadrantes: [number, number, number, number] | null
+  /** Parte de la Fortuna: necesita el ascendente (null sin hora). */
+  fortuna: PuntoNatal | null
+  /** Lilith (Luna Negra media). Se calcula siempre; la casa solo si hay hora. */
+  lilith: PuntoNatal
   /** Sin hora: astros que cambiaron de signo durante el día local, con los signos entre los que oscilan. */
   signosDudosos: { id: IdPunto; signos: NombreSigno[] }[]
 }
@@ -252,6 +283,20 @@ function construirCarta(datos: DatosNacimiento, instante: Date, horaConocida: bo
   const contables = [...puntos.filter(p => p.id !== 'Nodo Norte'), ...(ascendente ? [ascendente] : [])]
   for (const p of contables) { elementos[elementoDe(p.signo)]++; modalidades[modalidadDe(p.signo)]++ }
 
+  const polaridades = Object.fromEntries(POLARIDADES.map(x => [x, 0])) as Record<Polaridad, number>
+  for (const p of contables) polaridades[polaridadDe(p.signo)]++
+
+  let cuadrantes: [number, number, number, number] | null = null
+  if (casas) {
+    cuadrantes = [0, 0, 0, 0]
+    for (const p of puntos) if (p.id !== 'Nodo Norte' && p.casa) cuadrantes[Math.floor((p.casa - 1) / 3)]++
+  }
+
+  const sol = puntos.find(p => p.id === 'Sol')
+  const luna = puntos.find(p => p.id === 'Luna')
+  const fortuna = asc !== null && sol && luna ? punto('Parte de la Fortuna', parteDeLaFortuna(asc, sol.longitud, luna.longitud), false, casas) : null
+  const lilith = punto('Lilith', lilithMedia(instante), false, casas)
+
   const regenteAscendente = ascendente ? puntos.find(p => p.id === REGENTE[ascendente.signo]) ?? null : null
 
   const signosDudosos: CartaCalculada['signosDudosos'] = []
@@ -268,7 +313,8 @@ function construirCarta(datos: DatosNacimiento, instante: Date, horaConocida: bo
   return {
     datos, instante, horaConocida,
     avisoHorario,
-    puntos, ascendente, medioCielo, casas, sistemaCasas, aspectos, elementos, modalidades, regenteAscendente, signosDudosos,
+    puntos, ascendente, medioCielo, casas, sistemaCasas, aspectos, elementos, modalidades, regenteAscendente,
+    polaridades, cuadrantes, fortuna, lilith, signosDudosos,
   }
 }
 
