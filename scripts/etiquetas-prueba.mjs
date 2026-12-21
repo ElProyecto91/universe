@@ -34,6 +34,17 @@ const sinRuta = tarjetas.filter(t => !app.includes(`path="${t.ruta}"`) && !app.i
 ok(sinRuta.length === 0, 'Cada tarjeta enlaza a una ruta que existe en App.tsx', sinRuta.join(', '))
 ok(tarjetas.filter(t => t.gratis).length >= 5, 'Las tarjetas gratuitas conservan su etiqueta', String(tarjetas.filter(t => t.gratis).length))
 
+// Filtro «Solo las gratuitas»: usa la misma etiqueta que las tarjetas, es un botón con estado y deja la lista por categorías.
+ok(/const esGratis = \(item: Tradicion\)[^\n]*item\.etiqueta === 'GRATIS'/.test(trad), 'El filtro de gratuitas se basa en la etiqueta GRATIS de la tarjeta')
+ok(/aria-pressed=\{soloGratis\}/.test(trad) && />\s*Solo las gratuitas\s*</.test(trad), 'El botón «Solo las gratuitas» informa de su estado con aria-pressed')
+ok(/filter\(c => c\.tradiciones\.length > 0\)/.test(trad), 'Con el filtro desaparecen las categorías que se quedan vacías')
+for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
+  const d = JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`))
+  const claves = Object.keys(d).length ? d : {}
+  const tiene = txt => Object.values(claves).some(v => (typeof v === 'string' ? v : v?.[idioma] ?? v?.t) !== undefined) && JSON.stringify(claves).includes(JSON.stringify(txt).slice(1, -1))
+  ok(tiene('Solo las gratuitas') && tiene('{0} herramientas gratuitas, abiertas a todo el mundo.'), `El filtro de gratuitas está traducido (${idioma})`)
+}
+
 const pwa = leer('src/components/PWAInstallPrompt.tsx')
 ok(/iphone\|ipad\|ipod/i.test(pwa) && /maxTouchPoints/.test(pwa), 'El aviso detecta iPhone, iPad (también el que se presenta como Mac) e iPod')
 ok(/Añadir a pantalla de inicio/.test(pwa) && /Compartir/.test(pwa), 'En iOS explica Compartir → «Añadir a pantalla de inicio»')
