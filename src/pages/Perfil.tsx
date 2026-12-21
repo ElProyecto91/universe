@@ -11,6 +11,7 @@ import { localeActual } from '../i18n/motor'
 import SelectorIdioma from '../components/SelectorIdioma'
 import RecordatorioDiario from '../components/RecordatorioDiario'
 import { olvidarAvisos } from '../lib/push'
+import OpinionBeta from '../components/OpinionBeta'
 
 export default function Perfil() {
   const { plan, esPremium, consultasHoy, limiteConsultasDia, consultasRestantes, planFin, cargando } = useUserPlan()
@@ -212,6 +213,9 @@ export default function Perfil() {
 
         {/* Recordatorio diario: solo aparece si el servicio está configurado y hay sesión */}
         <RecordatorioDiario />
+
+        {/* Beta: canal de opiniones */}
+        <OpinionBeta />
 
         {/* Legal */}
         <div className="bg-white/8 border border-white/20 rounded-2xl p-4 backdrop-blur"

@@ -1,5 +1,5 @@
 // src/components/Paywall.tsx
-import { LIMITES } from '../lib/planUtils'
+import { LIMITES, PAGOS_ACTIVOS } from '../lib/planUtils'
 
 interface PaywallProps {
   motivo?: 'herramienta' | 'limite' | 'general'
@@ -35,6 +35,8 @@ export default function Paywall({ motivo = 'general', herramienta, onCerrar }: P
               </div>
             ))}
           </div>
+          {PAGOS_ACTIVOS ? (
+            <>
           <div className="grid grid-cols-2 gap-3">
             <button onClick={() => window.location.href = '/premium?plan=monthly'} className="bg-white/10 border border-white/20 rounded-2xl p-4 text-center hover:bg-white/20 transition">
               <p className="text-white font-bold text-xl">€6,99</p>
@@ -50,6 +52,15 @@ export default function Paywall({ motivo = 'general', herramienta, onCerrar }: P
             Hacerme Premium
           </button>
           <p className="text-white/25 text-xs text-center">Cancela cuando quieras. Sin permanencia. Pago seguro con Stripe.</p>
+            </>
+          ) : (
+            <>
+              <p className="text-white/60 text-sm leading-relaxed">Semitua Premium todavía no se puede contratar. Tus consultas se renuevan cada día; si quieres que te avisemos cuando se abra, apúntate a la lista de espera.</p>
+              <button onClick={() => window.location.href = '/premium'} className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 rounded-full text-lg">
+                Apuntarme a la lista de espera
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

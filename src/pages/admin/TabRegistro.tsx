@@ -7,8 +7,8 @@
 
 import { useState } from 'react'
 import {
-  cargarAuditoria, exportar, MAX_FILAS_EXPORTACION, PERIODOS, registrarExportacion,
-  type FilaAuditoria, type Periodo, type TipoExportacion,
+  cargarAuditoria, cargarOpiniones, exportar, MAX_FILAS_EXPORTACION, PERIODOS, registrarExportacion,
+  type FilaAuditoria, type FilaOpinion, type Periodo, type TipoExportacion,
 } from './consultas'
 import { aCSV, descargarCSV, describirError, entero, fechaCorta, fechaHora, useCarga, usd } from './nucleo'
 import { Aviso, Boton, Datos, Insignia, Tarjeta, useAviso } from './ui'
@@ -44,6 +44,12 @@ function describir(f: FilaAuditoria): string {
   }
 }
 
+const TIPO_OPINION: Record<FilaOpinion['tipo'], { etiqueta: string; tono: 'rojo' | 'morado' | 'neutro' }> = {
+  fallo: { etiqueta: 'Algo no funciona', tono: 'rojo' },
+  idea: { etiqueta: 'Idea', tono: 'morado' },
+  otro: { etiqueta: 'Otra cosa', tono: 'neutro' },
+}
+
 const ORIGEN = {
   admin: { etiqueta: 'Admin', tono: 'morado' },
   usuario: { etiqueta: 'La propia persona', tono: 'neutro' },
@@ -59,6 +65,7 @@ const EXPORTACIONES: { tipo: TipoExportacion; etiqueta: string; archivo: string;
 export default function TabRegistro({ refresco }: { refresco: number }) {
   const avisar = useAviso()
   const registro = useCarga(() => cargarAuditoria(100), refresco)
+  const opiniones = useCarga(() => cargarOpiniones(50), refresco)
   const [filtro, setFiltro] = useState<Filtro>('todo')
   const [periodo, setPeriodo] = useState<Periodo>('mes')
   const [exportando, setExportando] = useState<TipoExportacion | null>(null)
@@ -84,8 +91,40 @@ export default function TabRegistro({ refresco }: { refresco: number }) {
 
   const sinActivar = registro.datos === null && registro.error?.faltaObjeto
 
+  const opinionesSinActivar = opiniones.datos === null && opiniones.error?.faltaObjeto
+
   return (
     <div className="flex flex-col gap-4">
+      <Tarjeta titulo="Opiniones de la beta" ayuda="Lo que la gente escribe desde el botón «Semitua está en pruebas». Las últimas 50, la más reciente primero.">
+        {opinionesSinActivar ? (
+          <Aviso tipo="alerta" titulo="Las opiniones aún no están activadas">
+            Hasta que se aplique la migración <span className="break-all">20261222000000_beta_opiniones</span>, el formulario no puede guardar nada.
+          </Aviso>
+        ) : (
+          <Datos carga={opiniones} esVacio={filas => filas.length === 0} vacio="Aún no ha llegado ninguna opinión.">
+            {filas => (
+              <ul className="divide-y divide-white/15">
+                {filas.map(o => {
+                  const tipo = TIPO_OPINION[o.tipo] ?? TIPO_OPINION.otro
+                  return (
+                    <li key={o.id} className="py-3 first:pt-0 last:pb-0">
+                      <p className="whitespace-pre-wrap break-words text-sm text-white">{o.mensaje}</p>
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/50">
+                        <span>{fechaHora(o.created_at)}</span>
+                        <Insignia tono={tipo.tono}>{tipo.etiqueta}</Insignia>
+                        {o.ruta && <span className="break-all">{o.ruta}</span>}
+                        {o.idioma && <span>{o.idioma}</span>}
+                        <span>{o.user_id ? 'Con sesión' : 'Anónima'}</span>
+                      </p>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Datos>
+        )}
+      </Tarjeta>
+
       <Tarjeta titulo="Registro de actividad" ayuda="Últimos 100 cambios. Nadie puede editarlo ni borrarlo desde la aplicación.">
         {sinActivar ? (
           <Aviso tipo="alerta" titulo="El registro aún no está activado">
