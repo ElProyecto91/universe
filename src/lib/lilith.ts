@@ -16,7 +16,7 @@
 
 import { GeoMoonState, MakeTime, RotateVector, Rotation_EQJ_ECT, SphereFromVector, Vector } from 'astronomy-engine'
 import { lilithMedia } from './cartaNatalReal'
-import { SIGNOS, normalizar, signoDe } from './efemerides'
+import { CUERPOS, SIGNOS, longitud, normalizar, signoDe, type Cuerpo } from './efemerides'
 
 export { SIGNOS }
 export const RUTA_LILITH = '/lilith'
@@ -230,9 +230,6 @@ export const REFLEXION_SIGNO: Record<(typeof SIGNOS)[number], string> = {
   Piscis: 'Lilith en Piscis: la sensibilidad, los sueños y los límites difusos con los demás. Puede invitarte a mirar qué necesitas para cuidarte cuando absorbes lo que sienten otros.',
 }
 
-export const REFLEXION_CASA =
-  'Lilith en esta casa puede invitarte a mirar, en el área de {0}, qué has dejado a un lado o qué límites te cuesta poner.'
-
 export const NOTA_REFLEXION =
   'Una invitación a reflexionar, no una predicción ni una terapia. Ningún punto de la carta te define del todo.'
 
@@ -251,4 +248,125 @@ export function signosDudosos(mediodia: Date): { media: [string, string] | null;
     return a === b ? null : [a, b]
   }
   return { media: par(lilithMedia), verdadera: par(d => lilithVerdadera(d).longitud) }
+}
+
+// ── Núcleo ampliado: detalle numérico, velocidad, aspectos y contactos ───────────────────────
+
+/** Versión de las efemérides que se muestra en «Detalles técnicos» (la comprueba la prueba contra package.json). */
+export const VERSION_EFEMERIDES = 'astronomy-engine 2.1.19'
+
+export type MetodoLilith = 'media' | 'verdadera'
+
+export const longitudDe = (metodo: MetodoLilith, fecha: Date): number =>
+  metodo === 'media' ? lilithMedia(fecha) : lilithVerdadera(fecha).longitud
+
+/** Velocidad en grados por día. La media es constante; la verdadera sale de la derivada centrada de ±6 h. */
+export function velocidadLilith(metodo: MetodoLilith, fecha: Date): number {
+  if (metodo === 'media') return VELOCIDAD_MEDIA
+  const h = 6 * 3_600_000
+  return difAngular(lilithVerdadera(new Date(fecha.getTime() + h)).longitud, lilithVerdadera(new Date(fecha.getTime() - h)).longitud) / 0.5
+}
+
+/** Longitud eclíptica absoluta (0–360°) separada en grados, minutos y segundos de arco. */
+export function aGms(lon: number): { g: number; m: number; s: number } {
+  const total = Math.round(normalizar(lon) * 3600) % (360 * 3600)
+  return { g: Math.floor(total / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 }
+}
+
+export interface TipoAspectoLilith {
+  id: string
+  nombre: string
+  angulo: number
+  simbolo: string
+  mayor: boolean
+  /** Orbe máximo en grados (un grado más si interviene el Sol o la Luna). */
+  orbe: number
+}
+
+/** Orbes propios de Lilith, más estrechos que los de la carta natal porque Lilith es un punto y no un cuerpo. */
+export const TIPOS_ASPECTO_LILITH: readonly TipoAspectoLilith[] = [
+  { id: 'conjuncion', nombre: 'Conjunción', angulo: 0, simbolo: '☌', mayor: true, orbe: 3 },
+  { id: 'sextil', nombre: 'Sextil', angulo: 60, simbolo: '⚹', mayor: true, orbe: 2 },
+  { id: 'cuadratura', nombre: 'Cuadratura', angulo: 90, simbolo: '□', mayor: true, orbe: 3 },
+  { id: 'trigono', nombre: 'Trígono', angulo: 120, simbolo: '△', mayor: true, orbe: 3 },
+  { id: 'oposicion', nombre: 'Oposición', angulo: 180, simbolo: '☍', mayor: true, orbe: 3 },
+  { id: 'semisextil', nombre: 'Semisextil', angulo: 30, simbolo: '⚺', mayor: false, orbe: 1.5 },
+  { id: 'semicuadratura', nombre: 'Semicuadratura', angulo: 45, simbolo: '∠', mayor: false, orbe: 1.5 },
+  { id: 'sesquicuadratura', nombre: 'Sesquicuadratura', angulo: 135, simbolo: '⚼', mayor: false, orbe: 1.5 },
+  { id: 'quincuncio', nombre: 'Quincuncio', angulo: 150, simbolo: '⚻', mayor: false, orbe: 2 },
+]
+
+export interface ObjetivoAspecto {
+  /** Nombre del punto («Sol», «Ascendente», «Nodo Norte»…). */
+  id: string
+  longitud: number
+}
+
+export interface AspectoLilith {
+  objetivo: string
+  tipo: string
+  /** Distancia al ángulo exacto, en grados (≥ 0). */
+  orbe: number
+  /** true = se acerca a lo exacto, false = se aleja, null = no se puede saber (ángulos de la carta, nodos). */
+  aplicante: boolean | null
+}
+
+const esLuminar = (id: string) => id === 'Sol' || id === 'Luna'
+const esCuerpo = (id: string): id is Cuerpo => (CUERPOS as readonly string[]).includes(id)
+
+/**
+ * Aspectos de Lilith (en el método elegido, en el instante `fecha`) con los puntos dados. Los mayores salen siempre; los menores,
+ * solo con `avanzado`. «Aplicante» compara el orbe de ahora con el de un día después: solo se sabe con los diez astros.
+ */
+export function aspectosDeLilith(metodo: MetodoLilith, fecha: Date, objetivos: readonly ObjetivoAspecto[], avanzado = false): AspectoLilith[] {
+  const lon = longitudDe(metodo, fecha)
+  const manana = new Date(fecha.getTime() + DIA_MS)
+  const lonManana = longitudDe(metodo, manana)
+  const salida: AspectoLilith[] = []
+  for (const o of objetivos) {
+    const d = Math.abs(difAngular(lon, o.longitud)) // 0–180
+    for (const tipo of TIPOS_ASPECTO_LILITH) {
+      if (!tipo.mayor && !avanzado) continue
+      const orbe = Math.abs(d - tipo.angulo)
+      if (orbe > tipo.orbe + (esLuminar(o.id) ? 1 : 0)) continue
+      let aplicante: boolean | null = null
+      if (esCuerpo(o.id)) {
+        const otroManana = longitud(o.id, manana)
+        const dManana = Math.abs(difAngular(lonManana, otroManana))
+        aplicante = Math.abs(dManana - tipo.angulo) < orbe
+      }
+      salida.push({ objetivo: o.id, tipo: tipo.id, orbe, aplicante })
+      break
+    }
+  }
+  return salida.sort((a, b) => a.orbe - b.orbe)
+}
+
+export interface ContactoFuturo {
+  fecha: Date
+  objetivo: string
+  tipo: string
+}
+
+/**
+ * Próximos contactos EXACTOS de la Lilith MEDIA (la que avanza a ritmo casi constante) con puntos fijos de la carta natal, en los
+ * próximos `meses`. No mezcla métodos: la verdadera oscila y su contacto exacto no se puede anunciar con tanta antelación.
+ */
+export function proximosContactosMedia(desde: Date, objetivos: readonly ObjetivoAspecto[], meses = 12): ContactoFuturo[] {
+  const limite = desde.getTime() + meses * 30.4375 * DIA_MS
+  const l0 = lilithMedia(desde)
+  const salida: ContactoFuturo[] = []
+  for (const o of objetivos) {
+    for (const tipo of TIPOS_ASPECTO_LILITH) {
+      if (!tipo.mayor) continue
+      const angulos = tipo.angulo === 0 || tipo.angulo === 180 ? [tipo.angulo] : [tipo.angulo, 360 - tipo.angulo]
+      for (const a of angulos) {
+        const meta = normalizar(o.longitud + a)
+        let instante = desde.getTime() + (normalizar(meta - l0) / VELOCIDAD_MEDIA) * DIA_MS
+        for (let i = 0; i < 3; i++) instante += (difAngular(meta, lilithMedia(new Date(instante))) / VELOCIDAD_MEDIA) * DIA_MS
+        if (instante > desde.getTime() && instante <= limite) salida.push({ fecha: new Date(instante), objetivo: o.id, tipo: tipo.id })
+      }
+    }
+  }
+  return salida.sort((a, b) => +a.fecha - +b.fecha)
 }

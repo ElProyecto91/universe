@@ -1,6 +1,6 @@
 // Pruebas de las decisiones de coste de la IA (comprobaciones sobre el código fuente).
 // Uso: node scripts/costes-prueba.mjs
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 let fallos = 0
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fallos++ }
 const leer = (r) => readFileSync(new URL('../' + r, import.meta.url), 'utf8')
@@ -11,6 +11,14 @@ for (const p of ['Runas', 'Tarot', 'IChing', 'RuedaVida', 'Guia', 'PaganPaths', 
   ok(/usarLite:\s*true/.test(s) && !/usarLite:\s*false/.test(s), `${p}: usa Lite`)
 }
 
+// Los componentes que llaman a la IA (p. ej. la lectura opcional de /lilith) siguen las mismas reglas que las páginas
+for (const f of readdirSync(new URL('../src/components/', import.meta.url))) {
+  if (!f.endsWith('.tsx')) continue
+  const c = leer('src/components/' + f)
+  if (!/llamarGemini\(/.test(c)) continue
+  ok(/usarLite:\s*true/.test(c) && !/usarLite:\s*false/.test(c) && !/cacheable:\s*true/.test(c), `componente ${f}: usa Lite y no cachea`)
+}
+
 console.log('── Tarot 78: la carta se sortea en el navegador ──')
 const t78 = leer('src/pages/Tarot78.tsx')
 ok((t78.match(/llamarGemini\(\{/g) || []).length === 1, 'Tarot 78 hace una sola llamada a la IA por lectura')
@@ -19,7 +27,6 @@ ok(!/Elige la carta más relevante/.test(t78), 'ya no se le pide a la IA que eli
 ok(/La carta elegida es: \$\{cartaValida\}/.test(t78), 'la IA recibe la carta sorteada para interpretarla')
 
 console.log('── Ninguna herramienta usa Flash salvo decisión expresa ──')
-import { readdirSync } from 'node:fs'
 const usaFlash = []
 for (const f of readdirSync(new URL('../src/pages/', import.meta.url))) {
   if (!f.endsWith('.tsx')) continue

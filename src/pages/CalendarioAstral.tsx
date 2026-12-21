@@ -12,6 +12,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual } from '../i18n/motor'
 import { cieloDeHoy, eventosDelAnio, type Evento, type TipoEvento } from '../lib/calendarioAstral'
+import { eventosLilith } from '../lib/lilithCalendario'
 
 const HERRAMIENTA = 'calendario-astral'
 
@@ -22,6 +23,7 @@ const FILTROS: ReadonlyArray<{ id: Filtro; etiqueta: string }> = [
   { id: 'retrogrado', etiqueta: 'Retrógrados' },
   { id: 'eclipse', etiqueta: 'Eclipses' },
   { id: 'ingreso', etiqueta: 'Ingresos del Sol' },
+  { id: 'lilith', etiqueta: 'Lilith' },
 ]
 
 export default function CalendarioAstral() {
@@ -35,6 +37,9 @@ export default function CalendarioAstral() {
   const [filtro, setFiltro] = useState<Filtro>('todo')
   const [eventos, setEventos] = useState<Evento[] | null>(null)
   const memoria = useRef(new Map<number, Evento[]>())
+  // Los eventos de Lilith (unos 50 al año) solo se calculan y se enseñan al elegir su filtro: no llenan «Todo»
+  const memoriaLilith = useRef(new Map<number, Evento[]>())
+  const [eventosLilithAnio, setEventosLilithAnio] = useState<Evento[] | null>(null)
   const proximoRef = useRef<HTMLLIElement | null>(null)
 
   const cielo = useMemo(() => cieloDeHoy(ahora), [ahora])
@@ -58,7 +63,24 @@ export default function CalendarioAstral() {
     return () => window.clearTimeout(id)
   }, [anio])
 
-  const visibles = useMemo(() => (eventos ?? []).filter(e => filtro === 'todo' || e.tipo === filtro), [eventos, filtro])
+  useEffect(() => {
+    if (filtro !== 'lilith') return
+    const guardado = memoriaLilith.current.get(anio)
+    if (guardado) { setEventosLilithAnio(guardado); return }
+    setEventosLilithAnio(null)
+    const id = window.setTimeout(() => {
+      const calculado = eventosLilith(anio)
+      memoriaLilith.current.set(anio, calculado)
+      setEventosLilithAnio(calculado)
+    }, 30)
+    return () => window.clearTimeout(id)
+  }, [anio, filtro])
+
+  const calculando = eventos === null || (filtro === 'lilith' && eventosLilithAnio === null)
+  const visibles = useMemo(
+    () => (filtro === 'lilith' ? (eventosLilithAnio ?? []) : (eventos ?? []).filter(e => filtro === 'todo' || e.tipo === filtro)),
+    [eventos, eventosLilithAnio, filtro],
+  )
 
   // El primer evento que aún no ha pasado se destaca y se enseña al abrir el año actual
   const proximo = useMemo(() => (anio === anioActual ? visibles.find(e => +e.fecha >= +ahora) : undefined), [visibles, anio, anioActual, ahora])
@@ -162,8 +184,14 @@ export default function CalendarioAstral() {
           ))}
         </div>
 
+        {filtro === 'lilith' && (
+          <p className="text-white/50 text-xs leading-relaxed">
+            Lilith es un punto: la dirección del apogeo de la Luna. La media avanza casi a ritmo constante; la verdadera oscila, cambia de signo muchas veces al año y a veces retrocede. Aquí salen los cambios de signo de las dos y los momentos en que la verdadera cambia de dirección.
+          </p>
+        )}
+
         {/* Eventos por mes */}
-        {eventos === null ? (
+        {calculando ? (
           <p className="text-white/50 text-sm text-center py-10">Calculando el cielo…</p>
         ) : porMes.length === 0 ? (
           <p className="text-white/50 text-sm text-center py-10">No hay eventos de este tipo este año.</p>
