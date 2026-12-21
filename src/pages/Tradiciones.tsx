@@ -147,6 +147,11 @@ const CATEGORIAS: Categoria[] = [
   },
 ]
 
+const esGratis = (item: Tradicion): boolean => item.etiqueta === 'GRATIS'
+
+/** Cuántas herramientas gratuitas hay, sin contar dos veces las que están en dos categorías. */
+const TOTAL_GRATIS = new Set(CATEGORIAS.flatMap(c => c.tradiciones.filter(esGratis).map(i => i.id))).size
+
 /** Sin mayúsculas ni acentos, para que «meditacion» encuentre «Meditación». */
 function normalizar(texto: string): string {
   return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -200,7 +205,16 @@ function TarjetaTradicion({ item }: { item: Tradicion }) {
 
 export default function Tradiciones() {
   const [busqueda, setBusqueda] = useState('')
+  const [soloGratis, setSoloGratis] = useState(false)
   const consulta = normalizar(busqueda.trim())
+
+  // Con el filtro, cada categoría conserva solo sus herramientas gratuitas y las que se quedan vacías desaparecen.
+  const categorias = useMemo(
+    () => soloGratis
+      ? CATEGORIAS.map(c => ({ ...c, tradiciones: c.tradiciones.filter(esGratis) })).filter(c => c.tradiciones.length > 0)
+      : CATEGORIAS,
+    [soloGratis],
+  )
 
   // Con búsqueda se muestra una lista plana y sin repetidos (algunas herramientas están en dos categorías).
   // Se busca en el texto original y en el traducido, para que funcione en cualquier idioma.
@@ -208,7 +222,7 @@ export default function Tradiciones() {
     if (!consulta) return []
     const vistos = new Set<string>()
     const salida: Tradicion[] = []
-    for (const cat of CATEGORIAS) {
+    for (const cat of categorias) {
       for (const item of cat.tradiciones) {
         if (vistos.has(item.id)) continue
         const pajar = normalizar([
@@ -219,7 +233,7 @@ export default function Tradiciones() {
       }
     }
     return salida
-  }, [consulta])
+  }, [consulta, categorias])
 
   return (
     <main className="min-h-screen overflow-x-clip bg-[#0d0015] text-white">
@@ -270,6 +284,26 @@ export default function Tradiciones() {
               />
             </label>
           </div>
+
+          {/* Filtro: deja a la vista solo las herramientas con la etiqueta GRATIS */}
+          <div className="mt-3">
+            <button
+              type="button"
+              aria-pressed={soloGratis}
+              onClick={() => setSoloGratis(v => !v)}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm text-white transition ${FOCO} ${
+                soloGratis ? 'border-[#C8980A] bg-[#C8980A]/20' : 'border-white/15 bg-[#0d0015] hover:border-[#C8980A]/60'
+              }`}
+            >
+              <span aria-hidden="true" className={`flex h-4 w-4 items-center justify-center rounded-full border text-[0.6rem] leading-none ${soloGratis ? 'border-[#C8980A] bg-[#C8980A] text-[#0d0015]' : 'border-white/50 text-transparent'}`}>✓</span>
+              Solo las gratuitas
+            </button>
+            {soloGratis && (
+              <p className="mt-2 text-xs text-white/50" aria-live="polite">
+                {`${TOTAL_GRATIS} herramientas gratuitas, abiertas a todo el mundo.`}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -286,7 +320,7 @@ export default function Tradiciones() {
             {/* Saltos a cada categoría */}
             <nav className="sticky top-0 z-20 -mx-4 overflow-x-auto bg-[#0d0015] px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <ul className="flex gap-2">
-                {CATEGORIAS.map((cat, i) => (
+                {categorias.map((cat, i) => (
                   <li key={cat.nombre} className="flex-shrink-0">
                     <button
                       type="button"
@@ -301,7 +335,7 @@ export default function Tradiciones() {
             </nav>
 
             <div className="mt-6 flex flex-col gap-10">
-              {CATEGORIAS.map((cat, i) => (
+              {categorias.map((cat, i) => (
                 <section key={cat.nombre} id={`categoria-${i}`} className="scroll-mt-[5rem] flex flex-col gap-3">
                   <h2 className="mb-1 text-balance border-b border-[#C8980A]/40 pb-3 font-display text-[2rem] font-medium italic leading-[1.15] text-white">
                     {cat.nombre}
