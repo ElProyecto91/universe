@@ -147,7 +147,8 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
 - `calendarioAstral.ts`: fases lunares, retrogradaciones, eclipses e ingresos del Sol de un año (`/calendario-astral`,
   `/mercurio-retrogrado`).
 - `cartaNatalReal.ts` + `ciudades.ts`: ascendente, medio cielo, casas Placidus y aspectos. Límites conocidos: por encima de
-  ~66° de latitud usa signo completo; nodo lunar medio; sin Quirón ni Lilith.
+  ~66° de latitud usa signo completo; nodo lunar medio; sin Quirón. Además calcula la Parte de la Fortuna (fórmula diurna/nocturna) y Lilith (Luna Negra media, Meeus), que
+  NO entran en `puntos`, ni en aspectos, ni en la rueda; y reparte los planetas por polaridad (signos pares = masculina) y por cuadrantes de casas (null sin hora). Textos de reflexión, nunca predicción.
 - Lugares (`ciudades.ts`, `SelectorCiudad.tsx`, `ListaLugares.tsx`, `useBuscarCiudades.ts`): ~196 000 nombres de todo el mundo, desde
   500 habitantes (GeoNames «cities500», CC BY 4.0), con el huso horario propio de GeoNames. `scripts/ciudades-generar.mjs` los
   reparte en `public/ciudades/<letras>.json` (dos letras; si un fichero pasa de 200 KB se parte en tres o cuatro y el de menos

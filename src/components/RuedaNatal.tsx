@@ -26,7 +26,7 @@ interface Props {
 
 export const GLIFO: Record<string, string> = {
   Sol: '☉', Luna: '☽', Mercurio: '☿', Venus: '♀', Marte: '♂', Júpiter: '♃', Saturno: '♄', Urano: '♅', Neptuno: '♆', Plutón: '♇',
-  'Nodo Norte': '☊', Ascendente: 'AC', 'Medio Cielo': 'MC',
+  'Nodo Norte': '☊', Ascendente: 'AC', 'Medio Cielo': 'MC', 'Parte de la Fortuna': '⊗', Lilith: '⚸',
 }
 // U+FE0E fuerza la versión de texto del símbolo: sin ella algunos móviles dibujan ♀ y ♂ como emoji de colores
 const TEXTO = '︎'

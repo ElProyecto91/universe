@@ -146,6 +146,45 @@ ok(tr.every((x, i) => i === 0 || orden.indexOf(tr[i - 1].transito) <= orden.inde
 const otro = C.transitosSobre(cm, new Date(Date.UTC(2026, 11, 14, 12)))
 ok(otro.every(x => x.orbe <= 3), 'Orbe de tránsito ≤ 3° (2° en sextiles)', `${otro.length} aspectos hoy`)
 
+// ═══ 9. Lilith, Parte de la Fortuna, polaridad y cuadrantes ═══
+console.log('\n── Lilith, Fortuna, polaridad y cuadrantes ──')
+ok(dif(C.lilithMedia(j2000), 263.3532) < 0.001, 'Lilith media en J2000 = perigeo medio de Meeus (83,3532°) + 180°', C.lilithMedia(j2000).toFixed(4))
+const dL = ((C.lilithMedia(new Date(+j2000 + 86_400_000)) - C.lilithMedia(j2000) + 540) % 360) - 180
+ok(Math.abs(dL - 0.1114) < 0.001, 'La Lilith media avanza 0,111° al día (una vuelta cada 8,85 años)', dL.toFixed(4))
+// 28-7-1991 a las 11:00 UT; el valor de referencia (Capricornio 10°22′) sale de un programa astrológico público
+ok(dif(C.lilithMedia(new Date(Date.UTC(1991, 6, 28, 11, 0))), 280.37) < 0.1, 'Lilith media el 28-7-1991 11:00 UT ≈ Capricornio 10°22′ (a menos de 0,1° de un programa público)', C.lilithMedia(new Date(Date.UTC(1991, 6, 28, 11, 0))).toFixed(3))
+// Fortuna a mano: de día Asc + Luna − Sol, de noche Asc + Sol − Luna
+ok(dif(C.parteDeLaFortuna(182.483, 124.883, 323.6), 21.2) < 0.01, 'Parte de la Fortuna de día: Asc 182,483° + Luna 323,6° − Sol 124,883° = Aries 21,2°', C.parteDeLaFortuna(182.483, 124.883, 323.6).toFixed(3))
+ok(dif(C.parteDeLaFortuna(100, 20, 50), 130) < 1e-9, 'Parte de la Fortuna de noche (Sol bajo el horizonte): Asc + Sol − Luna', C.parteDeLaFortuna(100, 20, 50).toFixed(3))
+ok(dif(C.parteDeLaFortuna(100, 300, 50), 210) < 1e-9, 'Parte de la Fortuna de día (Sol sobre el horizonte): Asc + Luna − Sol')
+{
+  let mal = 0
+  let seed = 12345
+  const azar = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296) * 360
+  for (let i = 0; i < 400; i++) {
+    const asc = azar(), sol = azar(), luna = azar()
+    const f = C.parteDeLaFortuna(asc, sol, luna)
+    const diurna = ((sol - asc + 720) % 360) >= 180
+    // La Fortuna dista del ascendente lo que la Luna del Sol (de día) o el Sol de la Luna (de noche)
+    const esperado = diurna ? (luna - sol) : (sol - luna)
+    if (dif((f - asc + 720) % 360, (esperado + 720) % 360) > 1e-6 || f < 0 || f >= 360) mal++
+  }
+  ok(mal === 0, '400 casos al azar: la Fortuna dista del ascendente lo que la Luna del Sol (de día) o el Sol de la Luna (de noche)', `${mal} fallos`)
+}
+ok(cm.fortuna && cm.fortuna.id === 'Parte de la Fortuna' && cm.fortuna.casa >= 1 && cm.fortuna.casa <= 12, 'Con hora hay Parte de la Fortuna y cae en una casa', cm.fortuna && `${cm.fortuna.signo} ${cm.fortuna.grados.toFixed(1)}° casa ${cm.fortuna.casa}`)
+ok(sinHora.fortuna === null, 'Sin hora no hay Parte de la Fortuna (necesita el ascendente)')
+ok(sinHora.lilith && sinHora.lilith.id === 'Lilith' && sinHora.lilith.casa === null && cm.lilith.casa >= 1, 'Lilith se calcula siempre; la casa solo con hora')
+ok(!cm.puntos.some(p => p.id === 'Lilith' || p.id === 'Parte de la Fortuna') && !cm.aspectos.some(a => a.a === 'Lilith' || a.b === 'Lilith'), 'Lilith y la Fortuna no entran en la rueda ni en los aspectos: no cambian lo ya calculado')
+ok(C.polaridadDe('Aries') === 'Masculina' && C.polaridadDe('Tauro') === 'Femenina' && C.polaridadDe('Géminis') === 'Masculina' && C.polaridadDe('Piscis') === 'Femenina' && C.polaridadDe('Acuario') === 'Masculina', 'Polaridad: fuego y aire masculinos, tierra y agua femeninos')
+ok(suma(cm.polaridades) === 11 && suma(sinHora.polaridades) === 10, 'Polaridad: 11 con hora, 10 sin hora')
+ok(cm.polaridades.Masculina === cm.elementos.Fuego + cm.elementos.Aire && cm.polaridades.Femenina === cm.elementos.Tierra + cm.elementos.Agua, 'La polaridad cuadra con los elementos (Fuego + Aire, Tierra + Agua)')
+ok(sinHora.cuadrantes === null && cm.cuadrantes && suma(cm.cuadrantes) === 10, 'Cuadrantes: sin hora no hay; con hora suman los 10 planetas')
+{
+  const manual = [0, 0, 0, 0]
+  for (const p of cm.puntos) if (p.id !== 'Nodo Norte') manual[Math.floor((p.casa - 1) / 3)]++
+  ok(cm.cuadrantes.every((n, i) => n === manual[i]), 'Cuadrantes: casas 1–3, 4–6, 7–9 y 10–12 recontadas a mano', cm.cuadrantes.join('-'))
+}
+
 fs.rmSync(carpeta, { recursive: true, force: true })
 console.log(`\n${fallos === 0 ? 'TODO CORRECTO' : fallos + ' FALLO(S)'}`)
 process.exit(fallos ? 1 : 0)
