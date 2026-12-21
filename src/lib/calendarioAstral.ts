@@ -17,7 +17,7 @@ import {
 } from 'astronomy-engine'
 import { estaciones, esRetrogrado, longitud, signoDe, SIGNOS, type Cuerpo } from './efemerides'
 
-export type TipoEvento = 'luna' | 'retrogrado' | 'eclipse' | 'ingreso'
+export type TipoEvento = 'luna' | 'retrogrado' | 'eclipse' | 'ingreso' | 'lilith'
 export type Signo = (typeof SIGNOS)[number]
 
 export interface Evento {

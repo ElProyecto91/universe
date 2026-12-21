@@ -18,12 +18,17 @@ import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
 import { zonaValida, type Ciudad } from '../lib/ciudades'
 import { calcularCarta, casaDe, type CartaCalculada } from '../lib/cartaNatalReal'
-import { CASAS_ASTROLOGICAS } from '../lib/motores/cartaNatal'
 import {
-  DIAS_POR_SIGNO, HITOS, INTRO_REFLEXION, NOTA_CALCULO, NOTA_FUENTES, NOTA_LILITH_ES_UN_PUNTO, NOTA_REFLEXION, OTROS_PUNTOS, REFLEXION_CASA,
+  DIAS_POR_SIGNO, HITOS, INTRO_REFLEXION, NOTA_CALCULO, NOTA_FUENTES, NOTA_LILITH_ES_UN_PUNTO, NOTA_REFLEXION, OTROS_PUNTOS,
   REFLEXION_SIGNO, SIGNOS, TEXTO_CUAL_USAR, TEXTO_MEDIA, TEXTO_VERDADERA, posicionLilith, proximoCambioMedia, signosDudosos,
-  type PosicionLilith, type PuntoLilith,
+  type MetodoLilith, type PosicionLilith, type PuntoLilith,
 } from '../lib/lilith'
+import {
+  CERTEZA_HITO, ERRORES_FRECUENTES, ETIQUETA_CERTEZA, EXPLICA_CERTEZA, FECHA_REVISION, GLOSARIO, NOTA_REVISION, REFLEXION_CASAS,
+} from '../lib/lilithContenido'
+import {
+  Comparador, DetallesTecnicos, GuardarEnDiario, LecturaIA, LilithEnPareja, PanelAspectos, ProximosContactos, guardarMetodo, leerMetodo,
+} from '../components/LilithExtras'
 
 const HERRAMIENTA = 'lilith'
 const CLAVE_DATOS = 'cartaNatalDatos' // la misma que la carta natal: se escribe la fecha una sola vez
@@ -81,6 +86,7 @@ function Posicion({ etiqueta, p, retro }: { etiqueta: string; p: PuntoLilith; re
 
 interface Natal {
   fecha: string
+  carta: CartaCalculada
   pos: PosicionLilith
   casaMedia: number | null
   casaVerdadera: number | null
@@ -90,8 +96,7 @@ interface Natal {
 }
 
 function TextoCasa({ n }: { n: number }) {
-  const area = CASAS_ASTROLOGICAS[n - 1]?.area ?? ''
-  return <p className="text-white/80 text-sm leading-relaxed">{t(REFLEXION_CASA, [traducir(area)])}</p>
+  return <p className="text-white/80 text-sm leading-relaxed">{REFLEXION_CASAS[n - 1]}</p>
 }
 
 function LecturaSigno({ titulo, signo, casa }: { titulo: string; signo: (typeof SIGNOS)[number]; casa: number | null }) {
@@ -118,6 +123,8 @@ export default function Lilith() {
   const [natal, setNatal] = useState<Natal | null>(null)
   const [error, setError] = useState('')
   const [signoElegido, setSignoElegido] = useState<(typeof SIGNOS)[number] | null>(null)
+  const [metodo, setMetodo] = useState<MetodoLilith>(leerMetodo)
+  const cambiarMetodo = (m: MetodoLilith) => { setMetodo(m); guardarMetodo(m) }
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()
@@ -148,6 +155,7 @@ export default function Lilith() {
       guardar({ fecha, hora, sinHora, ciudad })
       setNatal({
         fecha,
+        carta,
         pos,
         casaMedia: carta.casas ? casaDe(pos.media.longitud, carta.casas) : null,
         casaVerdadera: carta.casas ? casaDe(pos.verdadera.longitud, carta.casas) : null,
@@ -185,7 +193,7 @@ export default function Lilith() {
           <h2 id="lilith-hoy" className={titulo2}>Lilith hoy</h2>
           <div className="grid grid-cols-2 gap-4">
             <Posicion etiqueta="Lilith media" p={hoy.pos.media} />
-            <Posicion etiqueta="Lilith verdadera" p={hoy.pos.verdadera} retro={hoy.pos.verdaderaRetrograda} />
+            <Posicion etiqueta="Lilith verdadera (osculante)" p={hoy.pos.verdadera} retro={hoy.pos.verdaderaRetrograda} />
           </div>
           <p className="text-white/50 text-xs leading-relaxed">
             {hoy.pos.mismoSigno
@@ -197,6 +205,8 @@ export default function Lilith() {
           <p className="text-white/50 text-xs leading-relaxed">
             {t('La Lilith media entrará en {0} el {1}.', [traducir(hoy.cambio.signo), fechaLarga(hoy.cambio.fecha)])}
           </p>
+          <DetallesTecnicos fecha={hoy.ahora} sistemaCasas={null} titulo="Detalles técnicos de hoy" />
+          <Link to="/calendario-astral" className="text-purple-300 text-xs underline underline-offset-2">Ver los cambios de signo de Lilith en el calendario astral</Link>
         </section>
 
         {/* ── Tu Lilith ── */}
@@ -248,7 +258,7 @@ export default function Lilith() {
             <article className={`${card} border-purple-500/50 p-5 flex flex-col gap-4`}>
               <div className="grid grid-cols-2 gap-4">
                 <Posicion etiqueta="Lilith media" p={natal.pos.media} />
-                <Posicion etiqueta="Lilith verdadera" p={natal.pos.verdadera} retro={natal.pos.verdaderaRetrograda} />
+                <Posicion etiqueta="Lilith verdadera (osculante)" p={natal.pos.verdadera} retro={natal.pos.verdaderaRetrograda} />
               </div>
               {natal.horaConocida && (
                 <div className="grid grid-cols-2 gap-4">
@@ -282,7 +292,22 @@ export default function Lilith() {
               <p className="text-white/50 text-xs leading-relaxed">{NOTA_REFLEXION}</p>
             </article>
 
+            <Comparador pos={natal.pos} casas={natal.carta.casas} casaMedia={natal.casaMedia} casaVerdadera={natal.casaVerdadera} />
+            <PanelAspectos carta={natal.carta} metodo={metodo} onMetodo={cambiarMetodo} />
+            <ProximosContactos carta={natal.carta} />
+            <DetallesTecnicos fecha={natal.carta.instante} sistemaCasas={natal.carta.sistemaCasas} />
+
+            <LecturaIA
+              carta={natal.carta} pos={natal.pos} metodo={metodo} casa={metodo === 'media' ? natal.casaMedia : natal.casaVerdadera}
+              userId={userPlan.userId} analytics={analytics}
+            />
+
+            <GuardarEnDiario texto={metodo === 'media'
+              ? `${t('Lilith media en {0}', [traducir(natal.pos.media.signo)])}. ${traducir(REFLEXION_SIGNO[natal.pos.media.signo])}`
+              : `${t('Lilith verdadera en {0}', [traducir(natal.pos.verdadera.signo)])}. ${traducir(REFLEXION_SIGNO[natal.pos.verdadera.signo])}`} />
+
             {textoCompartir && <Compartir titulo="Mi Lilith" texto={textoCompartir} hashtags={['Semitua', 'Astrologia']} />}
+            <LilithEnPareja carta={natal.carta} metodo={metodo} />
             <Link to="/carta-natal" className={`${enlace} py-4 text-sm`}>Ver mi carta natal completa</Link>
           </section>
         )}
@@ -302,7 +327,7 @@ export default function Lilith() {
             </p>
           </div>
           <div className={`${card} p-5 flex flex-col gap-3`}>
-            <h3 className="text-white font-semibold text-base">Lilith verdadera</h3>
+            <h3 className="text-white font-semibold text-base">Lilith verdadera (osculante)</h3>
             <p className="text-white/80 text-sm leading-relaxed">{TEXTO_VERDADERA}</p>
           </div>
           <div className={`${card} p-5 flex flex-col gap-3`}>
@@ -329,9 +354,35 @@ export default function Lilith() {
               <h3 className="text-white font-semibold text-base leading-snug">{h.titulo}</h3>
               <p className="text-white/80 text-sm leading-relaxed">{h.texto}</p>
               <p className="text-white/50 text-xs leading-relaxed"><span className="text-purple-300">Fuente</span> · <span>{h.fuente}</span></p>
+              <p className="text-white/50 text-xs leading-relaxed"><span className="text-white">{ETIQUETA_CERTEZA[CERTEZA_HITO[h.id]]}</span> · <span>{EXPLICA_CERTEZA[CERTEZA_HITO[h.id]]}</span></p>
             </article>
           ))}
           <p className="text-white/50 text-xs leading-relaxed">{NOTA_FUENTES}</p>
+          <p className="text-white/50 text-xs leading-relaxed">{t(NOTA_REVISION, [fechaLarga(new Date(`${FECHA_REVISION}T12:00:00`))])}</p>
+        </section>
+
+        {/* ── Mitos y errores frecuentes ── */}
+        <section className="flex flex-col gap-3" aria-labelledby="errores">
+          <h2 id="errores" className={titulo2}>Mitos y errores frecuentes</h2>
+          {ERRORES_FRECUENTES.map(e => (
+            <article key={e.creencia} className={`${card} p-5 flex flex-col gap-2`}>
+              <h3 className="text-white font-semibold text-sm leading-snug">{e.creencia}</h3>
+              <p className="text-white/80 text-sm leading-relaxed">{e.realidad}</p>
+            </article>
+          ))}
+        </section>
+
+        {/* ── Glosario ── */}
+        <section className="flex flex-col gap-3" aria-labelledby="glosario">
+          <h2 id="glosario" className={titulo2}>Glosario</h2>
+          <dl className={`${card} p-5 flex flex-col gap-4`}>
+            {GLOSARIO.map(g => (
+              <div key={g.termino} className="flex flex-col gap-1">
+                <dt className="text-white font-semibold text-sm">{g.termino}</dt>
+                <dd className="text-white/80 text-sm leading-relaxed">{g.definicion}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         {/* ── Reflexión ── */}
