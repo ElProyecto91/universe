@@ -115,6 +115,7 @@ const CREDITOS = [
   { nombre: 'Adam Kring', usuario: 'adamkring' },
   { nombre: 'Ashwini Chaudhary', usuario: 'suicide_chewbacca' },
   { nombre: 'Bernd Dittrich', usuario: 'hdbernd' },
+  { nombre: 'Aron Visuals', usuario: 'aronvisuals' },
 ]
 
 const UTM = 'utm_source=semitua&utm_medium=referral'

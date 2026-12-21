@@ -86,6 +86,7 @@ const Hoy = cargaPerezosa(() => import('./pages/Hoy'))
 const SolsticiosEquinoccios = cargaPerezosa(() => import('./pages/SolsticiosEquinoccios'))
 const Eclipses = cargaPerezosa(() => import('./pages/Eclipses'))
 const TresGrandes = cargaPerezosa(() => import('./pages/TresGrandes'))
+const Lilith = cargaPerezosa(() => import('./pages/Lilith'))
 const CaminoDeVida = cargaPerezosa(() => import('./pages/CaminoDeVida'))
 const ArcanoDeNacimiento = cargaPerezosa(() => import('./pages/ArcanoDeNacimiento'))
 const RetornoDeSaturno = cargaPerezosa(() => import('./pages/RetornoDeSaturno'))
@@ -221,6 +222,7 @@ export default function App() {
             <Route path="/solsticios-equinoccios/:anio" element={<SolsticiosEquinoccios />} />
             <Route path="/eclipses" element={<Eclipses />} />
             <Route path="/eclipses/:id" element={<Eclipses />} />
+            <Route path="/lilith" element={<Lilith />} />
             <Route path="/tus-tres-grandes" element={<TresGrandes />} />
             <Route path="/tus-tres-grandes/:slug" element={<TresGrandes />} />
             <Route path="/camino-de-vida" element={<CaminoDeVida />} />
