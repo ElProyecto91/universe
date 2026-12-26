@@ -342,7 +342,9 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   exige y la tarjeta la pinta. Nunca repitas una foto: una foto, una herramienta, la misma en Landing, Universo y Tradiciones, y
   cada herramienta sale una sola vez en `/tradiciones`. Lo comprueba `node scripts/fotos-prueba.mjs`.
 - `/tradiciones` se puede agrupar por categorías o por regiones del planeta: cada tarjeta nueva se asigna a una región en `src/lib/regiones.ts`
-  (la de la tradición de la que sale; si mezcla varias o no es de ningún lugar, a su grupo propio: no inventes un origen). Lo exige `regiones-prueba.mjs`.
+  Criterio: donde nace, con pruebas, el sistema concreto que usa la herramienta (no donde se practica ni a quién se atribuye); si mezcla
+  varias o no es de ningún lugar, a su grupo propio: no inventes un origen. El id va en `regiones-tarjetas.json` y su origen, certeza y
+  fuente en `docs/regiones-origen.md`. Lo exige `regiones-prueba.mjs`.
 - El nombre del producto es **Semitua**; no vuelvas a escribir «UNIVERSE» en textos visibles.
 - La IA genera reflexión, nunca predicciones ("vas a enfermar", "tu pareja te engaña" están prohibidas).
 - Marca: fondo `#0d0015`, morado `#a855f7`, dorado `#C8980A`.

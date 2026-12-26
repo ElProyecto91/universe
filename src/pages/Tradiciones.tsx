@@ -331,6 +331,9 @@ export default function Tradiciones() {
               </button>
             ))}
           </div>
+          {agrupacion === 'regiones' && (
+            <p className="mt-2 text-sm text-white/50">Cada herramienta va en la región donde nace el sistema que usa, no donde se practica hoy.</p>
+          )}
 
           {/* Filtro: deja a la vista solo las herramientas con la etiqueta GRATIS */}
           <div className="mt-3">

@@ -42,8 +42,14 @@ ok(planos.length === new Set(ids).size && new Set(planos).size === planos.length
 ok(grupos.map(g => g.nombre).join() === C.REGIONES.map(r => r.nombre).join(), 'Todas las regiones tienen algo y salen en orden')
 ok(C.porRegiones([{ id: 'ifa' }]).length === 1, 'Las regiones vacías no salen')
 
+// Orígenes comprobados: que un cambio posterior no los deshaga sin querer.
+const origen = { horoscopo: 'oriente', 'carta-natal': 'oriente', tarot: 'europa', numerologia: 'america', 'piedra-de-nacimiento': 'america', meditacion: 'asia', biorritmos: 'europa', ifa: 'africa', tzolkin: 'america' }
+ok(Object.entries(origen).every(([id, r]) => C.REGION_DE[id] === r), 'Los orígenes documentados se mantienen')
+ok(leer('docs/regiones-origen.md').length > 0 && ids.every(id => leer('docs/regiones-origen.md').includes('`' + id + '`')), 'Cada tarjeta tiene su origen explicado en docs/regiones-origen.md')
+
 console.log('── Idiomas e integración ──')
-const visibles = [...C.REGIONES.flatMap(r => [r.nombre, r.nota]), 'Agrupar por', 'Categorías', 'Regiones']
+const visibles = [...C.REGIONES.flatMap(r => [r.nombre, r.nota]), 'Agrupar por', 'Categorías', 'Regiones',
+  'Cada herramienta va en la región donde nace el sistema que usa, no donde se practica hoy.']
 for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
   const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
   const faltan = visibles.filter(t => !(t in dic))
