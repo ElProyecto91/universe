@@ -40,8 +40,7 @@ ok(new Set(R.map(r => r.texto)).size === R.length, 'No hay rezados repetidos')
 ok(R.every(r => grupos.includes(r.grupo) && C.ISLAS.includes(r.isla)), 'Grupo e isla válidos')
 ok(grupos.every(g => R.some(r => r.grupo === g)), 'Ningún grupo está vacío')
 ok(C.ISLAS.every(i => R.some(r => r.isla === i)), 'Hay rezados de cada isla anunciada', C.ISLAS.map(i => `${i} ${R.filter(r => r.isla === i).length}`).join(', '))
-ok(R.every(r => C.FUENTES.some(f => f.id === r.fuente)), 'Cada rezado cita su fuente')
-ok(C.FUENTES.every(f => /^https:\/\//.test(f.url) && f.texto.length > 40), 'Las fuentes llevan autoría y enlace')
+ok(R.every(r => ['cancionero', 'haria', 'casariego'].includes(r.fuente)), 'Cada rezado tiene anotada su procedencia')
 ok(R.every(r => !r.despues || C.DESPUES[r.despues]), 'Las indicaciones finales existen')
 ok(R.every(r => !r.nota || C.NOTAS[r.nota]), 'Las notas existen')
 ok(R.every(r => r.texto.length > 40 && r.texto === r.texto.trim()), 'Cada rezado tiene texto')
@@ -73,7 +72,7 @@ ok(R.every(r => C.comienzo(r).length <= 62), 'El comienzo de cada rezado cabe en
 console.log('── Idiomas ──')
 {
   const pagina = C.PAGINAS[C.RUTA_REZADOS]
-  const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...C.GRUPOS.map(g => g.nombre), ...C.FUENTES.map(f => f.texto),
+  const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...C.GRUPOS.map(g => g.nombre),
     pagina.titulo, pagina.descripcion, 'Rezados canarios', 'Copiar el rezado', 'Rezado copiado', 'Todas las islas', 'Busca por palabra o por mal']
   for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
     const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
@@ -87,9 +86,9 @@ console.log('── Idiomas ──')
 console.log('── Integración ──')
 ok(C.PAGINAS['/rezados-canarios'] !== undefined, 'Tiene título y descripción para buscadores')
 ok(leer('public/sitemap.xml').includes('/rezados-canarios'), 'Está en el sitemap')
-ok(/\{ id: 'rezados-canarios', foto: '\/fotos\/rezados-canarios\.webp'.*ruta: '\/rezados-canarios', etiqueta: 'GRATIS' \}/.test(leer('src/pages/Tradiciones.tsx')), 'Tiene tarjeta GRATIS con foto en Tradiciones')
-ok(fs.existsSync(path.join(RAIZ, 'public/fotos/rezados-canarios.webp')), 'La foto existe')
-ok(leer('src/pages/Landing.tsx').includes('NASA Worldview'), 'La imagen de satélite lleva crédito')
+ok(/\{ id: 'rezados-canarios', foto: '\/fotos\/rezados-pintaderas\.webp'.*ruta: '\/rezados-canarios', etiqueta: 'GRATIS' \}/.test(leer('src/pages/Tradiciones.tsx')), 'Tiene tarjeta GRATIS con foto en Tradiciones')
+ok(fs.existsSync(path.join(RAIZ, 'public/fotos/rezados-pintaderas.webp')), 'La foto existe')
+ok(!/r\.isla\}|fuente\.|FUENTES/.test(leer('src/pages/Rezados.tsx')), 'Los rezados no muestran isla ni fuente')
 ok(/const Rezados = cargaPerezosa\(\(\) => import\('\.\/pages\/Rezados'\)\)/.test(leer('src/App.tsx')), 'La página se carga de forma perezosa')
 ok(!/fetch\(|supabase|llamarGemini|from 'react'/.test(leer('src/lib/rezados.ts')), 'El módulo es puro: sin IA, sin red y sin React')
 

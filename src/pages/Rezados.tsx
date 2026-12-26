@@ -13,7 +13,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { traducir } from '../i18n/motor'
 import {
-  DESPUES, FUENTES, ISLAS, NOTAS, TEXTO_AVISO, agrupados, buscar, comienzo, type Isla, type Rezado,
+  DESPUES, ISLAS, NOTAS, TEXTO_AVISO, agrupados, buscar, comienzo, type Isla, type Rezado,
 } from '../lib/rezados'
 
 const HERRAMIENTA = 'rezados-canarios'
@@ -24,7 +24,6 @@ const etiqueta = 'text-purple-300 text-xs tracking-widest uppercase'
 
 function Tarjeta({ r }: { r: Rezado }) {
   const [copiado, setCopiado] = useState(false)
-  const fuente = FUENTES.find(f => f.id === r.fuente)!
 
   const copiar = async () => {
     try {
@@ -39,10 +38,7 @@ function Tarjeta({ r }: { r: Rezado }) {
   return (
     <details className={`${card} group`}>
       <summary className={`cursor-pointer list-none p-4 flex items-start gap-3 ${FOCO}`}>
-        <span className="min-w-0 flex-1 flex flex-col gap-1">
-          <span translate="no" lang="es" className="text-white text-sm leading-relaxed">{comienzo(r)}</span>
-          <span className="text-white/50 text-xs">{r.isla}</span>
-        </span>
+        <span translate="no" lang="es" className="min-w-0 flex-1 text-white text-sm leading-relaxed">{comienzo(r)}</span>
         <span aria-hidden="true" className="text-purple-300 transition group-open:rotate-90">›</span>
       </summary>
       <div className="px-4 pb-4 flex flex-col gap-3 border-t border-white/15 pt-3">
@@ -55,9 +51,6 @@ function Tarjeta({ r }: { r: Rezado }) {
         >
           {copiado ? 'Rezado copiado' : 'Copiar el rezado'}
         </button>
-        <p className="text-white/50 text-xs leading-relaxed">
-          <a href={fuente.url} target="_blank" rel="noopener noreferrer" className={`underline underline-offset-2 ${FOCO}`}>{fuente.texto}</a>
-        </p>
       </div>
     </details>
   )
