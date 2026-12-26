@@ -29,8 +29,39 @@ export const GRUPOS = [
 ] as const
 export type GrupoId = (typeof GRUPOS)[number]['id']
 
-export const ISLAS = ['Lanzarote', 'Tenerife'] as const
-export type Isla = (typeof ISLAS)[number]
+/** Para qué se rezaba cada uno, según el rótulo o la explicación de su fuente: no se inventa ninguno */
+export const USOS: Record<string, string> = {
+  malhecho: 'Se rezaba contra cualquier mal o «malhecho», en personas y animales.',
+  'ojo-personas-animales': 'Se rezaba contra el mal de ojo, en personas y animales.',
+  ojo: 'Se rezaba contra el mal de ojo.',
+  'ojo-y-males': 'Se rezaba contra el mal de ojo, los aires y cualquier otro mal.',
+  'ojo-y-aire': 'Se rezaba contra el mal de ojo y el «mal de aire», en personas, animales y plantas; tres, cinco o nueve veces.',
+  'aire-erisipela': 'Se rezaba contra el «aire» y la erisipela.',
+  aire: 'Se rezaba contra el «aire» o «malaire».',
+  erisipela: 'Se rezaba contra la erisipela, una infección de la piel.',
+  sol: 'Se rezaba para «sacar el sol» de la cabeza, contra la insolación.',
+  'pomo-hombre': 'Se rezaba a los hombres contra el mal del pomo.',
+  'pomo-mujer': 'Se rezaba a las mujeres contra el mal del pomo.',
+  pomo: 'Se rezaba contra el mal del «pomo» o «la madre» fuera de su sitio.',
+  estomago: 'Se rezaba contra los males de estómago y de vientre.',
+  dano: 'Se rezaba contra el «mal de daño», el que se notaba en la barriga.',
+  empacho: 'Se rezaba contra el empacho.',
+  dolores: 'Se rezaba contra los dolores, golpes y quebrantos.',
+  fiebre: 'Se rezaba contra la fiebre o calentura.',
+  pasmo: 'Se rezaba contra el pasmo y la pulmonía.',
+  susto: 'Se rezaba contra el susto.',
+  lamparon: 'Se rezaba contra el lamparón, un bulto o llaga del cuello.',
+  sosano: 'Se rezaba contra el sosaño.',
+  escrofulas: 'Se rezaba contra las escrófulas, el «fuego salvaje» y las fístulas, y para «purificar la sangre».',
+  garganta: 'Se rezaba contra los males de garganta y de oídos.',
+  agobios: 'Se rezaba contra los agobios, el asma y los ahogos.',
+  heridas: 'Se rezaba contra las heridas emponzoñadas y las de los animales.',
+  quebradas: 'Se rezaba contra las quebradas y la carne abierta.',
+  carne: 'Se rezaba contra la carne abierta.',
+  bendito: 'Santiguado «El Bendito» u oración de San José y María: se rezaba contra cualquier mal.',
+  sagrado: 'Oración del Sagrado Corazón de Jesús: se rezaba contra cualquier enfermedad o herida.',
+  desconjuracion: 'Desconjuración: se rezaba para quitar un mal, y también el sol de la cabeza.',
+}
 
 /** Lo que se reza o se repite al terminar (solo oraciones, nunca curas) */
 export const DESPUES: Record<string, string> = {
@@ -51,22 +82,19 @@ export const DESPUES: Record<string, string> = {
   'padrenuestro-tres-dias': 'Al terminar se reza un Padrenuestro; se hace tres veces al día, durante tres días.',
 }
 
-/** De dónde sale un rezado concreto, cuando la fuente lo precisa */
+/** Aclaración sobre un rezado concreto */
 export const NOTAS: Record<string, string> = {
-  'san-luis-beltran': 'Conocido como rezado de San Luis Beltrán; recogido por Jiménez Sánchez en 1955.',
-  rambla: 'Recogido en San Juan de la Rambla.',
-  guimar: 'Recogido en Güímar.',
-  erisipela: 'Este es para la erisipela.',
-  empacho: 'Este es para el empacho.',
-  susto: 'Este es para el susto.',
+  'san-luis-beltran': 'Conocido como rezado de San Luis Beltrán.',
   'carne-dialogo': 'La santiguadora pregunta y el enfermo responde.',
 }
 
 export interface Rezado {
   id: string
   grupo: GrupoId
-  isla: Isla
+  isla: 'Lanzarote' | 'Tenerife'
   fuente: string
+  /** Clave de USOS */
+  para: string
   /** Las palabras del rezado, en su español: no se traducen */
   texto: string
   despues?: string
@@ -87,15 +115,15 @@ export function comienzo(r: Rezado, largo = 60): string {
   return `${corte.slice(0, corte.lastIndexOf(' ')).replace(/[,;:.]+$/, '')}…`
 }
 
-/** Busca en las palabras del rezado y en el nombre del grupo; `textos` busca también el grupo en el idioma elegido */
-export function buscar(consulta: string, isla: Isla | null = null, textos?: (clave: string) => string): Rezado[] {
+/** Busca en las palabras del rezado, en el nombre del grupo y en para qué se rezaba; `textos` busca los dos últimos en el idioma elegido */
+export function buscar(consulta: string, textos?: (clave: string) => string): Rezado[] {
   const q = quitarTildes(consulta.trim())
-  const base = isla ? REZADOS.filter(r => r.isla === isla) : [...REZADOS]
-  if (!q) return base
+  if (!q) return [...REZADOS]
   const tr = textos ?? ((x: string) => x)
-  return base.filter(r => {
+  return REZADOS.filter(r => {
     const g = GRUPOS.find(x => x.id === r.grupo)!.nombre
-    return [r.texto, g, tr(g)].some(c => quitarTildes(c).includes(q))
+    const uso = USOS[r.para]
+    return [r.texto, g, tr(g), uso, tr(uso)].some(c => quitarTildes(c).includes(q))
   })
 }
 
