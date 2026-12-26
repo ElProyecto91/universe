@@ -1,7 +1,7 @@
 // src/pages/Rezados.tsx
 // ============================================================
 // Semitua — Rezados canarios (/rezados-canarios)
-// Lista de rezados y santiguados de Canarias, agrupados por lo que se pedía con ellos, con buscador y filtro por isla.
+// Lista de rezados y santiguados de Canarias, agrupados por lo que se pedía con ellos, con buscador y el uso de cada uno.
 // Datos propios (src/lib/rezados.ts): sin IA, sin red y sin coste por visita. El texto del rezado no se traduce (translate="no").
 // ============================================================
 
@@ -13,7 +13,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { traducir } from '../i18n/motor'
 import {
-  DESPUES, ISLAS, NOTAS, TEXTO_AVISO, agrupados, buscar, comienzo, type Isla, type Rezado,
+  DESPUES, NOTAS, TEXTO_AVISO, USOS, agrupados, buscar, comienzo, type Rezado,
 } from '../lib/rezados'
 
 const HERRAMIENTA = 'rezados-canarios'
@@ -38,7 +38,10 @@ function Tarjeta({ r }: { r: Rezado }) {
   return (
     <details className={`${card} group`}>
       <summary className={`cursor-pointer list-none p-4 flex items-start gap-3 ${FOCO}`}>
-        <span translate="no" lang="es" className="min-w-0 flex-1 text-white text-sm leading-relaxed">{comienzo(r)}</span>
+        <span className="min-w-0 flex-1 flex flex-col gap-1">
+          <span translate="no" lang="es" className="text-white text-sm leading-relaxed">{comienzo(r)}</span>
+          <span className="text-purple-300 text-xs leading-relaxed">{USOS[r.para]}</span>
+        </span>
         <span aria-hidden="true" className="text-purple-300 transition group-open:rotate-90">›</span>
       </summary>
       <div className="px-4 pb-4 flex flex-col gap-3 border-t border-white/15 pt-3">
@@ -61,14 +64,13 @@ export default function Rezados() {
   const analytics = useAnalytics(HERRAMIENTA, userPlan.esPremium)
 
   const [consulta, setConsulta] = useState('')
-  const [isla, setIsla] = useState<Isla | null>(null)
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userPlan.cargando])
 
-  const grupos = useMemo(() => agrupados(buscar(consulta, isla, traducir)), [consulta, isla])
+  const grupos = useMemo(() => agrupados(buscar(consulta, traducir)), [consulta])
 
   return (
     <PageLayout>
@@ -85,17 +87,6 @@ export default function Rezados() {
           type="search" inputMode="search" autoComplete="off" value={consulta} onChange={e => setConsulta(e.target.value)}
           placeholder="Busca por palabra o por mal" className={campo} aria-label="Buscar un rezado"
         />
-
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" role="group" aria-label="Islas">
-          {[null, ...ISLAS].map(i => (
-            <button
-              key={i ?? 'todas'} type="button" aria-pressed={isla === i} onClick={() => setIsla(i)}
-              className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold border transition ${isla === i ? 'bg-purple-600 border-purple-500 text-white' : 'bg-[#0d0015] border-white/15 text-white/50'} ${FOCO}`}
-            >
-              {i ?? 'Todas las islas'}
-            </button>
-          ))}
-        </div>
 
         <div className="flex flex-col gap-6" aria-live="polite">
           {grupos.map(g => (

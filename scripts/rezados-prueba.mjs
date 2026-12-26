@@ -37,9 +37,11 @@ console.log('── Datos ──')
 ok(R.length >= 50, 'Hay al menos 50 rezados', String(R.length))
 ok(new Set(R.map(r => r.id)).size === R.length, 'Los id son únicos')
 ok(new Set(R.map(r => r.texto)).size === R.length, 'No hay rezados repetidos')
-ok(R.every(r => grupos.includes(r.grupo) && C.ISLAS.includes(r.isla)), 'Grupo e isla válidos')
+ok(R.every(r => grupos.includes(r.grupo)), 'Grupo válido')
 ok(grupos.every(g => R.some(r => r.grupo === g)), 'Ningún grupo está vacío')
-ok(C.ISLAS.every(i => R.some(r => r.isla === i)), 'Hay rezados de cada isla anunciada', C.ISLAS.map(i => `${i} ${R.filter(r => r.isla === i).length}`).join(', '))
+ok(R.every(r => C.USOS[r.para]), 'Cada rezado dice para qué se rezaba', R.filter(r => !C.USOS[r.para]).map(r => r.id).join(', '))
+ok(Object.keys(C.USOS).every(k => R.some(r => r.para === k)), 'No sobra ningún uso')
+ok(Object.values(C.USOS).every(t => /rezaba/.test(t)), 'El uso se cuenta en pasado')
 ok(R.every(r => ['cancionero', 'haria', 'casariego'].includes(r.fuente)), 'Cada rezado tiene anotada su procedencia')
 ok(R.every(r => !r.despues || C.DESPUES[r.despues]), 'Las indicaciones finales existen')
 ok(R.every(r => !r.nota || C.NOTAS[r.nota]), 'Las notas existen')
@@ -56,14 +58,14 @@ console.log('── Solo los rezados, sin curas ──')
 console.log('── Seguridad ──')
 ok(/no medicina/.test(C.TEXTO_AVISO) && /profesional sanitario/.test(C.TEXTO_AVISO), 'El aviso dice que no es medicina y remite a un profesional')
 {
-  const interfaz = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...C.GRUPOS.map(g => g.nombre)]
+  const interfaz = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...Object.values(C.USOS), ...C.GRUPOS.map(g => g.nombre)]
   ok(!interfaz.some(t => /\b(cura|curan|curará|sana|sanará|trata|previene|alivia|garantiza|protege de)\b/i.test(t)), 'La interfaz no promete curar ni proteger')
 }
 
 console.log('── Búsqueda ──')
 ok(C.buscar('').length === R.length, 'Sin consulta salen todos')
 ok(C.buscar('jesus belen').length >= 0 && C.buscar('belén').length === C.buscar('BELEN').length && C.buscar('belen').length > 5, 'Busca sin tildes ni mayúsculas')
-ok(C.buscar('', 'Tenerife').every(r => r.isla === 'Tenerife'), 'Filtra por isla')
+ok(C.buscar('susto').some(r => r.para === 'susto') && C.buscar('fiebre').some(r => r.para === 'fiebre'), 'Encuentra por el uso')
 ok(C.buscar('mal de ojo').some(r => r.grupo === 'mal-de-ojo'), 'Encuentra por el nombre del grupo')
 ok(C.buscar('zzzz').length === 0, 'Lo que no existe no devuelve nada')
 ok(C.agrupados(R).map(g => g.id).join() === grupos.join(), 'Agrupa en el orden fijado')
@@ -72,8 +74,8 @@ ok(R.every(r => C.comienzo(r).length <= 62), 'El comienzo de cada rezado cabe en
 console.log('── Idiomas ──')
 {
   const pagina = C.PAGINAS[C.RUTA_REZADOS]
-  const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...C.GRUPOS.map(g => g.nombre),
-    pagina.titulo, pagina.descripcion, 'Rezados canarios', 'Copiar el rezado', 'Rezado copiado', 'Todas las islas', 'Busca por palabra o por mal']
+  const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...Object.values(C.USOS), ...C.GRUPOS.map(g => g.nombre),
+    pagina.titulo, pagina.descripcion, 'Rezados canarios', 'Copiar el rezado', 'Rezado copiado', 'Busca por palabra o por mal']
   for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
     const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
     const faltan = visibles.filter(t => !(t in dic))
@@ -89,6 +91,7 @@ ok(leer('public/sitemap.xml').includes('/rezados-canarios'), 'Está en el sitema
 ok(/\{ id: 'rezados-canarios', foto: '\/fotos\/rezados-pintaderas\.webp'.*ruta: '\/rezados-canarios', etiqueta: 'GRATIS' \}/.test(leer('src/pages/Tradiciones.tsx')), 'Tiene tarjeta GRATIS con foto en Tradiciones')
 ok(fs.existsSync(path.join(RAIZ, 'public/fotos/rezados-pintaderas.webp')), 'La foto existe')
 ok(!/r\.isla\}|fuente\.|FUENTES/.test(leer('src/pages/Rezados.tsx')), 'Los rezados no muestran isla ni fuente')
+ok(!/ISLAS|Todas las islas/.test(leer('src/pages/Rezados.tsx')), 'No hay filtro por isla')
 ok(/const Rezados = cargaPerezosa\(\(\) => import\('\.\/pages\/Rezados'\)\)/.test(leer('src/App.tsx')), 'La página se carga de forma perezosa')
 ok(!/fetch\(|supabase|llamarGemini|from 'react'/.test(leer('src/lib/rezados.ts')), 'El módulo es puro: sin IA, sin red y sin React')
 
