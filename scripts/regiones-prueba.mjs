@@ -38,7 +38,19 @@ ok(Object.keys(C.REGION_DE).every(id => ids.includes(id)), 'No sobra ninguna asi
 console.log('── Agrupación ──')
 const grupos = C.porRegiones(ids.map(id => ({ id })))
 const planos = grupos.flatMap(g => g.tradiciones.map(x => x.id))
-ok(planos.length === new Set(ids).size && new Set(planos).size === planos.length, 'Ni pierde ni repite tarjetas')
+const propias = grupos.flatMap(g => g.tradiciones.filter(x => !x.aporta).map(x => x.id))
+ok(propias.length === new Set(ids).size && new Set(propias).size === propias.length, 'Ni pierde ni repite tarjetas en su región')
+const extra = grupos.flatMap(g => g.tradiciones.filter(x => x.aporta).map(x => x.id))
+ok(extra.length === planos.length - propias.length && extra.sort().join() === 'mitologias,pagan', 'Solo se repiten las declaradas como secundarias', extra.join(', '))
+ok(grupos.find(g => g.nombre === 'África').tradiciones.map(x => x.id).join() === 'ifa,mitologias,pagan', 'En África va primero la propia y después las del contenido egipcio')
+ok(grupos.every(g => g.tradiciones.every(x => new Set(g.tradiciones.map(y => y.id)).size === g.tradiciones.length)), 'Ninguna sale dos veces en la misma región')
+
+console.log('── Origen en la tarjeta ──')
+const concreta = id => !['varias', 'sin-region'].includes(C.REGION_DE[id])
+const sinOrigen = ids.filter(id => concreta(id) !== Boolean(C.ORIGEN_DE[id]))
+ok(sinOrigen.length === 0, 'Lo tienen todas las tarjetas con región concreta, y solo ellas', sinOrigen.join(', '))
+ok(Object.keys(C.ORIGEN_DE).every(id => ids.includes(id)), 'No sobra ningún origen')
+ok(/item\.origen && \(/.test(pagina) && /\{item\.aporta\}/.test(pagina), 'La página enseña el origen y el motivo')
 ok(grupos.map(g => g.nombre).join() === C.REGIONES.map(r => r.nombre).join(), 'Todas las regiones tienen algo y salen en orden')
 ok(C.porRegiones([{ id: 'ifa' }]).length === 1, 'Las regiones vacías no salen')
 
@@ -48,7 +60,7 @@ ok(Object.entries(origen).every(([id, r]) => C.REGION_DE[id] === r), 'Los oríge
 ok(leer('docs/regiones-origen.md').length > 0 && ids.every(id => leer('docs/regiones-origen.md').includes('`' + id + '`')), 'Cada tarjeta tiene su origen explicado en docs/regiones-origen.md')
 
 console.log('── Idiomas e integración ──')
-const visibles = [...C.REGIONES.flatMap(r => [r.nombre, r.nota]), 'Agrupar por', 'Categorías', 'Regiones',
+const visibles = [...C.REGIONES.flatMap(r => [r.nombre, r.nota]), 'Origen:', ...Object.values(C.ORIGEN_DE), ...Object.values(C.SECUNDARIAS).flatMap(Object.values), 'Agrupar por', 'Categorías', 'Regiones',
   'Cada herramienta va en la región donde nace el sistema que usa, no donde se practica hoy.']
 for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
   const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
