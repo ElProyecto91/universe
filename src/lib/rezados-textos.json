@@ -1,0 +1,436 @@
+[
+ {
+  "id": "lz-malhecho-1",
+  "grupo": "malhecho",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "Si esta criatura tiene algún sosaño o contagio, aquí se lo cortaré con mi pecadora mano y la Virgen con la suya, Dios y el Espíritu Santo. ¡Qué salga el sosaño y entre el bien, que muera el sosaño y entre el bien; muera la sipela, muera el lamparón, mueran las fístulas y cualquier tumor! ¡Mueran los empeines, muera la gangrena, muera el paralís, las llagas y eczemas; que mueran los golpes, muera el comezón, mueran las heridas y cualquier ardor! ¡Muera el desespero, la angustia y el grup, que se muera el cáncer por Cristo y su cruz! ¡Todo sea tirado al fondo del mar, donde nunca vuelva ni a nadie haga mal; se tire el sosaño y el «aire sipela», lamparón y empeines, el grup, la gangrena, ninguno de esos males en adelante vuelva! El Espíritu Santo, amén. ¡Qué salga el sosaño y cualquier contagio y te entre el bien!",
+  "despues": "avemarias-credo"
+ },
+ {
+  "id": "lz-malhecho-2",
+  "grupo": "malhecho",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, Jesús! Criatura de Dios, yo te curo y ensalmo en el nombre del Padre, y en el nombre del Hijo, Dios Hijo, y del Espíritu Santo. Tres te hicieron mal, y tres te lo han de quitar: San Roque, San Sebastián y la Corte Celestial, su más querida esposa. «Fulanito o Fulanita», si lo tienes en las piernas o en los brazos te lo quite San Amaro; Santa María, en la barriga; en el instentín, San Valentín; del estómago te lo quitará San Gregorio; del pecho, Santa Ágata, y San Blas de la garganta; si lo tienes en la nariz te lo quite San Luis, y Santa Lucía de los ojos; de los oídos o de la frente Santo Toribio y San Vicente; si lo tienes en la cabeza te lo quitará San Juan. ¡Jesús, tres mil veces Jesús! Donde Jesús se ha nombrado todo el mal sea quitado: Contagio, mal de ojo, accidente, calentura o cualquier enfermedad que en el cuerpo tuvieses. ¡Amén, Jesús!! ¡Qué vaya al fondo del mar de donde no vuelva más!",
+  "despues": "un-credo"
+ },
+ {
+  "id": "lz-malhecho-3",
+  "grupo": "malhecho",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Santa Gema, Santa Gema, saca el mal de este cuerpo: lamparón, mal de ojo, accidente, calentura o cualquier daño, y llévalo al fondo del mar, donde no tenga penetre ni haga mal a tí, a mí ni a persona racional o irracional! ¡Jesús, Jesús y Jesús! Donde Jesús se ha nombrado todo el mal sea quitado. Y no nombrando la indigna criatura que refiere tu sacrosanto misterio, con toda fe te suplico, Señor, para mayor honra vuestra y devoción de los presentes, libres a esta criatura afligida. ¡Amén!",
+  "despues": "avemaria"
+ },
+ {
+  "id": "lz-malhecho-4",
+  "grupo": "malhecho",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "Yo te curo con las misas del domingo y los Evangelios de San Juan. Tres te lo dieron y te lo quitarán. ¡Jesús y María! Cuando San Juan Bautizó a Cristo en el Río Jordán, Cristo le respondió: «Yo, o Señor de vuestra gracia». Y así como estas palabras son verdaderas, y la Virgen María parió en Belén, salga de ti el mal y entre el bien. ¡Amén!",
+  "despues": "salve"
+ },
+ {
+  "id": "lz-malhecho-5",
+  "grupo": "malhecho",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, mil veces Jesús! Donde Jesús es nombrado, el mal de ojo, mal de envidia, mal contagioso, ojo envidioso u otro cualquier contagio se lo corto y lo aparto con mi mano pecadora y con la suya de gloria. ¡Virgen de Belén, salga el mal y entre el bien! Así como estas palabras son ciertas y verdaderas, así corto y conjuro el mal y que se vaya al fondo del mar, donde no crezca ni permanezca, ni haga daño a persona racional ni a persona irracional. Si te entró por el espinazo, el glorioso San Ignacio; si te entró por la barriga, la Virgen Santa María; si te entró por la garganta, Santa Clara; si te entró por la cabeza, mi padre San Juan bendito. ¡Amén!",
+  "despues": "un-credo"
+ },
+ {
+  "id": "lz-malhecho-6",
+  "grupo": "malhecho",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, mil veces Jesús! Donde Jesús fue nombrado todo el daño fue quitado: mal de ojo, accidente o calentura de esta criatura. ¡No corto con cuchillo, ni tampoco con navaja, sino con las palabras de Nuestro Señor Jesucristo! Y estas palabras son tan ciertas y verdaderas como Cristo nació en Belén y murió en Jerusalén. Según murió Jesús en Jerusalén y nació en Belén le salga el mal a esta criatura y le entre el bien.",
+  "despues": "salve-credo"
+ },
+ {
+  "id": "lz-malhecho-7",
+  "grupo": "malhecho",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, mil veces Jesús! Donde Jesús sea nombrado, todo el mal de esta criatura sea quitado: mal de ojo, sosaño, humor, calor, contagio, o cualquier otra enfermedad. Yo la corto y la aparto en nombre Dios Padre, yo la corto y la aparto en nombre de Dios Hijo, yo la corto y la parto en nombre de Dios Espíritu Santo: ¡qué se vaya al fondo del mar, donde no vuelva a causar mal a ti ni a otra criatura mortal! ¡si esto no basta, te curo con mis manos pecadoras, y la Santísima Virgen te cure con las suyas de gloria!",
+  "despues": "un-credo"
+ },
+ {
+  "id": "lz-mal-de-ojo-1",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "Tres garbancitos tiene en el culo, quítale dos, déjale uno. Vírate al monte, vírate el culo y déjalo andar.",
+  "despues": "uno-o-tres-credos"
+ },
+ {
+  "id": "lz-mal-de-ojo-2",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "Mira hacia el monte, mira hacia el mar, huélele culo y déjalo cortar.",
+  "despues": "uno-o-tres-credos"
+ },
+ {
+  "id": "lz-mal-de-ojo-3",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, viva la Cruz! Donde Jesús se nombró mal de ojo despareció; donde Jesús se ha nombrado mal de ojo sea quitado. Cristo vive, Cristo reina, Cristo del mal te defienda. Santa Ana tuvo a María, Santa Isabel a José. Así como es verdad, esta criatura o persona con el mal de ojo u otro mal cualquiera lo bote al fondo del mar donde a bicho vivo no vuelva a hacer mal. ¡Jesús, Jesús, Jesús! ¡Dos te hicieron mal y tres te lo quitarán: Padre, Hijo y Espíritu Santo!",
+  "despues": "uno-o-tres-credos"
+ },
+ {
+  "id": "lz-mal-de-ojo-4",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Yo te santiguo y ensalmo con Dios Padre, con Dios Hijo y con Dios Espíritu Santo! Dos ojos malos te hicieron mal, dos te lo han de quitar: San Roque y San Sebastián de la Corte Celestial. Santa Gertrudis, de los pies, y de los huesos San Amaro; del estómago San Gregorio y de los pechos Santa Águeda; de la garganta, San Blas; de la frente, San Vicente y de los oídos Santo Toribio; de la cabeza, el venturoso San Juan. ¡Jesús! Yo te cojo y te aparto con las palabras del Padre, del Hijo y del Espíritu Santo, y te boto al fondo del mar donde a mí, ni a tí, ni a criatura alguna vuelvas a mirar más.",
+  "despues": "uno-o-tres-credos"
+ },
+ {
+  "id": "lz-mal-de-ojo-5",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús! ¡En nombre del Padre, del Hijo, del Espíritu Santo, amén! Criatura de Dios, yo te santiguo y ensalmo en el nombre de Dios Padre; yo te santiguo y te ensalmo en el nombre de Dios Hijo; yo te santiguo y te ensalmo en el nombre de Dios Espíritu Santo. Criatura de Dios, dos ojos malos te hicieron mal, y tres te lo han de quitar, que son las tres personas de la Santísima Trinidad, con San Roque, San Sebastián y con su querida y amada esposa Santa Gertrudis. Si lo tienes en los brazos o en las piernas te lo quitará San Amaro; si lo tienes en la cabeza, el bendito San Juan; si lo tienes en la frente, San Vicente; si lo tienes en la vista, Santa Lucía; si lo tienes en la nariz, San Luis; si lo tienes en la boca, Santa Apolonia; si lo tienes en la barriga, Santa María; y si lo tienes en todo el cuerpo, te lo quitará Jesucristo verdadero.",
+  "despues": "uno-o-tres-credos"
+ },
+ {
+  "id": "lz-mal-de-ojo-6",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Así como Jesús nació en Belén y murió en Jerusalén que salga el mal y entre el bien.",
+  "despues": "credo-padrenuestros"
+ },
+ {
+  "id": "lz-mal-de-ojo-7",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Ni crezca ni permanezca tanto como yo he ido a la mar y he venido que salga el mal y entre el bien.",
+  "despues": "credo-padrenuestros"
+ },
+ {
+  "id": "lz-mal-de-ojo-8",
+  "grupo": "mal-de-ojo",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Criatura de Dios, yo te curo en el nombre del Padre y del Hijo, Amén. Anda Jesús Santísimo + Tú con tu mano Santa y yo con mi mano pecadora + quita este mal de aquí + y entre el bien + y si esto no te basta, que te baste la gracia de Dios, que es grande, Amén,",
+  "despues": "tres-credos"
+ },
+ {
+  "id": "tf-mal-de-ojo-1",
+  "grupo": "mal-de-ojo",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "En el nombre de Dios Padre, en el nombre de Dios Hijo, en el nombre de Dios Espíritu Santo, en el nombre de la Santísima Virgen concebida sin pecado original, quedando Virgen esta gran señora, antes del parto, en el parto y después del parto, en el de la siempre Virgen Gloriosísima Santa Gertrudis, su querida y regalada esposa; en el de las once mil vírgenes; en el de los señores San José, San Roque, San Sebastián, y en el de todos los Santos y Santas de la Corte Celestial y por los misterios de la Encarnación Gloriosísima, Nacimiento, Santísima Pasión y Muerte de Nuestro Señor Jesucristo; por su Resurrección Gloriosa y Ascensión a los Cielos, y por todos estos altos y Santos misterios que creo y son verdaderos, con buena fe te suplico, Señor, te dignes librar y sanar esta afligida criatura, de la enfermedad de… u otro cualquier mal que en su cuerpo tuviere, quitándolo de esta parte o lugar sin que le sobrevenga daño, dándole entera salud para que sirviendo a Dios merezcamos verlo y gozarlo en la eternidad, ni Jesús y Jesús; y mil veces Jesús, y donde Jesús sea nombrado, todo el mal y quebranto de esta criatura sea quitado, no acordándose de las ofensas con que le maltrataron. Criatura de Dios yo te curo y Dios te sana en nombre de la Santísima Virgen y de la Santísima Trinidad; yo te curo, esconjuro y aparto con Dios Padre; yo te curo, esconjuro y aparto con Dios Hijo; yo te curo, esconjuro y aparto con Dios Espíritu Santo; y así como estas palabras son ciertas y verdaderas y así como la Virgen entró en Belén, salga el mal de esta criatura y entre el bien, y si esto no bastare, que te baste la Gracia de Dios que es Grande. Amén.",
+  "nota": "san-luis-beltran"
+ },
+ {
+  "id": "tf-mal-de-ojo-2",
+  "grupo": "mal-de-ojo",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Jesús, donde Jesús es mentado mal y quebranto es quitado. Jesús, donde Jesús se mentó mal y quebranto se quitó. Jesús, Jesucristo reino, Jesucristo vivo de todo mal y peligro. Santa Natalia María, Santa María, San Juan, Santa Isabela, Santiago, que es prima hermana de Dios. Así como estas palabras son ciertas y verdaderas saca el mal de (nombre del que es santiguado) aire, mal de ojo, de espanto, dolor, tabardillo, costado o cualquier mal que su cuerpo tenga; sea el Señor servido de quitárselo y echárselo a lo más hondo del mar, donde no haga mal ni a mí ni a otra criatura. Amén Jesús. Jesús, si lo tiene en la frente se lo quite el bienaventurado San Vicente, en los ojos Santa Lucía, en la nariz San Blas, en la boca Santa Apolonia, en la barba San Amaro, en los pies o en las manos el Señor crucificado, el Señor de los dolores se lo eché a la mar cuajada, donde no le haga mal a mí ni a otra criatura. Amén Jesús. Jesús; santígualo con las palabras del credo que voy a rezar; Creo en Dios Padre…",
+  "nota": "rambla"
+ },
+ {
+  "id": "tf-mal-de-ojo-3",
+  "grupo": "mal-de-ojo",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Con la mano de Dios Padre, con la mano de Dios Hijo, y con la mano de la Santísima Virgen que no es la mía; yo te quito el mal de ojo, o mal que tengas en tu cuerpo, te lo tiro a lo más hondo del mar, donde vaca no brame, ni hijo por su madre, así como Jesucristo, María Santísima y José bendito entró en Belén y volvió a salir, salga de ti el mal. Amén."
+ },
+ {
+  "id": "lz-aire-1",
+  "grupo": "aire",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Yo te santiguo en el nombre del Padre, y del Hijo! Si tienes «aire», y te entró por la cabeza, te lo quite Santa Teresa; si te entró por la frente, San Vicente; por los ojos, Santa Lucía; por la nariz, San Luis; por la boca, Santa Polonia; por la barba, Santa Bárbara; por la garganta, San Blas; y si te entró por el cuerpo entero, te lo quite Jesucristo verdadero.",
+  "despues": "un-credo"
+ },
+ {
+  "id": "tf-aire-1",
+  "grupo": "aire",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Yo te corto aire de monte; aire erisipelado, cualquier accidente que en tu cuerpo esté. Creo en Dios Padre, etc., y si este no te valiese que te valga la Gracia de Dios que es grande. Amén.",
+  "nota": "guimar"
+ },
+ {
+  "id": "tf-aire-2",
+  "grupo": "aire",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "En el nombre del Padre, del Hijo y del Espíritu Santo; Amén. Si tienes aire y te entró por la cabeza, que te lo quite Santa Teresa, si te entró por la frente, San Vicente, si te entró por los ojos, Santa Lucía, por la nariz, San Luis, por la boca, Santa Apolonia, por la garganta, San Blas, y si te entró por el cuerpo entero, que te lo quite Jesucristo verdadero.",
+  "despues": "tres-veces-tres-dias"
+ },
+ {
+  "id": "tf-aire-3",
+  "grupo": "aire",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Yo te corto erisipela, encarnada, blanca y negra, no la corto con cuchillo ni tampoco con puñal, te la corto con las palabras de la Santísima Trinidad. Te corto e inritación, todo lo que tengas en tu cuerpo te lo curo yo. Te lo corto, la arrojo al fondo del mar, donde no crezca ni permanezca y ni a criatura ninguna, ni a ti, ni a mí, haga mal. En el nombre del Padre, del Hijo, del Espíritu Santo, Amén.",
+  "despues": "credo-tres-veces",
+  "nota": "erisipela"
+ },
+ {
+  "id": "tf-aire-4",
+  "grupo": "aire",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Muera erisipela y toda clase de mal, que sobre esta criatura está y no lo pueda soportar, la cojan y la tiren al fondo del mar, donde no crezca ni permanezca, ni en todo su cuerpo le vuelva a hacer mal. Rosa silvestre ¿Quién te puso aquí, donde esta criatura puede resistir? no te corto con puñal, ni te corto con tijeras, te corto con las palabras de la Santísima Trinidad, que son las verdaderas. En el nombre del Padre, del Hijo y del Espíritu Santo. Amén.",
+  "nota": "erisipela"
+ },
+ {
+  "id": "lz-sol-1",
+  "grupo": "sol",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Astro Sol santo, sálete de aquí, que el mar no puede estar sin agua ni el cielo sin tí!",
+  "despues": "tres-veces-credo"
+ },
+ {
+  "id": "lz-sol-2",
+  "grupo": "sol",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Así como el monte se quedó sin leña, el mar sin su agua y el cielo sin tí, tu divina pierna tire el sol de aquí!",
+  "despues": "tres-veces-credo"
+ },
+ {
+  "id": "lz-sol-3",
+  "grupo": "sol",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Así como el monte se quedó sin leña y el mar sin el agua, salta, Sol, de aquí y vuélvete al mar, del que no te adueñes ni regrese más! ¡Ni siervo ni sierva del Señor serás!",
+  "despues": "tres-veces-credo"
+ },
+ {
+  "id": "tf-sol-1",
+  "grupo": "sol",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Sol y sereno, ponte en tu altor, y a esa criatura ponla mejor; porque sol y sereno si en tu altor estuvieras, esta criatura buena fuera.",
+  "despues": "tres-veces"
+ },
+ {
+  "id": "tf-sol-2",
+  "grupo": "sol",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Sale sol con tus rayos o resplandores, así como el mar no está sin agua, ni el monte sin leña, ni el cielo sin ti, sal sol con tus rayos de aquí."
+ },
+ {
+  "id": "lz-pomo-1",
+  "grupo": "pomo",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Pomo de María ven a tu puesto como Jesucristo entró en el Huerto. Pomo de María ven a tu lugar como Jesucristo está en el Altar. Así como Jesucristo entró en Belén que te quite tu mal y te entre tu bien. Así como el Mar no puede estar sin agua ni el monte sin leña, ni la noche sin estrellas, ni el cielo sin Ti, astro de Dios. Colócate aquí y si esto no te bastare que te baste la gracia de Dios, pues grande es su amor. Amén.",
+  "despues": "credos-tres-dias"
+ },
+ {
+  "id": "lz-pomo-2",
+  "grupo": "pomo",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Madre de María ven a tu lugar como Jesucristo está en el Altar. Madre de María ven a tu puesto como Jesucristo entró en el Huerto. Así como Jesús entró en su lugar, que venga el bien y salga el mal.",
+  "despues": "credos-tres-dias"
+ },
+ {
+  "id": "lz-pomo-3",
+  "grupo": "pomo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, Jesús, mil veces Jesús! Donde Jesús se ha nombrado todo el mal sea quitado. Bocado mal comido, leche mamada, tumor, sangre, cólico o quebranto que en la barriga de «Fulano» o «Fulana» esté, yo lo corto con mi mano pecadora y con la tuya de gloria. Así como Jesús entró en Belén y murió en Jerusalén, y estas palabras son ciertas y verdaderas, yo te corto con mi mano pecadora y con la tuya de gloria, y te tiro al fondo del mar.",
+  "despues": "tres-credos"
+ },
+ {
+  "id": "lz-pomo-4",
+  "grupo": "pomo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús! ¡En nombre de Dios, pido al Señor te quite todos los males del cuerpo con mis manos pecadoras! ¡Yo te curo cualquier daño de tu barriga herida, pedazo mal comido o mucho comido, agua encharcada, irritación! ¡Te lo curo, y todo lo que en él esté, en el nombre del Señor y de Santa María Virgen que todo lo puede por su mano santa! ¡Ella te dé la salud!"
+ },
+ {
+  "id": "lz-pomo-5",
+  "grupo": "pomo",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Daño malo, daño maligno, aquí «sos» llegado, aquí «sos» venido! ¡Yo te corto con mi mano pecadora, y la Virgen Santísima con la suya de gloria! Donde Jesús se nombró, todo el mal y peligro se quitó; donde Jesús es nombrado, todo el mal es quitado. ¡Amén!."
+ },
+ {
+  "id": "tf-pomo-1",
+  "grupo": "pomo",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "La mano de la Virgen María que cura junto con la mía, San José se opiló y la Virgen María la opilación cortó. Yo te corto calentura y también opilación, te corto bocado mal comido, agua mal bebida y leche mal mamada, que sea cortada y tirada, y a la mar echada. En el nombre del Padre, del Hijo y del Espíritu Santo. Amén.",
+  "despues": "tres-veces-tres-dias",
+  "nota": "empacho"
+ },
+ {
+  "id": "tf-pomo-2",
+  "grupo": "pomo",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Pomo de… manténte aquí, como Nuestro Señor Jesucristo se mantuvo en sí; Pomo de… manténte en tu lugar, como Nuestro Señor Jesucristo se mantuvo en el altar; Pomo de… manténte fuerte, como Nuestro Señor Jesucristo se mantuvo en su muerte. Te llamo de piernas, te llamo de brazos, de espaldas, de pecho y de todo el cuerpo. Virgen María, pon tu santa mano.",
+  "despues": "un-credo"
+ },
+ {
+  "id": "lz-dolores-1",
+  "grupo": "dolores",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, mil veces Jesús! Donde Jesús se nombró, el dolor, quebranto o golpe se quitó; donde Jesús se ha nombrado, el dolor, quebranto o golpe se ha quitado. Si te lo hicieron en tu cabecita que te lo quite mi padre El Bautista; en los ojos, mi madre Santa Lucía; en la nariz, San Luis; en tu boca, Santa Polonia; en tu garganta, Santa Clara; en tu paladar, San Blas; en tus oídos, San Isidro; en tus brazos, San Amaro; en tu barriga, Santa María; en tus piernas, San Ignacio; y cuantas dolencias se encuentren en tu coyuntura te las quite mi padre San Ventura. ¡Así como la Virgen entró en Belén, salga el mal y te entre el bien!",
+  "despues": "tres-veces-credo"
+ },
+ {
+  "id": "lz-dolores-2",
+  "grupo": "dolores",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, tras mil veces Jesús! Donde Jesús se nombra, este mal se asombra; donde Jesús es nombrado, este mal es quitado. Yo te bendigo en el nombre del Señor, que te quite el dolor de tu cuerpo. En la cabeza, San Juan; en la frente, San Vicente; en los ojos, Santa Lucía; en la nariz, San Luis; en la boca, Santa Polonia; en la garganta, San Blas; en los brazos, San Ignacio; en el pecho, San Antonio; en la barriga, Santa María; en las piernas, San Andrés. Lo que en el cuerpo de «Fulano» o «Fulana» esté, yo lo quito y lo aparto y lo tiro al fondo del mar, donde no crezca ni permanezca, ni le vuelva a hacer daño más. Si le entró por la frente, San Vicente; si le entró por los ojos, Santa Lucía; si le entró por la nariz, San Luis; si le entró por la boca, Santa Polonia; si le entró por la barba, Santa Bárbara; si le entró por el pecho, San Blas bendito, y si le entró por el espinazo, San Ignacio.",
+  "despues": "tres-veces-credo"
+ },
+ {
+  "id": "lz-dolores-3",
+  "grupo": "dolores",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "Donde Jesús fue nombrado, todo el mal se ha quitado: ardor, calor, resfriado y otra calentura cualquiera. En el nombre de esta criatura yo te corto y te parto, que se dé como el agua en el mar, Dios con sus manos de gloria y yo con las mías pecadoras. Si te entró por la frente, San Vicente; si te entró por los ojos, Santa Lucía; si te entró por la nariz, San Luis; si te entró por los oídos, San Isidro; si te entró por la boca, Santa Apolonia; si te entró por la garganta, Santa Clara; si te entró por los brazos, San Lázaro; si te entró por la barriga, Santa María; si te entró por las piernas, San Amaro. Hasta que te entre la gracia Dios. Amén.",
+  "despues": "tres-veces-salve"
+ },
+ {
+  "id": "lz-dolores-4",
+  "grupo": "dolores",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Yo te santiguo en nombre de Dios y con la mano de la Virgen María, que no es la mía! Donde Jesús es nombrado todo mal o quebranto es quitado; donde Jesús se nombró todo el mal o quebranto se quitó. ¡Y así como estas palabras son ciertas y verdaderas, te lo quiten, «Fulano» o «Fulana», el pasmo, que tu cuerpo tenga, y no haga mal ni a tí ni a Nuestro Señor Jesucristo, amén!"
+ },
+ {
+  "id": "lz-dolores-5",
+  "grupo": "dolores",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, Jesús, tres mil veces Jesús! Donde Jesús se ha nombrado todo el mal sea quitado. Yo lo corto con mis manos pecadoras. ¡Virgen María, tú con tus manos y yo con las mías! Así como la Virgen entró y salió de Belén, salga de tí el mal y te entre el bien. Mi padre San Juan le preguntó a mi Señor Jesucristo: «¿Cuál está más bien bautizado?» «¡Voz fue por vuestra mano!». Así como estas palabras son ciertas y verdaderas, te quiten pasmo y otros achaques, y que sean cogidos y tirados al fondo del mar, donde no crezcan ni permanezcan, ni a cosa viva vuelvan más."
+ },
+ {
+  "id": "tf-dolores-1",
+  "grupo": "dolores",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "Yo te corto el susto en el nombre del Padre, del Hijo y del Espíritu Santo, Amén. Jesús entró en Belén y ningún mal sintió, así con estas palabras, el susto te lo curo yo, donde Jesús se nombró, todo mal y quebranto se quitó y con estas palabras te lo curo yo. En el nombre del Padre, del Hijo y del Espíritu Santo. Amén.",
+  "nota": "susto"
+ },
+ {
+  "id": "lz-piel-1",
+  "grupo": "piel",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús! ¡Criatura de Dios, yo te santiguo en el nombre del Padre, y del Hijo, y del Espíritu Santo, amén! ¡Yo te santiguo del lamparón por mal de ojo, por mal querer o por bien querer, y de todo mal que en tu cuerpo haya entrado, para que sea desvanecido y desbaratado! Así como la Virgen María entra y sale por Belén, salga el mal y entre el bien en el cuerpo de esta criatura; que yo no te corto, mal, con cuchillo ni con navaja, ni con mi mano, sino con Jesús. Donde Jesús se nombra, todos los males se asombran; donde Jesús se ha nombrado, todos los males se han asombrado. ¡Amén!"
+ },
+ {
+  "id": "lz-piel-2",
+  "grupo": "piel",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Sosaño malo, sosaño maligno, aquí «sos» llegado! ¿A qué has venido? ¡Yo te corto y parto con la Santa Trinidad! ¡Si Jesús entró en Belén salga el mal y entre el bien!"
+ },
+ {
+  "id": "lz-piel-3",
+  "grupo": "piel",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "En el nombre de Dios Padre + En el nombre de Dios Espíritu Santo + En el nombre de Dios Espíritu Santo + Anda María Santísima, Tú con tu mano Santa y yo con mi mano pecadora, quita este mal de aquí. Así como María entró en Belén, salga el mal y entre el bien + Así como María Belén entró, salió el mal y entró el bien.",
+  "despues": "tres-credos"
+ },
+ {
+  "id": "lz-piel-4",
+  "grupo": "piel",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¿Con qué curará? Con unto de puerco y tierra molida detrás de la puerta que se cogería, diciendo tres veces: ¡Jesús y María!, ¡Jesús y María!, ¡Jesús y María!",
+  "despues": "tres-veces-credo"
+ },
+ {
+  "id": "lz-piel-5",
+  "grupo": "piel",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, Jesús, Jesús! Donde Jesús se nombra, todo el mal se asombra; donde Jesús se ha nombrado, todo el mal se ha quitado! ¡Consumatum est! ¡Consumatum est! ¡Consumatum est!",
+  "despues": "tres-veces-credo"
+ },
+ {
+  "id": "lz-garganta-1",
+  "grupo": "garganta",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús! Donde Jesús es nombrado todo el mal es quitado; donde Jesús se nombró todo el mal se quitó. ¡Y así como María entró en Belén, así salga el mal y entre el bien."
+ },
+ {
+  "id": "lz-garganta-2",
+  "grupo": "garganta",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Jesús, Jesús, tres mil veces Jesús! Donde Jesús se nombró, todo el mal se quitó; donde Jesús se ha nombrado, todo el mal sea quitado. María parió a Jesús, Santa Isabel a San Juan. Así como estas palabras son ciertas y verdaderas, quiero quitar el mal que esta criatura tenga. ¡Lo corto y lo tiro al fondo del mar, donde ni a tí ni a mí hagan mal! ¡Amén! ¡Jesús, Jesús, Jesús!",
+  "despues": "un-credo"
+ },
+ {
+  "id": "lz-garganta-3",
+  "grupo": "garganta",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Paño maligno, aquí has llegado, aquí has venido! ¡Yo te corto ahora con mi mano pecadora, y la Virgen Santísima con su mano poderosa!",
+  "despues": "un-credo"
+ },
+ {
+  "id": "lz-garganta-4",
+  "grupo": "garganta",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡Oh, Dios, tente y cura a éste... con tu espíritu, Amén!",
+  "despues": "un-credo"
+ },
+ {
+  "id": "lz-carne-1",
+  "grupo": "carne",
+  "isla": "Lanzarote",
+  "fuente": "cancionero",
+  "texto": "¡En la cruz murió el Señor, en la cruz te coso yo! La mano de María se junta con la mía. Así te coso yo, carne quebrada abierta o desconectada, pues eso mismo cosió y descosió el Señor. San Ildefonso se cayó y su carne se abrió, su cuerpo se quebró se descosió y se desconectó, pero la Virgen se lo cosió: carne con carne, hueso con hueso, nervio con carne, hueso con nervio, todo se quedó soldado y él se quedó curado. ¡Así se lo pido yo que te cosa como lo cosió, que su mano en la mía la Virgen María!",
+  "despues": "un-credo"
+ },
+ {
+  "id": "tf-carne-1",
+  "grupo": "carne",
+  "isla": "Tenerife",
+  "fuente": "casariego",
+  "texto": "—¿Qué te coso? —Carne abierta. —La Virgen María y San Ildefonso bendito iban por un camino, San Ildefonso se cayó y se hirió, la Virgen María lo cosió y lo unió: carne con carne, hueso con hueso, nervio con nervio, todo junto lo soldó y él sanó. Así pido yo al Santo, le preste como a él le prestó, la carne quebrada, abierta para curártela yo.",
+  "despues": "padrenuestro-tres-dias",
+  "nota": "carne-dialogo"
+ },
+ {
+  "id": "lz-bendicion-1",
+  "grupo": "bendicion",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Criatura de Dios yo te curo + Dios te salve en el nombre de Dios Padre, en el nombre de Dios Hijo, en el nombre de Dios, Espíritu Santo-Tres Personas distintas y un sólo Dios Verdadero de Virgen María sin pecado original Virgen en el parto, antes del Parto y después del parto y siempre virgen por Mi querida y Regalada Esposa las once mil vírgenes San José, San Roque, San Sebastián y todos los Santos de la Corte Celestial + Por el misterio de la Encarnación y Gloriosísimo nacimiento y por tal Altos y Soberanos Misterios que creo son Verdaderos con buena fe os suplico Señora para mayor honra y Gloria os dignéis librar y sanar a esta criatura de esta enfermedad, mal de ojos, accidente, calentura, pasmo sosaña, humor lamparon, costado, fístula, gangrena, desvanecimiento y otras enfermedades venidas, te las curo + y conjuro y parto con Dios Padre y con el hijo y con el Espíritu Santo no mirando tan divina Persona que se refiera a tan Altos y Soberanos Misterios que creo son verdaderos. Con buena fe os suplico Señora para mayor honra y gloria os dignéis y sanéis a esta criatura de esta enfermedad, mal de ojos, accidente, calenturas, pasmo, sosaña humor, lamparón, costado, fístula, gangrena desvanecimiento y otras enfermedades que en su cuerpo tuviere, amén. Jesús, Jesús, Jesús + Tres mil veces Jesús. Donde Jesús es nombrado todo el mal, quebranto y sosaña de esta criatura sea quitado. Así como Jesús y la Virgen entraron en Belén salga el mal y entre el bien. Cristo, Viva Cristo Rey y Jesucristo de todo mal y peligro te defienda y si esto no te basta, te bastará la gracia de Dios que es grande, amén. Según el mal que padezcas se dice mal maligno o mal malvado, así como sea venido sea llenado y yo te lo corto + con mi mano poderosa y Dios con su mano de gracia lo corte + y lo bote al fondo del mar donde no crezca ni permanezca más.",
+  "despues": "tres-credos"
+ },
+ {
+  "id": "lz-bendicion-2",
+  "grupo": "bendicion",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Ruega por nosotros y favorece, a quien te invoca acoge. En salomón, intercediendo con rogativa de Oración, Oración hasta Luis Beltrán. Criatura de Dios yo te curo en salmón y bendiga en el nombre de la Santísima Trinidad. Padre + Hijo + y Espíritu Santo + Tres Personas y Una Esencia Verdadera y de la Virgen María, Nuestra Señora Concebida sin mancha de pecado original. Virgen antes del parto + y en el parto + y después del parto y por la Gloriosa Santa Gertrudis tu querida y regalada, esposa, once mil vírgenes Señor San José, San Roque y San Sebastián y por todos los Santos y santas. De tu Corte Celestial por tu Gloriosísima Encarnación + Gloriosísimo Nacimiento + Gloriosísima Resurrección + Ascensión por tan Alto y Santísimo Misterio que creo y con Verdad Suplico. ¡Ay Santísimo Misterio que por interesar a Tu Santísima Madre y Abogada Nuestra dejó dolor, accidente, calentura y otro cualquier daño, herida o enfermedad, Amén Jesús + no mirando a la indigna persona que refiero tal Sacramento Misterio con tan Buena Fe, Te Suplico Señor, para más honra Tuya y de alabación de los presentes te sirva por tu piedad y misericordia de sanar y librar esta herida. Salga dolor, humor, enfermedad, Quitándola de esta parte y lugar y no permita su Divina Majestad, le sobrevengan accidentes, corrosiones ni daños, dándole salud para que con ella te sirva y cumpla Tu Santísima Voluntad, Amén Jesús + Yo te pido y en Salomón y Jesucristo Nuestro Señor Redentor, te sane y bendiga y haga en toda su Divina Voluntad, Amén Jesús Consumantun esetra + Consumantun esetra + Amén Jesús +. Es contra todo género de enfermedad esetera + Amén Jesús.",
+  "despues": "tres-credos"
+ },
+ {
+  "id": "lz-bendicion-3",
+  "grupo": "bendicion",
+  "isla": "Lanzarote",
+  "fuente": "haria",
+  "texto": "Así como he comido Ha bebido Ha ido al Mar Ha traído sal Ha ido al monte Ha traído leña Así crezca Y permanezca Rezar el Credo Quitar el Sol Padre, Hijo y Espíritu Santo. Como el Mar no está sin agua El monte sin leña Rosa Divina Quita ese mal de aquí En nombre del Padre del Hijo y del Espíritu Santo, Amén.",
+  "despues": "un-credo"
+ }
+]

@@ -18,7 +18,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   `npx tsc -p tsconfig.app.json --noEmit | grep -c '^src/'` y compara el recuento antes y después.
 - Pruebas de las herramientas públicas (sin dependencias de test; usan `esbuild`, que ya trae Vite): `node scripts/<nombre>-prueba.mjs`
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
-  `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
+  `rezados`, `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
   `tres-grandes`, `lilith`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `academia`, `retos`, `evolucion`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
   `test-elemento`, `voz`, `costes`, `origen`, `medicion`, `etiquetas` y `beta`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
@@ -266,6 +266,10 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   una lectura a la vez, se para al salir de la pantalla y al ocultar la app. No le añadas voces de pago ni servidores propios sin
   decidirlo con el dueño (la alternativa estudiada es Google Cloud TTS dentro de su cupo gratis, con tope duro y caché; requiere
   facturación y actualizar `Legal.tsx`).
+- `rezados.ts` + `Rezados.tsx` (`/rezados-canarios`): rezados y santiguados de la tradición oral de Canarias (Lanzarote y Tenerife), agrupados por lo que se pedía, con buscador, filtro
+  por isla y botón de copiar. Los textos viven en `rezados-textos.json` y **no se traducen** (`translate="no"`): la interfaz, el aviso y las notas sí. **Solo las palabras del rezado**: las
+  «curas» y remedios de las fuentes no se publican nunca (alguno es peligroso). El aviso de que no es medicina no se quita. Cada rezado cita su fuente; no añadas uno sin fuente comprobada.
+  La foto es una imagen de satélite de NASA Worldview. Sin IA, sin cupo y sin red.
 - Todo texto de estas herramientas es reflexión, nunca predicción. Las pruebas comprueban que no hay lenguaje de predicción.
 
 ## Recordatorio diario (push)
