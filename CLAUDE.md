@@ -268,7 +268,7 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
   facturación y actualizar `Legal.tsx`).
 - `rezados.ts` + `Rezados.tsx` (`/rezados-canarios`): rezados y santiguados de la tradición oral de Canarias (Lanzarote y Tenerife), agrupados por lo que se pedía, con buscador,
   el uso de cada uno («Se rezaba contra…», mapa `USOS`, campo `para`) y botón de copiar. El uso sale del rótulo o la explicación de la fuente: **no lo deduzcas ni lo inventes**, y va en pasado
-  (lo que se rezaba, nunca lo que cura). Los textos viven en `rezados-textos.json` y **no se traducen** (`translate="no"`): la interfaz, el aviso y las notas sí. **Solo las palabras del rezado**: las
+  (lo que se rezaba, nunca lo que cura). Al abrir un rezado sale además su explicación (`DETALLES`) y los males que nombran sus palabras (`malesQueNombra`; cáncer y gangrena no se destacan a propósito). Los textos viven en `rezados-textos.json` y **no se traducen** (`translate="no"`): la interfaz, el aviso y las notas sí. **Solo las palabras del rezado**: las
   «curas» y remedios de las fuentes no se publican nunca (alguno es peligroso). El aviso de que no es medicina no se quita. La pantalla no muestra isla ni fuente en cada rezado (decisión del dueño): la procedencia queda en el campo `fuente`
   y en la cabecera de `rezados.ts`; no añadas uno sin fuente comprobada. La imagen de la tarjeta es una ilustración propia inspirada en las pintaderas canarias. Sin IA, sin cupo y sin red.
 - Todo texto de estas herramientas es reflexión, nunca predicción. Las pruebas comprueban que no hay lenguaje de predicción.
