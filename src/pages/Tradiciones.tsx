@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { porRegiones } from '../lib/regiones'
 import { Link } from 'react-router-dom'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
@@ -17,7 +18,8 @@ interface Tradicion {
   destacado?: boolean
   etiqueta?: string
 }
-interface Categoria { nombre: string; tradiciones: Tradicion[] }
+interface Categoria { nombre: string; tradiciones: Tradicion[]; nota?: string }
+type Agrupacion = 'categorias' | 'regiones'
 
 const CATEGORIAS: Categoria[] = [
   {
@@ -154,6 +156,16 @@ const esGratis = (item: Tradicion): boolean => item.etiqueta === 'GRATIS'
 /** Cuántas herramientas gratuitas hay, sin contar dos veces las que están en dos categorías. */
 const TOTAL_GRATIS = new Set(CATEGORIAS.flatMap(c => c.tradiciones.filter(esGratis).map(i => i.id))).size
 
+/** La agrupación elegida se recuerda mientras la app siga abierta, para no perderla al volver de una herramienta. */
+const CLAVE_AGRUPACION = 'semitua_agrupacion'
+function agrupacionGuardada(): Agrupacion {
+  try {
+    return sessionStorage.getItem(CLAVE_AGRUPACION) === 'regiones' ? 'regiones' : 'categorias'
+  } catch {
+    return 'categorias'
+  }
+}
+
 /** Sin mayúsculas ni acentos, para que «meditacion» encuentre «Meditación». */
 function normalizar(texto: string): string {
   return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -208,7 +220,17 @@ function TarjetaTradicion({ item }: { item: Tradicion }) {
 export default function Tradiciones() {
   const [busqueda, setBusqueda] = useState('')
   const [soloGratis, setSoloGratis] = useState(false)
+  const [agrupacion, setAgrupacion] = useState<Agrupacion>(agrupacionGuardada)
   const consulta = normalizar(busqueda.trim())
+
+  const agrupar = (valor: Agrupacion) => {
+    setAgrupacion(valor)
+    try {
+      sessionStorage.setItem(CLAVE_AGRUPACION, valor)
+    } catch {
+      // Sin almacenamiento: la elección vale solo para esta pantalla
+    }
+  }
 
   // Con el filtro, cada categoría conserva solo sus herramientas gratuitas y las que se quedan vacías desaparecen.
   const categorias = useMemo(
@@ -216,6 +238,11 @@ export default function Tradiciones() {
       ? CATEGORIAS.map(c => ({ ...c, tradiciones: c.tradiciones.filter(esGratis) })).filter(c => c.tradiciones.length > 0)
       : CATEGORIAS,
     [soloGratis],
+  )
+
+  const secciones = useMemo<Categoria[]>(
+    () => agrupacion === 'regiones' ? porRegiones(categorias.flatMap(c => c.tradiciones)) : categorias,
+    [agrupacion, categorias],
   )
 
   // Con búsqueda se muestra una lista plana y sin repetidos (algunas herramientas están en dos categorías).
@@ -287,6 +314,27 @@ export default function Tradiciones() {
             </label>
           </div>
 
+          {/* Cómo se agrupa la lista */}
+          <div role="group" aria-label="Agrupar por" className="mt-3 flex flex-wrap items-center gap-2">
+            <span aria-hidden="true" className="text-sm text-white/50">Agrupar por</span>
+            {([['categorias', 'Categorías'], ['regiones', 'Regiones']] as const).map(([valor, nombre]) => (
+              <button
+                key={valor}
+                type="button"
+                aria-pressed={agrupacion === valor}
+                onClick={() => agrupar(valor)}
+                className={`rounded-full border px-4 py-2 text-sm text-white transition ${FOCO} ${
+                  agrupacion === valor ? 'border-[#C8980A] bg-[#C8980A]/20' : 'border-white/15 bg-[#0d0015] hover:border-[#C8980A]/60'
+                }`}
+              >
+                {nombre}
+              </button>
+            ))}
+          </div>
+          {agrupacion === 'regiones' && (
+            <p className="mt-2 text-sm text-white/50">Cada herramienta va en la región donde nace el sistema que usa, no donde se practica hoy.</p>
+          )}
+
           {/* Filtro: deja a la vista solo las herramientas con la etiqueta GRATIS */}
           <div className="mt-3">
             <button
@@ -322,7 +370,7 @@ export default function Tradiciones() {
             {/* Saltos a cada categoría */}
             <nav className="sticky top-0 z-20 -mx-4 overflow-x-auto bg-[#0d0015] px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <ul className="flex gap-2">
-                {categorias.map((cat, i) => (
+                {secciones.map((cat, i) => (
                   <li key={cat.nombre} className="flex-shrink-0">
                     <button
                       type="button"
@@ -337,11 +385,12 @@ export default function Tradiciones() {
             </nav>
 
             <div className="mt-6 flex flex-col gap-10">
-              {categorias.map((cat, i) => (
+              {secciones.map((cat, i) => (
                 <section key={cat.nombre} id={`categoria-${i}`} className="scroll-mt-[5rem] flex flex-col gap-3">
                   <h2 className="mb-1 text-balance border-b border-[#C8980A]/40 pb-3 font-display text-[2rem] font-medium italic leading-[1.15] text-white">
                     {cat.nombre}
                   </h2>
+                  {cat.nota && <p className="text-xs leading-relaxed text-white/50">{cat.nota}</p>}
                   {cat.tradiciones.map(item => <TarjetaTradicion key={item.id} item={item} />)}
                 </section>
               ))}
