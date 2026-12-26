@@ -4,6 +4,9 @@ Criterio: la región donde nace, con pruebas, el sistema concreto que usa la her
 Certeza: **Certeza** (bien documentado), **Probable** (inferencia fuerte o criterio de clasificación), **Suposición** (mal documentado).
 Los enlaces son fuentes de consulta general revisadas el 2026-12-26, no estudios primarios; las filas sin enlace no se han contrastado aparte.
 
+Además, «Atlas de mitologías» y «Caminos Paganos» salen en África por su contenido egipcio, sin dejar de estar en «De varias regiones».
+El rótulo «Origen: …» que enseña cada tarjeta está en `src/lib/regiones-origen.json`.
+
 ## Europa (26)
 
 | Tarjetas | Origen | Certeza | Fuente |

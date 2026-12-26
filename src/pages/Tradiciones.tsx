@@ -18,7 +18,7 @@ interface Tradicion {
   destacado?: boolean
   etiqueta?: string
 }
-interface Categoria { nombre: string; tradiciones: Tradicion[]; nota?: string }
+interface Categoria { nombre: string; tradiciones: (Tradicion & { origen?: string; aporta?: string })[]; nota?: string }
 type Agrupacion = 'categorias' | 'regiones'
 
 const CATEGORIAS: Categoria[] = [
@@ -178,7 +178,7 @@ function irASeccion(id: string): void {
   el.scrollIntoView({ behavior: reducir ? 'auto' : 'smooth', block: 'start' })
 }
 
-function TarjetaTradicion({ item }: { item: Tradicion }) {
+function TarjetaTradicion({ item }: { item: Categoria['tradiciones'][number] }) {
   return (
     <Link
       to={item.ruta}
@@ -210,6 +210,11 @@ function TarjetaTradicion({ item }: { item: Tradicion }) {
           </div>
           <p className="mt-1 text-xs text-purple-300">{item.subtitulo}</p>
           <p className="mt-2 text-xs leading-relaxed text-white/50">{item.descripcion}</p>
+          {/* Solo al agrupar por regiones: de dónde viene, o por qué aparece aquí además de en su sitio */}
+          {item.origen && (
+            <p className="mt-2 text-xs text-[#C8980A]"><span>Origen:</span> <span>{item.origen}</span></p>
+          )}
+          {item.aporta && <p className="mt-2 text-xs text-[#C8980A]">{item.aporta}</p>}
         </div>
         <span aria-hidden="true" className="flex-shrink-0 text-xl text-purple-300">›</span>
       </div>

@@ -1,0 +1,132 @@
+{
+ "origenes": {
+  "Italia, siglo XV": [
+   "tarot-diario",
+   "tarot",
+   "tarot78",
+   "tarot-si-o-no",
+   "arcano-de-nacimiento",
+   "academia-de-tarot"
+  ],
+  "Italia y Francia": [
+   "tarot-marsella"
+  ],
+  "Pueblos germánicos": [
+   "runas",
+   "academia-de-runas"
+  ],
+  "Irlanda": [
+   "ogham"
+  ],
+  "Gran Bretaña, siglo XX": [
+   "horoscopo-celtico",
+   "rueda",
+   "rituales"
+  ],
+  "Canarias": [
+   "rezados-canarios"
+  ],
+  "Francia, siglo XX": [
+   "pendulo"
+  ],
+  "Europa, desde época romana": [
+   "scrying"
+  ],
+  "Sobre todo la Grecia antigua": [
+   "geometria-sagrada"
+  ],
+  "Grecia antigua": [
+   "test-del-elemento",
+   "elementos"
+  ],
+  "Suiza, con Carl Jung": [
+   "arquetipo",
+   "sincronicidad",
+   "suenos"
+  ],
+  "Alemania y Austria": [
+   "biorritmos"
+  ],
+  "Francia": [
+   "afirmaciones"
+  ],
+  "Roma antigua": [
+   "bibliomancia"
+  ],
+  "Bizancio, poco documentado": [
+   "litomancia"
+  ],
+  "Astrología, desde Mesopotamia": [
+   "astro-daily",
+   "horoscopo",
+   "compatibilidad-signos",
+   "transitos",
+   "retorno-de-saturno",
+   "retornos-planetarios",
+   "revolucion-solar",
+   "mercurio-retrogrado"
+  ],
+  "Mesopotamia y Egipto helenístico": [
+   "carta-natal",
+   "tus-tres-grandes"
+  ],
+  "Mundo helenístico": [
+   "horas-planetarias"
+  ],
+  "Mundo árabe": [
+   "geomancia"
+  ],
+  "Mesopotamia y tradición judía": [
+   "lilith"
+  ],
+  "Pueblo yoruba": [
+   "ifa"
+  ],
+  "China": [
+   "iching",
+   "horoscopo-chino",
+   "bazi",
+   "zi-wei",
+   "feng-shui"
+  ],
+  "Japón": [
+   "omikuji"
+  ],
+  "Tíbet": [
+   "tibetan-mo"
+  ],
+  "India": [
+   "chakras",
+   "meditacion",
+   "respiracion-guiada"
+  ],
+  "India, poco documentado": [
+   "palmisteria"
+  ],
+  "Cultura maya": [
+   "tzolkin"
+  ],
+  "Estados Unidos, siglo XX": [
+   "numerologia",
+   "numerologia-nombre",
+   "numerologia-universal",
+   "camino-de-vida",
+   "ano-personal",
+   "compatibilidad",
+   "piedra-de-nacimiento",
+   "cristales",
+   "rueda-vida"
+  ],
+  "Estados Unidos": [
+   "numeros-angelicales",
+   "manifestacion",
+   "vision-board"
+  ]
+ },
+ "secundarias": {
+  "africa": {
+   "mitologias": "Incluye mitología egipcia",
+   "pagan": "Incluye la tradición egipcia"
+  }
+ }
+}

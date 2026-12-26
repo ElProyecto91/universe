@@ -9,11 +9,12 @@
 // ============================================================
 
 import tarjetas from './regiones-tarjetas.json'
+import datos from './regiones-origen.json'
 
 export const REGIONES = [
   { id: 'europa', nombre: 'Europa', nota: 'Del tarot italiano y las runas a la psicología de Jung y el calendario pagano moderno.' },
   { id: 'oriente', nombre: 'Oriente Próximo', nota: 'La astrología nace en Mesopotamia y toma su forma actual en el Egipto de época griega.' },
-  { id: 'africa', nombre: 'África', nota: 'La tradición yoruba de África occidental.' },
+  { id: 'africa', nombre: 'África', nota: 'La tradición yoruba y el contenido egipcio de otras herramientas.' },
   { id: 'asia', nombre: 'Asia', nota: 'Tradiciones de China, Japón, India y Tíbet.' },
   { id: 'america', nombre: 'América', nota: 'El calendario maya y prácticas modernas nacidas en Estados Unidos, como la numerología actual.' },
   { id: 'varias', nombre: 'De varias regiones', nota: 'Reúnen o comparan tradiciones de distintos lugares.' },
@@ -25,8 +26,25 @@ export const REGION_DE: Readonly<Record<string, RegionId>> = Object.fromEntries(
   REGIONES.flatMap(r => (tarjetas as Record<RegionId, string[]>)[r.id].map(id => [id, r.id])),
 )
 
-/** Las herramientas agrupadas en el orden de REGIONES, sin grupos vacíos. Dentro de cada región se respeta el orden recibido. */
+/** El origen que se enseña en cada tarjeta. Las de «De varias regiones» y «Sin una región concreta» no tienen. */
+export const ORIGEN_DE: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(datos.origenes).flatMap(([origen, ids]) => ids.map(id => [id, origen])),
+)
+
+/** Herramientas que salen además en otra región por parte de su contenido, con el motivo que se enseña. */
+export const SECUNDARIAS: Readonly<Partial<Record<RegionId, Record<string, string>>>> = datos.secundarias
+
+/**
+ * Las herramientas agrupadas en el orden de REGIONES, sin grupos vacíos. En cada región van primero las de ese origen
+ * (con `origen`) y después las que aparecen por su contenido (con `aporta`); dentro de cada bloque, el orden recibido.
+ */
 export function porRegiones<T extends { id: string }>(lista: readonly T[]) {
-  return REGIONES.map(r => ({ nombre: r.nombre, nota: r.nota, tradiciones: lista.filter(x => REGION_DE[x.id] === r.id) }))
-    .filter(g => g.tradiciones.length > 0)
+  return REGIONES.map(r => ({
+    nombre: r.nombre,
+    nota: r.nota,
+    tradiciones: [
+      ...lista.filter(x => REGION_DE[x.id] === r.id).map(x => ({ ...x, origen: ORIGEN_DE[x.id], aporta: undefined as string | undefined })),
+      ...lista.filter(x => SECUNDARIAS[r.id]?.[x.id]).map(x => ({ ...x, origen: undefined as string | undefined, aporta: SECUNDARIAS[r.id]?.[x.id] })),
+    ],
+  })).filter(g => g.tradiciones.length > 0)
 }
