@@ -20,7 +20,7 @@ Functions) · Vercel · GitHub Actions · vite-plugin-pwa · Gemini (siempre a t
   con `efemerides`, `calendario-astral`, `carta-natal`, `ciudades`, `horas-planetarias`, `calendario-chino`, `compatibilidad-signos`,
   `rezados`, `enciclopedia`, `numeros-angelicales`, `si-o-no`, `push`, `marsella`, `fotos`, `sesion`, `hoy`, `transitos`, `estaciones`, `eclipses`,
   `tres-grandes`, `lilith`, `camino-de-vida`, `arcano-nacimiento`, `retorno-saturno`, `retornos-planetarios`, `revolucion-solar`, `simbolos`, `mitologias`, `valores`, `geometria-sagrada`, `mi-identidad`, `fortalezas`, `habitos`, `pregunta-del-dia`, `decisiones`, `emociones`, `herbario`, `academia`, `retos`, `evolucion`, `calendario-lunar`, `piedra-nacimiento`, `respiracion`,
-  `test-elemento`, `voz`, `costes`, `origen`, `medicion`, `etiquetas` y `beta`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
+  `test-elemento`, `regiones`, `voz`, `costes`, `origen`, `medicion`, `etiquetas` y `beta`. Cada una imprime PASS/FAIL y termina con «TODO CORRECTO». Antes de abrir un PR de una herramienta,
   corre todas: `for f in scripts/*-prueba.mjs; do node $f | tail -1; done`. Las que comparan con valores de referencia (`*-referencia.json`) no se regeneran para que pasen:
   si fallan, el fallo es del código.
 
@@ -341,6 +341,8 @@ Abiertas a todo el mundo, sin IA y sin gasto: no usan `llamarGemini` ni cupo. Lo
 - Una herramienta nueva en `Tradiciones.tsx` lleva su `foto` (de `public/fotos/` o `public/portada/`): la interfaz `Tradicion` la
   exige y la tarjeta la pinta. Nunca repitas una foto: una foto, una herramienta, la misma en Landing, Universo y Tradiciones, y
   cada herramienta sale una sola vez en `/tradiciones`. Lo comprueba `node scripts/fotos-prueba.mjs`.
+- `/tradiciones` se puede agrupar por categorías o por regiones del planeta: cada tarjeta nueva se asigna a una región en `src/lib/regiones.ts`
+  (la de la tradición de la que sale; si mezcla varias o no es de ningún lugar, a su grupo propio: no inventes un origen). Lo exige `regiones-prueba.mjs`.
 - El nombre del producto es **Semitua**; no vuelvas a escribir «UNIVERSE» en textos visibles.
 - La IA genera reflexión, nunca predicciones ("vas a enfermar", "tu pareja te engaña" están prohibidas).
 - Marca: fondo `#0d0015`, morado `#a855f7`, dorado `#C8980A`.

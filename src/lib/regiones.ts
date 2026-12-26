@@ -1,0 +1,31 @@
+// src/lib/regiones.ts
+// ============================================================
+// Semitua — Tradiciones agrupadas por regiones del planeta (opción de /tradiciones).
+// La región es la de la tradición de la que sale cada herramienta, no un juicio sobre quién la practica hoy. Lo que mezcla
+// varias va en «De varias regiones» y lo moderno, personal o astronómico en «Sin una región concreta»: no se inventa un origen.
+// Cada tarjeta de Tradiciones.tsx debe estar aquí una sola vez (lo comprueba scripts/regiones-prueba.mjs).
+// Qué tarjeta va en cada región está en regiones-tarjetas.json (los id no son texto que traducir). Módulo puro (sin React).
+// ============================================================
+
+import tarjetas from './regiones-tarjetas.json'
+
+export const REGIONES = [
+  { id: 'europa', nombre: 'Europa', nota: 'Incluye la astrología y la numerología occidentales, con raíces también en Mesopotamia y Egipto.' },
+  { id: 'oriente', nombre: 'Oriente Próximo', nota: 'Mesopotamia, el mundo árabe y la tradición judía.' },
+  { id: 'africa', nombre: 'África', nota: 'La tradición yoruba de África occidental.' },
+  { id: 'asia', nombre: 'Asia', nota: 'Tradiciones de China, Japón, India y Tíbet.' },
+  { id: 'america', nombre: 'América', nota: 'El calendario maya.' },
+  { id: 'varias', nombre: 'De varias regiones', nota: 'Reúnen o comparan tradiciones de distintos lugares.' },
+  { id: 'sin-region', nombre: 'Sin una región concreta', nota: 'Herramientas modernas, de autoconocimiento o del cielo, que no pertenecen a un lugar.' },
+] as const
+export type RegionId = (typeof REGIONES)[number]['id']
+
+export const REGION_DE: Readonly<Record<string, RegionId>> = Object.fromEntries(
+  REGIONES.flatMap(r => (tarjetas as Record<RegionId, string[]>)[r.id].map(id => [id, r.id])),
+)
+
+/** Las herramientas agrupadas en el orden de REGIONES, sin grupos vacíos. Dentro de cada región se respeta el orden recibido. */
+export function porRegiones<T extends { id: string }>(lista: readonly T[]) {
+  return REGIONES.map(r => ({ nombre: r.nombre, nota: r.nota, tradiciones: lista.filter(x => REGION_DE[x.id] === r.id) }))
+    .filter(g => g.tradiciones.length > 0)
+}
