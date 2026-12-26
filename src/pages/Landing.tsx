@@ -309,6 +309,7 @@ export default function Landing() {
                 Unsplash
               </a>
             </p>
+            <p className="mt-2">Imagen de satélite de Lanzarote: NASA Worldview.</p>
           </details>
         </div>
       </footer>

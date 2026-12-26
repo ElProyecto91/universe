@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+// scripts/rezados-prueba.mjs
+// ============================================================
+// Verifica «Rezados canarios» (/rezados-canarios) sin navegador:
+//   · Datos: rezados con id único, grupo, isla y fuente válidos; solo las palabras del rezado (sin indicaciones entre paréntesis ni curas).
+//   · Seguridad: el aviso dice que no es medicina y remite a un profesional; ningún texto de la interfaz promete curar.
+//   · Los rezados no se traducen (translate="no"); todo lo demás que se muestra está en los cinco idiomas.
+//   · Búsqueda, agrupación, SEO, sitemap, Tradiciones (foto y GRATIS), crédito, ruta lazy y módulo puro (sin IA ni red).
+// Uso: node scripts/rezados-prueba.mjs   (necesita `npm install`; usa esbuild, que ya trae Vite)
+// ============================================================
+
+import { build } from 'esbuild'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+let fallos = 0
+const ok = (cond, texto, extra = '') => {
+  if (!cond) fallos++
+  console.log(`${cond ? 'PASS' : 'FAIL'}  ${texto}${extra ? '  → ' + extra : ''}`)
+}
+const leer = ruta => fs.readFileSync(path.join(RAIZ, ruta), 'utf8')
+
+const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'rezados-'))
+const salida = path.join(carpeta, 'c.mjs')
+await build({
+  stdin: { contents: "export * from './src/lib/rezados'; export { PAGINAS } from './src/lib/seoPaginas'", resolveDir: RAIZ, loader: 'ts' },
+  outfile: salida, bundle: true, format: 'esm', platform: 'node', logLevel: 'silent',
+})
+const C = await import(pathToFileURL(salida).href)
+const R = C.REZADOS
+const grupos = C.GRUPOS.map(g => g.id)
+
+console.log('── Datos ──')
+ok(R.length >= 50, 'Hay al menos 50 rezados', String(R.length))
+ok(new Set(R.map(r => r.id)).size === R.length, 'Los id son únicos')
+ok(new Set(R.map(r => r.texto)).size === R.length, 'No hay rezados repetidos')
+ok(R.every(r => grupos.includes(r.grupo) && C.ISLAS.includes(r.isla)), 'Grupo e isla válidos')
+ok(grupos.every(g => R.some(r => r.grupo === g)), 'Ningún grupo está vacío')
+ok(C.ISLAS.every(i => R.some(r => r.isla === i)), 'Hay rezados de cada isla anunciada', C.ISLAS.map(i => `${i} ${R.filter(r => r.isla === i).length}`).join(', '))
+ok(R.every(r => C.FUENTES.some(f => f.id === r.fuente)), 'Cada rezado cita su fuente')
+ok(C.FUENTES.every(f => /^https:\/\//.test(f.url) && f.texto.length > 40), 'Las fuentes llevan autoría y enlace')
+ok(R.every(r => !r.despues || C.DESPUES[r.despues]), 'Las indicaciones finales existen')
+ok(R.every(r => !r.nota || C.NOTAS[r.nota]), 'Las notas existen')
+ok(R.every(r => r.texto.length > 40 && r.texto === r.texto.trim()), 'Cada rezado tiene texto')
+
+console.log('── Solo los rezados, sin curas ──')
+{
+  const restos = R.filter(r => /\(\s*(Se |Los |Las |En |Al |Mientras)|\d\s*\.|REZADOS|CURA\b|MÁS rezados/.test(r.texto))
+  ok(restos.length === 0, 'No quedan indicaciones, numeración ni cabeceras de la fuente', restos.map(r => r.id).join(', '))
+  const remedios = R.filter(r => /\b(orín|orina|beleño|alcanfor|emplasto|ungüento|cataplasma|jarabe|infusión|gotas de|se da a tomar|se le dará)\b/i.test(r.texto))
+  ok(remedios.length === 0, 'Ningún rezado arrastra un remedio', remedios.map(r => r.id).join(', '))
+}
+
+console.log('── Seguridad ──')
+ok(/no medicina/.test(C.TEXTO_AVISO) && /profesional sanitario/.test(C.TEXTO_AVISO), 'El aviso dice que no es medicina y remite a un profesional')
+{
+  const interfaz = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...C.GRUPOS.map(g => g.nombre)]
+  ok(!interfaz.some(t => /\b(cura|curan|curará|sana|sanará|trata|previene|alivia|garantiza|protege de)\b/i.test(t)), 'La interfaz no promete curar ni proteger')
+}
+
+console.log('── Búsqueda ──')
+ok(C.buscar('').length === R.length, 'Sin consulta salen todos')
+ok(C.buscar('jesus belen').length >= 0 && C.buscar('belén').length === C.buscar('BELEN').length && C.buscar('belen').length > 5, 'Busca sin tildes ni mayúsculas')
+ok(C.buscar('', 'Tenerife').every(r => r.isla === 'Tenerife'), 'Filtra por isla')
+ok(C.buscar('mal de ojo').some(r => r.grupo === 'mal-de-ojo'), 'Encuentra por el nombre del grupo')
+ok(C.buscar('zzzz').length === 0, 'Lo que no existe no devuelve nada')
+ok(C.agrupados(R).map(g => g.id).join() === grupos.join(), 'Agrupa en el orden fijado')
+ok(R.every(r => C.comienzo(r).length <= 62), 'El comienzo de cada rezado cabe en la lista')
+
+console.log('── Idiomas ──')
+{
+  const pagina = C.PAGINAS[C.RUTA_REZADOS]
+  const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...C.GRUPOS.map(g => g.nombre), ...C.FUENTES.map(f => f.texto),
+    pagina.titulo, pagina.descripcion, 'Rezados canarios', 'Copiar el rezado', 'Rezado copiado', 'Todas las islas', 'Busca por palabra o por mal']
+  for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
+    const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
+    const faltan = visibles.filter(t => !(t in dic))
+    ok(faltan.length === 0, `Traducido a «${idioma}»`, faltan.slice(0, 3).join(' | '))
+  }
+  const pantalla = leer('src/pages/Rezados.tsx')
+  ok((pantalla.match(/translate="no" lang="es"/g) ?? []).length >= 2, 'El texto del rezado no se traduce')
+}
+
+console.log('── Integración ──')
+ok(C.PAGINAS['/rezados-canarios'] !== undefined, 'Tiene título y descripción para buscadores')
+ok(leer('public/sitemap.xml').includes('/rezados-canarios'), 'Está en el sitemap')
+ok(/\{ id: 'rezados-canarios', foto: '\/fotos\/rezados-canarios\.webp'.*ruta: '\/rezados-canarios', etiqueta: 'GRATIS' \}/.test(leer('src/pages/Tradiciones.tsx')), 'Tiene tarjeta GRATIS con foto en Tradiciones')
+ok(fs.existsSync(path.join(RAIZ, 'public/fotos/rezados-canarios.webp')), 'La foto existe')
+ok(leer('src/pages/Landing.tsx').includes('NASA Worldview'), 'La imagen de satélite lleva crédito')
+ok(/const Rezados = cargaPerezosa\(\(\) => import\('\.\/pages\/Rezados'\)\)/.test(leer('src/App.tsx')), 'La página se carga de forma perezosa')
+ok(!/fetch\(|supabase|llamarGemini|from 'react'/.test(leer('src/lib/rezados.ts')), 'El módulo es puro: sin IA, sin red y sin React')
+
+fs.rmSync(carpeta, { recursive: true, force: true })
+console.log(fallos ? `\n${fallos} FALLOS` : '\nTODO CORRECTO')
+process.exit(fallos ? 1 : 0)

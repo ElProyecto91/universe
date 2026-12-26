@@ -106,6 +106,7 @@ const Academia = cargaPerezosa(() => import('./pages/Academia'))
 const Retos = cargaPerezosa(() => import('./pages/Retos'))
 const Evolucion = cargaPerezosa(() => import('./pages/Evolucion'))
 const Herbario = cargaPerezosa(() => import('./pages/Herbario'))
+const Rezados = cargaPerezosa(() => import('./pages/Rezados'))
 const CalendarioLunar = cargaPerezosa(() => import('./pages/CalendarioLunar'))
 const PiedraDeNacimiento = cargaPerezosa(() => import('./pages/PiedraDeNacimiento'))
 const RespiracionGuiada = cargaPerezosa(() => import('./pages/RespiracionGuiada'))
@@ -253,6 +254,7 @@ export default function App() {
             <Route path="/mi-evolucion" element={<Evolucion />} />
             <Route path="/herbario" element={<Herbario />} />
             <Route path="/herbario/:slug" element={<Herbario />} />
+            <Route path="/rezados-canarios" element={<Rezados />} />
             <Route path="/calendario-lunar" element={<CalendarioLunar />} />
             <Route path="/calendario-lunar/:mes" element={<CalendarioLunar />} />
             <Route path="/piedra-de-nacimiento" element={<PiedraDeNacimiento />} />
