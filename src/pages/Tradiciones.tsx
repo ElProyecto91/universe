@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { porRegiones } from '../lib/regiones'
+import { registrarEvento } from '../hooks/useAnalytics'
 import { Link } from 'react-router-dom'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
@@ -229,6 +230,8 @@ export default function Tradiciones() {
   const consulta = normalizar(busqueda.trim())
 
   const agrupar = (valor: Agrupacion) => {
+    // Solo el cambio a regiones: volver a pulsar lo ya elegido no cuenta, y no se anota nada más
+    if (valor === 'regiones' && agrupacion !== 'regiones') void registrarEvento({ evento: 'agrupar_regiones' })
     setAgrupacion(valor)
     try {
       sessionStorage.setItem(CLAVE_AGRUPACION, valor)
