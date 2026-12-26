@@ -62,6 +62,7 @@ export const EVENTOS_ACCION = [
   'lista_espera',
   'push_activado',
   'lilith_calculada',
+  'agrupar_regiones',
 ] as const
 export type EventoAccion = (typeof EVENTOS_ACCION)[number]
 
