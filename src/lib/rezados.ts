@@ -4,6 +4,10 @@
 // Rezados y santiguados de la tradición oral de Canarias, agrupados por lo que se pedía con ellos. Solo están las palabras del rezado:
 // las «curas» y remedios que las fuentes describen junto a ellas NO se publican (alguno es peligroso). Es patrimonio y fe popular, NO medicina.
 // Los textos viven en rezados-textos.json a propósito: no se traducen (se rezan en su español) y así el extractor de traducciones no los toca.
+// La pantalla no muestra la isla ni la fuente de cada rezado. La procedencia queda anotada en el campo `fuente` de cada uno:
+//   cancionero → J. M.ª Godoy Pérez, «Curandería y cancionero lanzaroteños» (1986), vía historiadeharia.com/TRADICION/Rezados
+//   haria      → historiadeharia.com/TRADICION/Rezados (Ó. Torres Perdomo y J. Perdomo Ramírez)
+//   casariego  → C. P. Casariego Ramírez y C. Rodríguez Martín, «Visión sinóptica de la actual medicina popular canaria» (1998)
 // Sin IA y sin red. Módulo puro (sin React): lo prueba Node y lo lee scripts/prerender-seo.mjs.
 // ============================================================
 
@@ -57,25 +61,6 @@ export const NOTAS: Record<string, string> = {
   susto: 'Este es para el susto.',
   'carne-dialogo': 'La santiguadora pregunta y el enfermo responde.',
 }
-
-export interface Fuente { id: string; texto: string; url: string }
-export const FUENTES: readonly Fuente[] = [
-  {
-    id: 'cancionero',
-    texto: 'Jesús M.ª Godoy Pérez, «Curandería y cancionero lanzaroteños» (1986), según la web Historia de Haría, de Óscar Torres Perdomo y Jesús Perdomo Ramírez.',
-    url: 'https://historiadeharia.com/TRADICION/Rezados/index.htm',
-  },
-  {
-    id: 'haria',
-    texto: 'Web Historia de Haría, sección «Rezados y santiguados», de Óscar Torres Perdomo y Jesús Perdomo Ramírez.',
-    url: 'https://historiadeharia.com/TRADICION/Rezados/index.htm',
-  },
-  {
-    id: 'casariego',
-    texto: 'Carlos P. Casariego Ramírez y Conrado Rodríguez Martín, «Visión sinóptica de la actual medicina popular canaria» (Museos de Tenerife, 1998).',
-    url: 'https://www.museosdetenerife.org/assets/downloads/publication-c4793dc528.pdf',
-  },
-]
 
 export interface Rezado {
   id: string
