@@ -42,6 +42,12 @@ ok(grupos.every(g => R.some(r => r.grupo === g)), 'Ningún grupo está vacío')
 ok(R.every(r => C.USOS[r.para]), 'Cada rezado dice para qué se rezaba', R.filter(r => !C.USOS[r.para]).map(r => r.id).join(', '))
 ok(Object.keys(C.USOS).every(k => R.some(r => r.para === k)), 'No sobra ningún uso')
 ok(Object.values(C.USOS).every(t => /rezaba/.test(t)), 'El uso se cuenta en pasado')
+ok(R.every(r => C.DETALLES[r.para]) && Object.keys(C.DETALLES).every(k => C.USOS[k]), 'Cada uso tiene su explicación larga')
+ok([...C.CON_MEDICO].every(k => C.USOS[k]), 'Los usos que remiten al médico existen')
+ok(C.MALES.every(([n]) => R.some(r => C.malesQueNombra(r).includes(n))), 'Ningún mal de la lista sobra')
+ok(R.every(r => C.malesQueNombra(r).every(n => C.MALES.find(m => m[0] === n)[1].test(r.texto))), 'Solo se listan males que las palabras nombran')
+ok(!C.MALES.some(([n]) => /cáncer|gangrena/.test(n)), 'No se destacan cáncer ni gangrena')
+ok(Object.values(C.DETALLES).every(t => !/\b(orín|orina|emplasto|ungüento|cataplasma|infusión|unto|manteca|moralillo|ortiga|malva)\b/i.test(t)), 'La explicación no arrastra remedios')
 ok(R.every(r => ['cancionero', 'haria', 'casariego'].includes(r.fuente)), 'Cada rezado tiene anotada su procedencia')
 ok(R.every(r => !r.despues || C.DESPUES[r.despues]), 'Las indicaciones finales existen')
 ok(R.every(r => !r.nota || C.NOTAS[r.nota]), 'Las notas existen')
@@ -58,7 +64,7 @@ console.log('── Solo los rezados, sin curas ──')
 console.log('── Seguridad ──')
 ok(/no medicina/.test(C.TEXTO_AVISO) && /profesional sanitario/.test(C.TEXTO_AVISO), 'El aviso dice que no es medicina y remite a un profesional')
 {
-  const interfaz = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...Object.values(C.USOS), ...C.GRUPOS.map(g => g.nombre)]
+  const interfaz = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...Object.values(C.USOS), ...Object.values(C.DETALLES), C.TEXTO_MEDICO, ...C.GRUPOS.map(g => g.nombre)]
   ok(!interfaz.some(t => /\b(cura|curan|curará|sana|sanará|trata|previene|alivia|garantiza|protege de)\b/i.test(t)), 'La interfaz no promete curar ni proteger')
 }
 
@@ -75,6 +81,7 @@ console.log('── Idiomas ──')
 {
   const pagina = C.PAGINAS[C.RUTA_REZADOS]
   const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...Object.values(C.USOS), ...C.GRUPOS.map(g => g.nombre),
+    ...Object.values(C.DETALLES), C.TEXTO_MEDICO, ...C.MALES.map(m => m[0]), 'Para qué se rezaba', 'Sus palabras nombran:',
     pagina.titulo, pagina.descripcion, 'Rezados canarios', 'Copiar el rezado', 'Rezado copiado', 'Busca por palabra o por mal']
   for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
     const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }

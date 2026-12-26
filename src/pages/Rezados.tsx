@@ -1,7 +1,7 @@
 // src/pages/Rezados.tsx
 // ============================================================
 // Semitua — Rezados canarios (/rezados-canarios)
-// Lista de rezados y santiguados de Canarias, agrupados por lo que se pedía con ellos, con buscador y el uso de cada uno.
+// Lista de rezados y santiguados de Canarias, agrupados por lo que se pedía con ellos, con buscador y el uso de cada uno (corto en la lista, con más detalle al abrirlo).
 // Datos propios (src/lib/rezados.ts): sin IA, sin red y sin coste por visita. El texto del rezado no se traduce (translate="no").
 // ============================================================
 
@@ -13,7 +13,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { traducir } from '../i18n/motor'
 import {
-  DESPUES, NOTAS, TEXTO_AVISO, USOS, agrupados, buscar, comienzo, type Rezado,
+  CON_MEDICO, DESPUES, DETALLES, NOTAS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo, malesQueNombra, type Rezado,
 } from '../lib/rezados'
 
 const HERRAMIENTA = 'rezados-canarios'
@@ -24,6 +24,7 @@ const etiqueta = 'text-purple-300 text-xs tracking-widest uppercase'
 
 function Tarjeta({ r }: { r: Rezado }) {
   const [copiado, setCopiado] = useState(false)
+  const males = malesQueNombra(r)
 
   const copiar = async () => {
     try {
@@ -48,6 +49,19 @@ function Tarjeta({ r }: { r: Rezado }) {
         {r.nota && <p className="text-purple-300 text-xs leading-relaxed">{NOTAS[r.nota]}</p>}
         <p translate="no" lang="es" className="text-white text-base leading-loose">{r.texto}</p>
         {r.despues && <p className="text-white/50 text-sm leading-relaxed">{DESPUES[r.despues]}</p>}
+        <div className="flex flex-col gap-2 border-t border-white/15 pt-3">
+          <h3 className={etiqueta}>Para qué se rezaba</h3>
+          <p className="text-white/80 text-sm leading-relaxed">{DETALLES[r.para]}</p>
+          {males.length > 0 && (
+            <>
+              <p className="text-white/50 text-xs">Sus palabras nombran:</p>
+              <ul className="flex flex-wrap gap-2">
+                {males.map(m => <li key={m} className="border border-white/15 rounded-full px-3 py-1 text-white text-xs">{m}</li>)}
+              </ul>
+            </>
+          )}
+          {CON_MEDICO.has(r.para) && <p className="text-purple-300 text-xs leading-relaxed">{TEXTO_MEDICO}</p>}
+        </div>
         <button
           type="button" onClick={copiar}
           className={`self-start px-5 py-2 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-600 ${FOCO}`}
