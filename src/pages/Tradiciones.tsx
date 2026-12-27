@@ -22,7 +22,8 @@ interface Tradicion {
 interface Categoria { nombre: string; tradiciones: (Tradicion & { origen?: string; aporta?: string })[]; nota?: string }
 type Agrupacion = 'categorias' | 'regiones'
 
-const CATEGORIAS: Categoria[] = [
+/** La usa también el panel (Audiencia) para poner nombre a cada ruta. */
+export const CATEGORIAS: Categoria[] = [
   {
     nombre: 'Destacado',
     tradiciones: [
