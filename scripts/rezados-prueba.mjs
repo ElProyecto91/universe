@@ -43,6 +43,8 @@ ok(R.every(r => C.USOS[r.para]), 'Cada rezado dice para qué se rezaba', R.filte
 ok(Object.keys(C.USOS).every(k => R.some(r => r.para === k)), 'No sobra ningún uso')
 ok(Object.values(C.USOS).every(t => /rezaba/.test(t)), 'El uso se cuenta en pasado')
 ok(C.REGIONES.every(x => R.some(r => C.regionDe(r) === x.id)), 'Ninguna región está vacía')
+ok(C.REGIONES.every(x => C.HISTORIA[x.id]?.length >= 2) && C.ENSALMO.length >= 2, 'Cada región cuenta su historia')
+ok(!/Godoy/.test(JSON.stringify([C.HISTORIA, C.ENSALMO])), 'La historia no nombra a quien se pidió quitar')
 ok(R.every(r => C.REGIONES.some(x => x.id === C.regionDe(r))), 'Región válida')
 ok(R.every(r => (C.regionDe(r) === 'canarias') === Boolean(r.isla)), 'Solo los de Canarias llevan isla')
 ok(R.every(r => C.DETALLES[r.para]) && Object.keys(C.DETALLES).every(k => C.USOS[k]), 'Cada uso tiene su explicación larga')
@@ -85,7 +87,7 @@ console.log('── Idiomas ──')
 {
   const pagina = C.PAGINAS[C.RUTA_REZADOS]
   const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...Object.values(C.USOS), ...C.GRUPOS.map(g => g.nombre),
-    ...Object.values(C.DETALLES), C.TEXTO_MEDICO, ...C.MALES.map(m => m[0]), ...C.REGIONES.flatMap(x => [x.nombre, x.nota]), 'Región', 'Para qué se rezaba', 'Sus palabras nombran:',
+    ...Object.values(C.DETALLES), C.TEXTO_MEDICO, ...C.MALES.map(m => m[0]), ...C.REGIONES.flatMap(x => [x.nombre, x.nota]), ...C.ENSALMO, ...Object.values(C.HISTORIA).flat(), 'Qué es un ensalmo', 'Historia y origen', 'Región', 'Para qué se rezaba', 'Sus palabras nombran:',
     pagina.titulo, pagina.descripcion, 'Rezados y ensalmos', 'Copiar el rezado', 'Rezado copiado', 'Busca por palabra o por mal']
   for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
     const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }

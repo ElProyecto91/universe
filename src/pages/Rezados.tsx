@@ -14,7 +14,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { traducir } from '../i18n/motor'
 import {
-  CON_MEDICO, DESPUES, DETALLES, NOTAS, REGIONES, REZADOS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo, malesQueNombra,
+  CON_MEDICO, DESPUES, DETALLES, ENSALMO, HISTORIA, NOTAS, REGIONES, REZADOS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo, malesQueNombra,
   regionDe, type RegionId, type Rezado,
 } from '../lib/rezados'
 
@@ -23,6 +23,20 @@ const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 const card = 'bg-[#0d0015] border border-white/15 rounded-3xl'
 const campo = 'w-full bg-[#0d0015] border border-white/15 rounded-2xl text-white px-4 py-3 text-base placeholder:text-white/50 focus:outline-none focus:border-purple-500/60'
 const etiqueta = 'text-purple-300 text-xs tracking-widest uppercase'
+
+function Relato({ titulo, parrafos }: { titulo: string; parrafos: string[] }) {
+  return (
+    <details className={`${card} group`}>
+      <summary className={`cursor-pointer list-none p-4 flex items-center justify-between gap-3 ${FOCO}`}>
+        <span className="text-white text-sm font-semibold">{titulo}</span>
+        <span aria-hidden="true" className="text-purple-300 transition group-open:rotate-90">›</span>
+      </summary>
+      <div className="px-4 pb-4 flex flex-col gap-3 border-t border-white/15 pt-3">
+        {parrafos.map(p => <p key={p} className="text-white/80 text-sm leading-relaxed">{p}</p>)}
+      </div>
+    </details>
+  )
+}
 
 function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
   const [copiado, setCopiado] = useState(false)
@@ -107,6 +121,8 @@ export default function Rezados() {
           <p className="text-white/80 text-sm leading-relaxed mt-2">{TEXTO_AVISO}</p>
         </div>
 
+        <Relato titulo="Qué es un ensalmo" parrafos={ENSALMO} />
+
         <input
           type="search" inputMode="search" autoComplete="off" value={consulta} onChange={e => setConsulta(e.target.value)}
           placeholder="Busca por palabra o por mal" className={campo} aria-label="Buscar un rezado"
@@ -125,6 +141,7 @@ export default function Rezados() {
               ))}
             </div>
             <p className="text-white/50 text-xs text-center leading-relaxed">{nota}</p>
+            <Relato key={region} titulo="Historia y origen" parrafos={HISTORIA[region]} />
           </div>
         )}
 

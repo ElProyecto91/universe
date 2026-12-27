@@ -10,7 +10,7 @@
 //   haria        → historiadeharia.com/TRADICION/Rezados (Ó. Torres Perdomo y J. Perdomo Ramírez)
 //   casariego    → C. P. Casariego Ramírez y C. Rodríguez Martín, «Visión sinóptica de la actual medicina popular canaria» (1998)
 //   llano        → A. de Llano Roza de Ampudia, «Del folklore asturiano» (1922)
-//   rodriguez    → X. Rodríguez López, «Supersticiones de Galicia y preocupaciones vulgares» (1910)
+//   rodriguez    → J. Rodríguez López, «Supersticiones de Galicia y preocupaciones vulgares» (1910)
 //   vasconcellos → J. Leite de Vasconcellos (dir.), «Annuario para o estudo das tradições populares portuguezas» (1882)
 //   laval        → R. A. Laval, «Oraciones, ensalmos i conjuros del pueblo chileno» (1910)
 //   carmichael   → A. Carmichael, «Carmina Gadelica», vol. I (1900), versión inglesa del propio recopilador
@@ -35,6 +35,39 @@ export const REGIONES = [
 export type RegionId = (typeof REGIONES)[number]['id']
 
 export const regionDe = (r: Rezado): RegionId => r.region ?? 'canarias'
+
+/** Qué son estas fórmulas. Solo hechos comprobados: nada de orígenes supuestos */
+export const ENSALMO = [
+  'Un ensalmo es una fórmula de palabras, a menudo con santos y la señal de la cruz, que se decía para pedir que un mal se fuera. La palabra viene de «salmo». En Canarias, decirla haciendo cruces sobre la persona se llama santiguar.',
+  'Se aprendían de oído, de una persona a otra. No siempre se aceptaron: en Canarias las santiguadoras aparecen en procesos de la Inquisición, y en 1895 el obispo de Lugo prohibió el libro del que salen los textos gallegos.',
+]
+
+export const HISTORIA: Record<RegionId, string[]> = {
+  canarias: [
+    'Tras la conquista, a finales del siglo XV, las islas se poblaron sobre todo con gente del sur de la península, y también con portugueses y bereberes. En la magia popular canaria los estudios señalan esos aportes, y no hay fuentes que demuestren que venga de los antiguos canarios.',
+    'En el campo, donde no llegaban los médicos, la gente acudía a la santiguadora, que a veces hacía también de partera. La práctica sigue viva en algunos lugares. Los textos de esta página son de Lanzarote y Tenerife y se han publicado desde 1986.',
+  ],
+  asturias: [
+    'Los recogió Aurelio de Llano Roza de Ampudia, nacido en Caravia, que recorrió pueblos y montañas preguntando a la gente mayor y a las pastoras. En 1918 decidió terminar la recogida por su cuenta, sin subvención.',
+    'Los publicó en Madrid en 1922, en «Del folklore asturiano», con prólogo de Ramón Menéndez Pidal, junto a mitos y costumbres. Son palabras de la vida del campo: para las nubes de tormenta, el ganado o los niños.',
+  ],
+  galicia: [
+    'Los reunió Jesús Rodríguez López, médico de Lugo, que anotaba lo que oía y veía en los pueblos a los que le llevaba su trabajo. No quería difundir estas creencias, sino combatirlas: advertía que acudir a curanderos hacía llegar tarde al médico.',
+    'La primera edición de «Supersticiones de Galicia», de 1895, fue prohibida por el obispo de Lugo a los pocos meses. El autor publicó una segunda en 1910.',
+  ],
+  portugal: [
+    'Casi todos salen del «Annuario para o estudo das tradições populares portuguezas», que dirigió en Oporto José Leite de Vasconcellos (1858-1941), etnógrafo y después fundador del museo de arqueología de Portugal.',
+    'El anuario quería reunir materiales del folclore y contagiar el gusto por estudiarlo, con la ayuda de colaboradores. La oración contra la «espinhela caída» la anotó el médico gallego Rodríguez López.',
+  ],
+  chile: [
+    'Los publicó Ramón A. Laval (1862-1929), uno de los fundadores de la Sociedad de Folklore Chileno en 1909, en «Oraciones, ensalmos i conjuros del pueblo chileno», comparándolos con los que se decían en España.',
+    'Él mismo explica que esta tradición, como casi toda la del pueblo, llegó desde España. Admite que alguna fórmula pudo nacer en Chile, aunque lo dudaba.',
+  ],
+  escocia: [
+    'Alexander Carmichael (1832-1912), nacido en la isla de Lismore y empleado de Hacienda, pasó más de cuarenta años apuntando lo que le recitaban hombres y mujeres de las Tierras Altas y las islas, sobre todo las Hébridas Exteriores. En 1900 publicó los dos primeros tomos de «Carmina Gadelica».',
+    'Él achacaba la pérdida de esta tradición a la Reforma protestante, las rebeliones, los desalojos de campesinos y la escuela. Los estudiosos han discutido cuánto retocó los textos, así que no conviene leerlos como copias exactas.',
+  ],
+}
 
 export const GRUPOS = [
   { id: 'malhecho', nombre: 'Contra cualquier malhecho' },
