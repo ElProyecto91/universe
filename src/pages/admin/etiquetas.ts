@@ -99,3 +99,35 @@ export function avisoDeMuestra(sesiones30d: number): string | null {
   if (sesiones30d < 30) return `Solo ${sesiones30d} ${sesiones30d === 1 ? 'visita' : 'visitas'} en 30 días: son anécdotas, no tendencias. No saques conclusiones de los porcentajes.`
   return null
 }
+
+export interface VistaPagina { ruta: string; sesion: string; fecha: string }
+export interface DiaConsultas { dia: string; tradiciones: { nombre: string; sesiones: number }[] }
+
+/**
+ * Qué herramientas se abrieron cada día (fecha local de quien mira el panel), el más reciente primero. Cada visita
+ * cuenta una vez por herramienta y día. Las fichas (`/simbolos/serpiente`) suman en su herramienta y las pantallas que
+ * no son una herramienta (portada, perfil…) se quedan fuera. No sale quién es nadie.
+ */
+export function consultasPorDia(vistas: readonly VistaPagina[], herramientas: readonly { nombre: string; ruta: string }[]): DiaConsultas[] {
+  const porRuta = new Map(herramientas.map(h => [h.ruta, h.nombre]))
+  const dias = new Map<string, Map<string, Set<string>>>()
+  for (const v of vistas) {
+    const cuando = new Date(v.fecha)
+    const partes = v.ruta.split('/')
+    let nombre: string | undefined
+    for (let n = partes.length; n > 1 && !nombre; n--) nombre = porRuta.get(partes.slice(0, n).join('/'))
+    if (!nombre || Number.isNaN(cuando.getTime())) continue
+    const dia = [cuando.getFullYear(), cuando.getMonth() + 1, cuando.getDate()].map(x => String(x).padStart(2, '0')).join('-')
+    const delDia = dias.get(dia) ?? new Map<string, Set<string>>()
+    dias.set(dia, delDia)
+    delDia.set(nombre, (delDia.get(nombre) ?? new Set<string>()).add(v.sesion))
+  }
+  return [...dias.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([dia, m]) => ({
+      dia,
+      tradiciones: [...m.entries()]
+        .map(([nombre, s]) => ({ nombre, sesiones: s.size }))
+        .sort((a, b) => b.sesiones - a.sesiones || a.nombre.localeCompare(b.nombre)),
+    }))
+}

@@ -206,6 +206,17 @@ ok(/Ninguna visita/.test(E.avisoDeMuestra(0)), 'aviso con 0 visitas')
 ok(/Solo 1 visita /.test(E.avisoDeMuestra(1)) && /Solo 12 visitas/.test(E.avisoDeMuestra(12)), 'aviso con pocas visitas, en singular y plural')
 ok(E.avisoDeMuestra(30) === null && E.avisoDeMuestra(500) === null, 'sin aviso cuando hay muestra')
 
+console.log('── Tradiciones consultadas cada día ──')
+const herr = [{ nombre: 'Tarot', ruta: '/tarot' }, { nombre: 'Tarot 78', ruta: '/tarot78' }, { nombre: 'Símbolos', ruta: '/simbolos' }]
+const v = (ruta, sesion, dia, hora = 12) => ({ ruta, sesion, fecha: new Date(2026, 11, dia, hora).toISOString() })
+const porDia = E.consultasPorDia([v('/tarot', 'a', 26), v('/tarot', 'a', 26, 13), v('/tarot', 'b', 26), v('/tarot78', 'a', 26),
+  v('/simbolos/serpiente', 'a', 27), v('/simbolos', 'a', 27), v('/perfil', 'a', 27), v('/', 'b', 27), v('/tarot', 'a', 27, 0)], herr)
+ok(porDia.map(d => d.dia).join() === '2026-12-27,2026-12-26', 'agrupa por fecha local, el día más reciente primero')
+ok(JSON.stringify(porDia[1].tradiciones) === JSON.stringify([{ nombre: 'Tarot', sesiones: 2 }, { nombre: 'Tarot 78', sesiones: 1 }]), 'cada visita cuenta una vez y «/tarot78» no suma en «/tarot»')
+ok(JSON.stringify(porDia[0].tradiciones) === JSON.stringify([{ nombre: 'Símbolos', sesiones: 1 }, { nombre: 'Tarot', sesiones: 1 }]), 'las fichas suman en su herramienta y el resto de pantallas queda fuera')
+ok(E.consultasPorDia([{ ruta: '/tarot', sesion: 'a', fecha: 'x' }], herr).length === 0, 'una fecha rota no rompe nada')
+ok(!/user_id|email/.test(/function cargarVistasPagina[\s\S]*?\n}/.exec(consultas)[0]), 'la consulta no pide cuentas ni correos')
+
 console.log('── Texto legal ──')
 const legal = leer('src/pages/Legal.tsx')
 ok(/Páginas y acciones:/.test(legal) && /Nunca guardamos lo que escribes/.test(legal), 'Legal explica páginas y acciones')

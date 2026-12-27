@@ -3,12 +3,15 @@
 // últimos 30 días, de quien aceptó la analítica y sin la cuenta administradora (migración
 // 20261221000000_analytics_medicion). No son personas: una persona puede abrir varias sesiones.
 
+import { useState } from 'react'
+import { CATEGORIAS } from '../Tradiciones'
 import {
+  cargarVistasPagina,
   cargarEntradas, cargarEtapasVisita, cargarFlujoPaginas, cargarKpisSesiones, cargarOrigenes, cargarPaginas,
   cargarPerfilVisitantes, cargarRetencionSesiones, cargarSesionesDiarias,
   type DimensionPerfil,
 } from './consultas'
-import { avisoDeMuestra, etiquetaDia, etiquetaRuta, formatearSegundos, pct } from './etiquetas'
+import { avisoDeMuestra, consultasPorDia, etiquetaDia, etiquetaRuta, formatearSegundos, pct } from './etiquetas'
 import { entero, useCarga } from './nucleo'
 import { Aviso, Cifra, Datos, FilaBarra, GraficoBarras, serieDiaria, Tarjeta, type PuntoBarra } from './ui'
 
@@ -42,6 +45,29 @@ function serieDe(filas: { valor: string; sesiones: number }[], n: number, rotulo
   })
 }
 
+const HERRAMIENTAS = CATEGORIAS.flatMap(c => c.tradiciones)
+
+/** Un día cada vez, elegido en una lista: en el móvil cabe entero. */
+function ConsultasDelDia({ vistas }: { vistas: { ruta: string; sesion: string; fecha: string }[] }) {
+  const [elegido, setElegido] = useState('')
+  const dias = consultasPorDia(vistas, HERRAMIENTAS)
+  const dia = dias.find(d => d.dia === elegido) ?? dias[0]
+  if (!dia) return <p className="text-sm text-white/50">Aún no se ha abierto ninguna herramienta.</p>
+  const max = Math.max(...dia.tradiciones.map(f => f.sesiones), 1)
+  const nombreDelDia = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'long' })
+  return (
+    <div className="flex flex-col gap-4">
+      <select aria-label="Día" value={dia.dia} onChange={e => setElegido(e.target.value)}
+        className="w-full rounded-2xl border border-white/15 bg-[#0d0015] px-4 py-3 text-sm text-white">
+        {dias.map(d => <option key={d.dia} value={d.dia}>{nombreDelDia(d.dia)}</option>)}
+      </select>
+      <ul className="flex flex-col gap-3">
+        {dia.tradiciones.map(f => <FilaBarra key={f.nombre} etiqueta={f.nombre} valor={f.sesiones} max={max} />)}
+      </ul>
+    </div>
+  )
+}
+
 export default function TabAudiencia({ refresco }: { refresco: number }) {
   const kpis = useCarga(cargarKpisSesiones, refresco)
   const diarias = useCarga(cargarSesionesDiarias, refresco)
@@ -52,6 +78,7 @@ export default function TabAudiencia({ refresco }: { refresco: number }) {
   const flujo = useCarga(cargarFlujoPaginas, refresco)
   const retencion = useCarga(cargarRetencionSesiones, refresco)
   const perfil = useCarga(cargarPerfilVisitantes, refresco)
+  const vistas = useCarga(cargarVistasPagina, refresco)
 
   const aviso = kpis.datos ? avisoDeMuestra(kpis.datos.treintadias) : null
 
@@ -110,6 +137,12 @@ export default function TabAudiencia({ refresco }: { refresco: number }) {
                 </ul>
               )
             }}
+          </Datos>
+        </Tarjeta>
+
+        <Tarjeta titulo="Tradiciones consultadas cada día" ayuda="Cuántas visitas abrieron cada herramienta ese día, sin nombres ni consultas. Últimos 30 días." className="md:col-span-2">
+          <Datos carga={vistas} esVacio={v => v.length === 0} vacio="Aún no hay páginas vistas registradas.">
+            {filas => <ConsultasDelDia vistas={filas} />}
           </Datos>
         </Tarjeta>
 

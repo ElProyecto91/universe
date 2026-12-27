@@ -282,6 +282,19 @@ export async function cargarPerfilVisitantes(): Promise<Record<DimensionPerfil, 
   return salida
 }
 
+/** Páginas abiertas en los últimos 30 días: solo ruta, visita y momento (ni cuenta ni contenido). */
+export async function cargarVistasPagina(): Promise<{ ruta: string; sesion: string; fecha: string }[]> {
+  const filas: { ruta: string; sesion: string; fecha: string }[] = []
+  // Supabase devuelve como mucho 1000 filas por petición: se pide por páginas, con un tope
+  for (let inicio = 0; inicio < 20_000; inicio += 1000) {
+    const lote = filasDe(await supabase.from('v_eventos_30d').select('ruta, session_id, created_at')
+      .eq('evento', 'pagina_vista').order('created_at', { ascending: false }).order('session_id').range(inicio, inicio + 999))
+    filas.push(...lote.map(f => ({ ruta: String(f.ruta ?? ''), sesion: String(f.session_id), fecha: String(f.created_at) })))
+    if (lote.length < 1000) break
+  }
+  return filas
+}
+
 export interface AccionMedida { evento: string; detalle: string; veces: number; sesiones: number }
 
 export async function cargarAcciones(): Promise<AccionMedida[]> {
