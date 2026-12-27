@@ -68,6 +68,7 @@ type TipoEvento =
   | 'lista_espera'
   | 'push_activado'
   | 'lilith_calculada'
+  | 'agrupar_regiones'
 
 interface RegistrarEventoParams {
   evento?: TipoEvento

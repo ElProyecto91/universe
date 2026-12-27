@@ -28,6 +28,7 @@ const ACCIONES: Record<string, string> = {
   'push_activado|': 'Activó el recordatorio diario',
   'lilith_calculada|con_hora': 'Calculó su Lilith con hora de nacimiento',
   'lilith_calculada|sin_hora': 'Calculó su Lilith sin hora de nacimiento',
+  'agrupar_regiones|': 'Pulsó «Regiones» en Explorar Tradiciones',
 }
 
 /** Frase para una acción medida. Si no se conoce, enseña el código tal cual para que nada quede oculto. */
