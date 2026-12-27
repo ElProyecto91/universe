@@ -481,5 +481,491 @@
   "para": "desconjuracion",
   "texto": "Así como he comido Ha bebido Ha ido al Mar Ha traído sal Ha ido al monte Ha traído leña Así crezca Y permanezca Rezar el Credo Quitar el Sol Padre, Hijo y Espíritu Santo. Como el Mar no está sin agua El monte sin leña Rosa Divina Quita ese mal de aquí En nombre del Padre del Hijo y del Espíritu Santo, Amén.",
   "despues": "un-credo"
+ },
+ {
+  "id": "asturias-1",
+  "region": "asturias",
+  "grupo": "tiempo",
+  "fuente": "llano",
+  "para": "nube",
+  "texto": "Detente, nube y nublado\nque Dios puede más que el diablo.\nDetente, nube,\nDetente, tú;\nque Dios puede\nmás que tú."
+ },
+ {
+  "id": "asturias-2",
+  "region": "asturias",
+  "grupo": "tiempo",
+  "fuente": "llano",
+  "para": "tormenta",
+  "texto": "Santa Bárbara bendita,\nque en los cielos está escrita\ncon papel y agua bendita,\ny en el ara de la cruz\npaternoste, amén Jesus."
+ },
+ {
+  "id": "asturias-3",
+  "region": "asturias",
+  "grupo": "tiempo",
+  "fuente": "llano",
+  "para": "rayos",
+  "texto": "San Bartolomé se levantó\ny con Jesucristo encontró:\n—¿A donde vas, Bartolomé?\n—Yo, Señor, con Vos iré.\n—Pues te voy a dar un don\nque nunca dí a varón:\nDonde fueres nombrado,\nno caigan rayos ni centellas,\nni mujer muera de parto,\nni criatura de espanto."
+ },
+ {
+  "id": "asturias-4",
+  "region": "asturias",
+  "grupo": "tiempo",
+  "fuente": "llano",
+  "para": "lluvia",
+  "texto": "Abocana, Santa Clara,\nmientras voy a la cabaña\npor un cestiquín de lana\npara tí y para mí,\npara Dios que viene ahí."
+ },
+ {
+  "id": "asturias-5",
+  "region": "asturias",
+  "grupo": "tiempo",
+  "fuente": "llano",
+  "para": "niebla",
+  "texto": "Escampa, borrina, escampa,\ndebajo p’arriba\npor toda la Vallina,\nque ahí viene San Juan\ncon el caballo ruán\nla perrina falduda\ny la Virgen que le ayuda."
+ },
+ {
+  "id": "asturias-6",
+  "region": "asturias",
+  "grupo": "tiempo",
+  "fuente": "llano",
+  "para": "niebla",
+  "texto": "Escampla, nublina,\nde vatche en vatchina,\nregueiros abaxu\ncanales arriba,\nque ahí vien Xuan blancu\njurando y votando\nque te ha de comer,\ncon sua mucher barbuda\ny sua perra tchanuda."
+ },
+ {
+  "id": "asturias-7",
+  "region": "asturias",
+  "grupo": "mal-de-ojo",
+  "fuente": "llano",
+  "para": "ojo-infancia",
+  "texto": "Dos ojos te vieron\ny un corazón malo,\nDios te bendiga\ny el Espíritu Santo."
+ },
+ {
+  "id": "asturias-8",
+  "region": "asturias",
+  "grupo": "mal-de-ojo",
+  "fuente": "llano",
+  "para": "ojo-ganado",
+  "texto": "Dios que te crió\ny Dios que te guardó,\nsalte los ojos\na quien te enolló."
+ },
+ {
+  "id": "asturias-9",
+  "region": "asturias",
+  "grupo": "mal-de-ojo",
+  "fuente": "llano",
+  "para": "ojo-ganado",
+  "texto": "En nombre de Dios\ny de Nuestra Señora:\ndos te enollaron\ny un corazón malo.\nEl señor San Pedro\nSan Pablo y San Andrés,\nson hermanos todos tres,\nJesucristo los crió\ny a ti de desenolló."
+ },
+ {
+  "id": "asturias-10",
+  "region": "asturias",
+  "grupo": "pomo",
+  "fuente": "llano",
+  "para": "paletilla",
+  "texto": "Aracas caídas,\nespinillas e paletillas,\nvolvédevos a veso lugar\ncomo se volven\nas olas del mar."
+ },
+ {
+  "id": "asturias-11",
+  "region": "asturias",
+  "grupo": "ojos",
+  "fuente": "llano",
+  "para": "orzuelo",
+  "texto": "Afuxi, afuxi, arzolín\nque te quema la casa,\nel hórreo y el molín."
+ },
+ {
+  "id": "asturias-12",
+  "region": "asturias",
+  "grupo": "ojos",
+  "fuente": "llano",
+  "para": "orzuelo",
+  "texto": "Orizolo, orizolo\nquéimuche a casa\ny déxame el ollo."
+ },
+ {
+  "id": "asturias-13",
+  "region": "asturias",
+  "grupo": "ojos",
+  "fuente": "llano",
+  "para": "orzuelo",
+  "texto": "Mala paya,\nmala raya,\nmal arzolin\nte caya."
+ },
+ {
+  "id": "asturias-14",
+  "region": "asturias",
+  "grupo": "ojos",
+  "fuente": "llano",
+  "para": "orzuelo",
+  "texto": "Arzolin, arzolin\ndel ojo derecho,\nmírame bien\nque a ti te lo echo."
+ },
+ {
+  "id": "asturias-15",
+  "region": "asturias",
+  "grupo": "ojos",
+  "fuente": "llano",
+  "para": "mota",
+  "texto": "Corre, argueiru\ncorre, argueiru,\ncomo el agua\nen el regueiru,\nque viene Santa Lucía\nella me lo sacaría\ncon súa man lavadía."
+ },
+ {
+  "id": "asturias-16",
+  "region": "asturias",
+  "grupo": "carne",
+  "fuente": "llano",
+  "para": "dislocacion",
+  "texto": "Sana tú, de tu desnogadura,\ncomo sané yo de mi ximielgadura."
+ },
+ {
+  "id": "asturias-17",
+  "region": "asturias",
+  "grupo": "carne",
+  "fuente": "llano",
+  "para": "dislocacion",
+  "texto": "Baiteiro te pongo\nque no seas desfilado\nno seas mancado,\neste baiteiro está bendito\npor la gracia de Dios\ny de Jesucristo.",
+  "despues": "nueve-dias"
+ },
+ {
+  "id": "asturias-18",
+  "region": "asturias",
+  "grupo": "carne",
+  "fuente": "llano",
+  "para": "dislocacion",
+  "texto": "Estas piedras y estos huesos\nvuélvanse a su lugar,\ncomo el agua de esta fuente prial\ncorre pal mar.",
+  "despues": "nueve-dias"
+ },
+ {
+  "id": "galicia-1",
+  "region": "galicia",
+  "grupo": "pomo",
+  "fuente": "rodriguez",
+  "para": "paletilla",
+  "texto": "Paletilla y espinilla, tente fuerte, como Jesucristo se tuvo en la Cruz, con el poder de Dios y de la Virgen María.",
+  "despues": "tres-pa-ave"
+ },
+ {
+  "id": "galicia-2",
+  "region": "galicia",
+  "grupo": "pomo",
+  "fuente": "rodriguez",
+  "para": "paletilla",
+  "texto": "Un cura de la sacristía sale y a decir misa va, y un hombre le va a ayudar. Así como estas cousas son verdad, paletilla y espinilla, tripas e cualleiro (de fulano de tal) se volvan o seu lugar. Con el poder de Dios y de la Virgen María.",
+  "despues": "tres-pa-ave"
+ },
+ {
+  "id": "galicia-3",
+  "region": "galicia",
+  "grupo": "piel",
+  "fuente": "rodriguez",
+  "para": "mal-bravo",
+  "texto": "Estando Pedro, Pablo y Andrés\nAl pie de una fuente fría todos tres,\nLlegó el Señor y les preguntó:\n—¿Qué hacéis, Pedro, Pablo y Andrés?\nLe contestaron: —Estamos cogiendo yerbas\nPara curarnos de varias enfermedades.\nY les dijo el Señor:\n—Pues hacedles tres cruces con el dedo meñique\nY sanaréis, diciendo al mismo tiempo:\nSi eres negra, Dios te fenda;\nSi eres blanca, Dios te parta;\nSi eres rubia, Dios te suma,\nComa a sal na auga fría,\nPol-o poder de Dios e da Virxe María.",
+  "despues": "pa-ave"
+ },
+ {
+  "id": "galicia-4",
+  "region": "galicia",
+  "grupo": "piel",
+  "fuente": "rodriguez",
+  "para": "bicho",
+  "texto": "S’ eres d’ araña, vaite á paraña;\nS’ eres de sapo vaite arrastro;\nS’ eres de cobra, vaite á groba;\nS’ eres de salamanca,\nVaite á barranca,\nPol-o poder de Dios e da Virxe María.",
+  "despues": "pa-ave"
+ },
+ {
+  "id": "galicia-5",
+  "region": "galicia",
+  "grupo": "piel",
+  "fuente": "rodriguez",
+  "para": "bicho",
+  "texto": "Atizo cuchizo,\n¿Qué ves aquí á buscar?\nCon un tizón de xesta\nTe teño de cruzar\nCon cinza da lareira\nE polvo do ullar.",
+  "despues": "pa-ave"
+ },
+ {
+  "id": "galicia-6",
+  "region": "galicia",
+  "grupo": "piel",
+  "fuente": "rodriguez",
+  "para": "ulcera-ninos",
+  "texto": "Sal de salgar - ortiga de ortigal,\nMárchate, úlcera, - pro teu lugar,\nQue nin crezas - nin avivezas,\nNin fagas cousa - que mal parezas.\nPol-o poder de Dios e da Virxe María.",
+  "despues": "nueve-pa-ave"
+ },
+ {
+  "id": "galicia-7",
+  "region": "galicia",
+  "grupo": "ojos",
+  "fuente": "rodriguez",
+  "para": "velidas",
+  "texto": "Desfeita, que fuche feita\nEn auga, en lume, en sal da mar,\nEn auga de fonte termal;\nNin crezas, nin avivezas\nNin fagas cousa que mal parezas\nNo corpo de (fulano de tal).",
+  "despues": "pa-ave"
+ },
+ {
+  "id": "galicia-8",
+  "region": "galicia",
+  "grupo": "ojos",
+  "fuente": "rodriguez",
+  "para": "orzuelo",
+  "texto": "Quéimate, torizó,\nCon tres pallas e un nó.",
+  "despues": "tres-veces"
+ },
+ {
+  "id": "galicia-9",
+  "region": "galicia",
+  "grupo": "dolores",
+  "fuente": "rodriguez",
+  "para": "terciana",
+  "texto": "A visitarte vengo, marrubio,\nEntre la luna y el sol,\nQue me quites la terciana\nY me vuelvas el color.",
+  "despues": "tres-pa-ave"
+ },
+ {
+  "id": "portugal-1",
+  "region": "portugal",
+  "grupo": "pomo",
+  "fuente": "rodriguez",
+  "para": "paletilla",
+  "texto": "Na casa em que Deus naceu\nTodo o mundo resplandeceu;\nNa hora em que Deus foi nado\nTodo o mundo foi allumiado:\nSeja en nome do Senhor\nEsse teu mal curado,\nEspinhela caida, ventre derrubado,\nEu te orgo é curo, en nome do Padre, Fillo e Espíritu Santo.\nFuxa ó teu mal para aquelle canto,\nEm louvor dos apóstoles benaventurados,\nSantos martens e doutores,\nVirgens, patriarcas, confesores,\nAnjos, Arcanjos, serafís e robís,\nAmen. Jazuz, María, José,\nFicate a espinhella en pé\nSanta Ana, Santa María.\nPas teco, aleluya. Amen."
+ },
+ {
+  "id": "portugal-2",
+  "region": "portugal",
+  "grupo": "tiempo",
+  "fuente": "vasconcellos",
+  "para": "tormenta",
+  "texto": "Santa Barbara bemdita,\nQue no céo estaes escrita,\nE na terra assinalada.\nCom papel e agua benta,\nLivrai-nos senhor d’esta tormenta."
+ },
+ {
+  "id": "portugal-3",
+  "region": "portugal",
+  "grupo": "tiempo",
+  "fuente": "vasconcellos",
+  "para": "tormenta",
+  "texto": "San Jirolimo s’alevantô,\nSês sapatinhos calçô,\nSuas benditas mãos lavô,\nEncontrô Jasu-Christo,\nE o senhor lhe précurô:\n—Onde vaes, Jirolimo?\n—Eu senhor comvosco vô.\n—Pois volta a trás,\nVae espalhar esta trovoada,\nEspalha-a lá p’ra bem longe,\nOnde não haja êra nem bêra,\nNem raminho de figuêra,\nNem pedra de sal,\nNem mulher com meninos,\nNem vacca com bezerrinhos,\nNem coisa a que faça mal."
+ },
+ {
+  "id": "portugal-4",
+  "region": "portugal",
+  "grupo": "tiempo",
+  "fuente": "vasconcellos",
+  "para": "remolino",
+  "texto": "Bolborinho do peccado,\nVae-te com Santiago;\nBolborinho do Demonho,\nVae-te com Sant’Antonho."
+ },
+ {
+  "id": "portugal-5",
+  "region": "portugal",
+  "grupo": "cotidiano",
+  "fuente": "vasconcellos",
+  "para": "perdido",
+  "texto": "Santo Antonio se alevantou,\nSe vestiu e se calçou,\nAs suas sagradas mãos lavou,\nNo seu cajadinho pegou,\nEncontrou Nossa Senhora,\nQue lhe perguntou:\n—Antonio, tu onde vás.\n—Senhora, eu vou p’ró céo.\n—Tu comigo não irás;\nNa terra ficarás\nTodas as cousas que se perdem\nTudo, tudo, empararás\nNa honra de Santo Antonio."
+ },
+ {
+  "id": "portugal-6",
+  "region": "portugal",
+  "grupo": "cotidiano",
+  "fuente": "vasconcellos",
+  "para": "diente",
+  "texto": "Moirão, moirão,\nPéga lá o mê dente pôdre,\nDá cá o mê são."
+ },
+ {
+  "id": "chile-1",
+  "region": "chile",
+  "grupo": "pomo",
+  "fuente": "laval",
+  "para": "madre",
+  "texto": "Sant’ Ana parió a María,\nSant’ Isabel a San Juan:\nPadrejon, a tu lugar."
+ },
+ {
+  "id": "chile-2",
+  "region": "chile",
+  "grupo": "pomo",
+  "fuente": "laval",
+  "para": "madre",
+  "texto": "Sant’ Ana parió a María,\nSant’ Isabel a San Juan,\ni si esto fuese verdad,\nbaja, madre, a tu lugar."
+ },
+ {
+  "id": "chile-3",
+  "region": "chile",
+  "grupo": "pomo",
+  "fuente": "laval",
+  "para": "madre",
+  "texto": "Sant’ Ana parió a María,\nMaría parió a Jesus,\nSant’ Isabel a San Juan;\nasí como esto es verdad,\nmadre de N. N.\nvolvéte a tu lugar.",
+  "nota": "nombre"
+ },
+ {
+  "id": "chile-4",
+  "region": "chile",
+  "grupo": "ojos",
+  "fuente": "laval",
+  "para": "mota",
+  "texto": "Santa Maria, Santa Maria,\nsácame esta porqueria."
+ },
+ {
+  "id": "chile-5",
+  "region": "chile",
+  "grupo": "ojos",
+  "fuente": "laval",
+  "para": "mota",
+  "texto": "Maria, Maria,\nsácame esta porqueria.\n—José, José,\nque ya te la saqué."
+ },
+ {
+  "id": "chile-6",
+  "region": "chile",
+  "grupo": "piel",
+  "fuente": "laval",
+  "para": "lobanillo",
+  "texto": "Buenos dias, lobanillo,\n¿cómo está ¿cómo le va?\n¿qué hace aquí que no se va?",
+  "despues": "tres-veces-tres-dias"
+ },
+ {
+  "id": "chile-7",
+  "region": "chile",
+  "grupo": "piel",
+  "fuente": "laval",
+  "para": "lobanillo",
+  "texto": "Santo, santo, santo,\nlobanillos al campo."
+ },
+ {
+  "id": "chile-8",
+  "region": "chile",
+  "grupo": "dolores",
+  "fuente": "laval",
+  "para": "golpe",
+  "texto": "Sana, sana,\npotito e rana,\nsi no sanais hoi,\nsanarís mañana."
+ },
+ {
+  "id": "chile-9",
+  "region": "chile",
+  "grupo": "dolores",
+  "fuente": "laval",
+  "para": "muelas",
+  "texto": "Estaba Santa Polonia\nen la puerta de su casa;\nla Vírjen pasó i le dijo:\n—¿Qué haces, Polonia de mi alma?\n—Aquí estoi, señora mia,\nno duermo, sino que velo,\nque de un dolor de muelas\ndormir no puedo.\nLa Vírjen le dijo: —Agárrate\nde este niño reluciente\nque tengo en mi vientre,\ni jamas te doldrán\nni muelas ni dientes."
+ },
+ {
+  "id": "chile-10",
+  "region": "chile",
+  "grupo": "bendicion",
+  "fuente": "laval",
+  "para": "proteccion",
+  "texto": "Jesucristo crucificado\npóngase delante de mí;\nenemigos i contrarios\nque están injuriando a mí,\namansen su corazon\ni vuélvanse a mi.\nLa mano de mi señor San Blas,\nadelante i atras;\nla mano de mi señor San Pedro,\nadelante i al medio;\nla mano de la Virjen Maria,\nde noche i de dia.\nBravo vienes como leon,\nmanso encontrarás mi corazon,\ncomo Jesucristo murió en su pasion.\nSi tienes ojos, no me veas;\nsi tienes manos, no me ofendas.\nYo N. N. sea envuelto\n’n el manto en que envuelto fué\nNuestro Señor Jesucristo,\nen donde quiera qu’esté.",
+  "nota": "nombre"
+ },
+ {
+  "id": "chile-11",
+  "region": "chile",
+  "grupo": "mal-de-ojo",
+  "fuente": "laval",
+  "para": "ojo-infancia",
+  "texto": "Anjel mio San Gabriel,\npríncipe de los Anjeles,\nde la Iglesia rei,\ndueño de las Jerarquias,\nluz mía,\nampararle noche i dia.\nDios conmigo, Dios con El,\nDios adelante i yo detras de El.\nSalga el mal i éntre el bien,\ncomo la Virjen entró\na la casa santa de Jerusalen."
+ },
+ {
+  "id": "chile-12",
+  "region": "chile",
+  "grupo": "casa",
+  "fuente": "laval",
+  "para": "casa",
+  "texto": "San Cipriano brujo,\ndel monte Tabor,\nguárdame mi casa\ni su alrededor,\nlíbrame del brujo\ni del malhechor."
+ },
+ {
+  "id": "chile-13",
+  "region": "chile",
+  "grupo": "malhecho",
+  "fuente": "laval",
+  "para": "brujos",
+  "texto": "Hoi lúnes, mañana mártes,\nla Vírjen Santísima\nque te quite ese arte."
+ },
+ {
+  "id": "chile-14",
+  "region": "chile",
+  "grupo": "malhecho",
+  "fuente": "laval",
+  "para": "brujos",
+  "texto": "Romero bendito\nde Dios consagrado,\nque éntre lo bueno\ni salga lo malo."
+ },
+ {
+  "id": "chile-15",
+  "region": "chile",
+  "grupo": "animales",
+  "fuente": "laval",
+  "para": "animal-bravo",
+  "texto": "Bravo vienes como leon\nmanso llegarás a mi corazon,\ncomo Jesucristo llegó a la cruz.\nDios conmigo, yo con El,\nadelante mi Jesus i yo detras de El."
+ },
+ {
+  "id": "chile-16",
+  "region": "chile",
+  "grupo": "animales",
+  "fuente": "laval",
+  "para": "animal-bravo",
+  "texto": "Animal soberbio,\n¿qué me vas a hacer a mí?\n¿lo que le hiciste a Nuestra Madre\ncuando pasó por aquí?"
+ },
+ {
+  "id": "chile-17",
+  "region": "chile",
+  "grupo": "animales",
+  "fuente": "laval",
+  "para": "animal-bravo",
+  "texto": "Santa Ana parió a María,\nSanta Isabel a San Juan:\ncon estas cuatro palabras\nlos perros han de callar."
+ },
+ {
+  "id": "chile-18",
+  "region": "chile",
+  "grupo": "animales",
+  "fuente": "laval",
+  "para": "animal-enfermo",
+  "texto": "Yo te curo i Dios te sane."
+ },
+ {
+  "id": "chile-19",
+  "region": "chile",
+  "grupo": "cotidiano",
+  "fuente": "laval",
+  "para": "diente",
+  "texto": "Ratoncito\ntoma este dientecito\ni dáme otro más bonito."
+ },
+ {
+  "id": "escocia-1",
+  "region": "escocia",
+  "grupo": "bendicion",
+  "fuente": "carmichael",
+  "para": "proteccion",
+  "texto": "As Thou art the Shepherd over the flock\nTend Thou us to the cot and the fold,\nSain us beneath Thine own glorious mantle,\nThou Shield of protection, guard us for ever.\n\nBe Thou a hard triumphant glave\nTo shield us securely from wicked hell,\nFrom the fiends and from the stieve snell gullies,\nAnd from the lurid smoke of the abyss.\n\nMy soul is in the trustance of the High King,\nMichael the powerful is in charge of my soul."
+ },
+ {
+  "id": "escocia-2",
+  "region": "escocia",
+  "grupo": "bendicion",
+  "fuente": "carmichael",
+  "para": "guia",
+  "texto": "God guide me with Thy wisdom,\nGod chastise me with Thy justice,\nGod help me with Thy mercy,\nGod protect me with Thy strength.\n\nGod fill me with Thy fulness,\nGod shield me with Thy shade,\nGod fill me with Thy grace,\nFor the sake of Thine Anointed Son.\n\nJesu Christ of the seed of David,\nVisiting One of the Temple,\nSacrificial Lamb of the Garden,\nWho died for me."
+ },
+ {
+  "id": "escocia-3",
+  "region": "escocia",
+  "grupo": "casa",
+  "fuente": "carmichael",
+  "para": "noche",
+  "texto": "I lie down to-night\nWith fair Mary and with her Son,\nWith pure-white Michael,\nAnd with Bride beneath her corslet.\n\nI lie down with God,\nAnd God will lie down with me,\nI will not lie down with Satan,\nNor shall Satan lie down with me.\n\nO God of the poor,\nHelp me this night,\nOmit me not entirely\nFrom Thy treasure-house.\n\nFor the many wounds\nThat I inflicted on Thee,\nI cannot this night\nEnumerate them.\n\nThou King of the blood of truth,\nDo not forget me in Thy dwelling-place,\nDo not exact from me for my transgressions,\nDo not omit me in Thine ingathering.\nIn Thine ingathering."
+ },
+ {
+  "id": "escocia-4",
+  "region": "escocia",
+  "grupo": "casa",
+  "fuente": "carmichael",
+  "para": "noche",
+  "texto": "I am lying down to-night as beseems\nIn the fellowship of Christ, Son of the Virgin golden,\nIn the fellowship of the gracious Father of glory,\nIn the fellowship of the Spirit of powerful aid.\n\nI am lying down to-night with God,\nAnd God to-night will lie down with me,\nI will not lie down to-night with sin, nor shall\nSin nor sin’s shadow lie down with me.\n\nI am lying down to-night with the Holy Spirit,\nAnd the Holy Spirit this night will lie down with me,\nI will lie down this night with the Three of my love,\nAnd the Three of my love will lie down with me."
+ },
+ {
+  "id": "escocia-5",
+  "region": "escocia",
+  "grupo": "casa",
+  "fuente": "carmichael",
+  "para": "casa",
+  "texto": "God shield the house, the fire, the kine,\nEvery one who dwells herein to-night.\nShield myself and my beloved group,\nPreserve us from handling and from harm,\nPreserve us from foes this night,\nFor the sake of the Son of the Mary Mother,\nIn this place, and in every place wherein they dwell to-night,\nOn this night and on every night,\nThis night and every night."
+ },
+ {
+  "id": "escocia-6",
+  "region": "escocia",
+  "grupo": "casa",
+  "fuente": "carmichael",
+  "para": "casa",
+  "texto": "God, bless the world and all that is therein.\nGod, bless my spouse and my children,\nGod, bless the eye that is in my head,\nAnd bless, O God, the handling of my hand,\nWhat time I rise in the morning early,\nWhat time I lie down late in bed,\nBless my rising in the morning early,\nAnd my lying down late in bed.\n\nGod, protect the house, and the household,\nGod, consecrate the children of the motherhood,\nGod, encompass the flocks and the young,\nBe Thou after them and tending them,\nWhat time the flocks ascend hill and wold,\nWhat time I lie down to sleep,\nWhat time the flocks ascend hill and wold,\nWhat time I lie down in peace to sleep."
+ },
+ {
+  "id": "escocia-7",
+  "region": "escocia",
+  "grupo": "casa",
+  "fuente": "carmichael",
+  "para": "casa",
+  "texto": "God bless the house,\nFrom site to stay,\nFrom beam to wall,\nFrom end to end,\nFrom ridge to basement,\nFrom balk to roof-tree,\nFrom found to summit,\nFound and summit."
  }
 ]

@@ -41,7 +41,7 @@ const planos = grupos.flatMap(g => g.tradiciones.map(x => x.id))
 const propias = grupos.flatMap(g => g.tradiciones.filter(x => !x.aporta).map(x => x.id))
 ok(propias.length === new Set(ids).size && new Set(propias).size === propias.length, 'Ni pierde ni repite tarjetas en su región')
 const extra = grupos.flatMap(g => g.tradiciones.filter(x => x.aporta).map(x => x.id))
-ok(extra.length === planos.length - propias.length && extra.sort().join() === 'mitologias,pagan', 'Solo se repiten las declaradas como secundarias', extra.join(', '))
+ok(extra.length === planos.length - propias.length && extra.sort().join() === 'mitologias,pagan,rezados-canarios', 'Solo se repiten las declaradas como secundarias', extra.join(', '))
 ok(grupos.find(g => g.nombre === 'África').tradiciones.map(x => x.id).join() === 'ifa,mitologias,pagan', 'En África va primero la propia y después las del contenido egipcio')
 ok(grupos.every(g => g.tradiciones.every(x => new Set(g.tradiciones.map(y => y.id)).size === g.tradiciones.length)), 'Ninguna sale dos veces en la misma región')
 

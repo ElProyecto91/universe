@@ -16,7 +16,7 @@ export const REGIONES = [
   { id: 'oriente', nombre: 'Oriente Próximo', nota: 'La astrología nace en Mesopotamia y toma su forma actual en el Egipto de época griega.' },
   { id: 'africa', nombre: 'África', nota: 'La tradición yoruba y el contenido egipcio de otras herramientas.' },
   { id: 'asia', nombre: 'Asia', nota: 'Tradiciones de China, Japón, India y Tíbet.' },
-  { id: 'america', nombre: 'América', nota: 'El calendario maya y prácticas modernas nacidas en Estados Unidos, como la numerología actual.' },
+  { id: 'america', nombre: 'América', nota: 'El calendario maya, rezados de Chile y prácticas modernas nacidas en Estados Unidos.' },
   { id: 'varias', nombre: 'De varias regiones', nota: 'Reúnen o comparan tradiciones de distintos lugares.' },
   { id: 'sin-region', nombre: 'Sin una región concreta', nota: 'Herramientas propias, de autoconocimiento o del cielo, que no pertenecen a un lugar.' },
 ] as const

@@ -16,7 +16,7 @@ El rótulo «Origen: …» que enseña cada tarjeta está en `src/lib/regiones-o
 | `ogham` | Alfabeto irlandés, inscripciones desde hacia el siglo IV; la lectura adivinatoria es del siglo XX. | Certeza | [Ogham](https://en.wikipedia.org/wiki/Ogham) |
 | `horoscopo-celtico` | Calendario de árboles creado por Robert Graves en «La diosa blanca» (1948); no es un calendario celta antiguo. | Certeza | [The White Goddess](https://en.wikipedia.org/wiki/The_White_Goddess) |
 | `rueda` `rituales` | Rueda de ocho fiestas reunida en la Gran Bretaña de los años cincuenta a partir de fiestas celtas y germánicas. | Certeza | [Wheel of the Year](https://www.worldhistory.org/Wheel_of_the_Year) |
-| `rezados-canarios` | Religiosidad popular de tradición católica ibérica, recogida en Canarias (geográficamente frente a África). | Probable | — |
+| `rezados-canarios` | Religiosidad popular de tradición cristiana de Europa occidental: Canarias (geográficamente frente a África), Asturias, Galicia, Portugal y Escocia; aparece además en América por los textos recogidos en Chile. | Probable | — |
 | `pendulo` | Radiestesia con péndulo, nombrada y difundida en la Francia de los años veinte; la varilla de zahorí es anterior. | Probable | [Radiesthesia](https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/radiesthesia) |
 | `scrying` | La contemplación de esferas está documentada en el Imperio romano y en la Inglaterra de John Dee; mirar superficies reflectantes existe en muchos lugares. | Probable | [Crystal ball](https://www.mentalfloss.com/article/88062/brief-history-crystal-ball) |
 | `geometria-sagrada` | Sobre todo geometría griega (sólidos platónicos, Euclides); la flor de la vida aparece ya en Nínive. | Probable | — |
