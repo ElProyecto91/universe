@@ -1,19 +1,40 @@
 // src/lib/rezados.ts
 // ============================================================
-// Semitua — Rezados canarios
-// Rezados y santiguados de la tradición oral de Canarias, agrupados por lo que se pedía con ellos. Solo están las palabras del rezado:
-// las «curas» y remedios que las fuentes describen junto a ellas NO se publican (alguno es peligroso). Es patrimonio y fe popular, NO medicina.
-// Los textos viven en rezados-textos.json a propósito: no se traducen (se rezan en su español) y así el extractor de traducciones no los toca.
-// La pantalla no muestra la isla ni la fuente de cada rezado. La procedencia queda anotada en el campo `fuente` de cada uno:
-//   cancionero → J. M.ª Godoy Pérez, «Curandería y cancionero lanzaroteños» (1986), vía historiadeharia.com/TRADICION/Rezados
-//   haria      → historiadeharia.com/TRADICION/Rezados (Ó. Torres Perdomo y J. Perdomo Ramírez)
-//   casariego  → C. P. Casariego Ramírez y C. Rodríguez Martín, «Visión sinóptica de la actual medicina popular canaria» (1998)
+// Semitua — Rezados y ensalmos de tradición oral
+// Rezados, santiguados y ensalmos de Canarias, Asturias, Galicia, Portugal, Chile y Escocia, agrupados por región y por lo que se pedía con ellos.
+// Solo están las palabras: las «curas» y remedios que las fuentes describen junto a ellas NO se publican (alguno es peligroso).
+// Es patrimonio y fe popular, NO medicina.
+// Los textos viven en rezados-textos.json a propósito: no se traducen (se rezan en su lengua) y así el extractor de traducciones no los toca.
+// La pantalla no muestra la fuente de cada rezado. La procedencia queda anotada en el campo `fuente` de cada uno:
+//   cancionero   → J. M.ª Godoy Pérez, «Curandería y cancionero lanzaroteños» (1986), vía historiadeharia.com/TRADICION/Rezados
+//   haria        → historiadeharia.com/TRADICION/Rezados (Ó. Torres Perdomo y J. Perdomo Ramírez)
+//   casariego    → C. P. Casariego Ramírez y C. Rodríguez Martín, «Visión sinóptica de la actual medicina popular canaria» (1998)
+//   llano        → A. de Llano Roza de Ampudia, «Del folklore asturiano» (1922)
+//   rodriguez    → X. Rodríguez López, «Supersticiones de Galicia y preocupaciones vulgares» (1910)
+//   vasconcellos → J. Leite de Vasconcellos (dir.), «Annuario para o estudo das tradições populares portuguezas» (1882)
+//   laval        → R. A. Laval, «Oraciones, ensalmos i conjuros del pueblo chileno» (1910)
+//   carmichael   → A. Carmichael, «Carmina Gadelica», vol. I (1900), versión inglesa del propio recopilador
+// Las cinco últimas obras son de dominio público (sus autores murieron antes de 1945) y se cotejaron con las páginas escaneadas
+// en archive.org. No añadas textos de antologías modernas: pueden tener derechos.
 // Sin IA y sin red. Módulo puro (sin React): lo prueba Node y lo lee scripts/prerender-seo.mjs.
 // ============================================================
 
 import datos from './rezados-textos.json'
 
 export const RUTA_REZADOS = '/rezados-canarios'
+
+/** `lengua` es la de los textos (atributo lang); la nota se muestra bajo el selector */
+export const REGIONES = [
+  { id: 'canarias', nombre: 'Canarias', lengua: 'es', nota: 'Recogidos en Lanzarote y Tenerife.' },
+  { id: 'asturias', nombre: 'Asturias', lengua: 'es', nota: 'En castellano y asturiano, publicados en 1922.' },
+  { id: 'galicia', nombre: 'Galicia', lengua: 'es', nota: 'En castellano y gallego, publicados en 1910.' },
+  { id: 'portugal', nombre: 'Portugal', lengua: 'pt', nota: 'En portugués antiguo, publicados entre 1882 y 1910.' },
+  { id: 'chile', nombre: 'Chile', lengua: 'es', nota: 'Publicados en 1910. Se copian con la ortografía del libro, que escribe «i» en lugar de «y».' },
+  { id: 'escocia', nombre: 'Escocia', lengua: 'en', nota: 'De las Tierras Altas, publicados en 1900. Es la versión inglesa que hizo su recopilador a partir del gaélico.' },
+] as const
+export type RegionId = (typeof REGIONES)[number]['id']
+
+export const regionDe = (r: Rezado): RegionId => r.region ?? 'canarias'
 
 export const GRUPOS = [
   { id: 'malhecho', nombre: 'Contra cualquier malhecho' },
@@ -26,6 +47,11 @@ export const GRUPOS = [
   { id: 'garganta', nombre: 'Para la garganta, los ahogos y las heridas' },
   { id: 'carne', nombre: 'Para la carne abierta y las quebradas' },
   { id: 'bendicion', nombre: 'De protección y bendición' },
+  { id: 'tiempo', nombre: 'Para las tormentas, la lluvia y la niebla' },
+  { id: 'ojos', nombre: 'Para el orzuelo y los males de los ojos' },
+  { id: 'animales', nombre: 'Ante los animales' },
+  { id: 'casa', nombre: 'Para la casa y la noche' },
+  { id: 'cotidiano', nombre: 'Para cosas de cada día' },
 ] as const
 export type GrupoId = (typeof GRUPOS)[number]['id']
 
@@ -61,6 +87,36 @@ export const USOS: Record<string, string> = {
   bendito: 'Santiguado «El Bendito» u oración de San José y María: se rezaba contra cualquier mal.',
   sagrado: 'Oración del Sagrado Corazón de Jesús: se rezaba contra cualquier enfermedad o herida.',
   desconjuracion: 'Desconjuración: se rezaba para quitar un mal, y también el sol de la cabeza.',
+  nube: 'Se rezaba para detener las nubes de tormenta.',
+  tormenta: 'Se rezaba contra las tormentas.',
+  rayos: 'Se rezaba para que no cayeran rayos.',
+  lluvia: 'Se rezaba para que dejara de llover.',
+  niebla: 'Se rezaba para que se disipara la niebla.',
+  remolino: 'Se rezaba para alejar un remolino de viento.',
+  'ojo-infancia': 'Se rezaba contra el mal de ojo en los niños.',
+  'ojo-ganado': 'Se rezaba contra el mal de ojo en las vacas.',
+  paletilla: 'Se rezaba contra la «paletilla caída».',
+  orzuelo: 'Se rezaba para quitar un orzuelo.',
+  mota: 'Se rezaba para sacar una mota del ojo.',
+  velidas: 'Se rezaba contra las úlceras de los ojos.',
+  dislocacion: 'Se rezaba contra las torceduras y dislocaciones.',
+  'mal-bravo': 'Se rezaba contra el «mal bravo».',
+  bicho: 'Se rezaba contra las erupciones de la piel.',
+  'ulcera-ninos': 'Se rezaba contra las úlceras y las lombrices de los niños.',
+  terciana: 'Se rezaba contra las tercianas.',
+  madre: 'Se rezaba contra el cólico y el «mal de madre».',
+  lobanillo: 'Se rezaba para quitar un lobanillo.',
+  golpe: 'Se rezaba a los niños después de un golpe.',
+  diente: 'Se rezaba cuando un niño mudaba un diente.',
+  muelas: 'Se rezaba contra el dolor de muelas.',
+  perdido: 'Se rezaba para encontrar cosas perdidas.',
+  proteccion: 'Se rezaba para pedir amparo.',
+  guia: 'Se rezaba para pedir sabiduría y guía.',
+  noche: 'Se rezaba al acostarse.',
+  casa: 'Se rezaba para bendecir o guardar la casa.',
+  brujos: 'Se rezaba contra los brujos y sus males.',
+  'animal-bravo': 'Se rezaba ante un animal bravo.',
+  'animal-enfermo': 'Se rezaba al atender a un animal enfermo.',
 }
 
 /** Una explicación algo más larga de cada uso: qué era el mal y cómo se usaba. Los detalles de uso salen de las fuentes; nunca remedios */
@@ -95,10 +151,41 @@ export const DETALLES: Record<string, string> = {
   bendito: 'Oración muy larga que nombra muchas dolencias y pide quitarlas todas a la vez.',
   sagrado: 'La propia oración dice al final que es «contra todo género de enfermedad».',
   desconjuracion: '«Desconjurar» era deshacer un mal que se creía echado encima. Sus palabras nombran también el sol, por eso se usaba para la insolación.',
+  nube: 'En Asturias se decía que las campanas, al tocar, lanzaban estas palabras a la nube.',
+  tormenta: 'Oraciones a Santa Bárbara y a otros santos para que la tormenta se alejara.',
+  rayos: 'La oración cuenta el don que recibió San Bartolomé para proteger los lugares donde se le nombrara.',
+  lluvia: 'Una petición corta a Santa Clara para que escampara.',
+  niebla: 'Los pastores le hablaban a la niebla para que se retirara del monte.',
+  remolino: 'En el remolino se veía algo del demonio y se le mandaba marchar con un santo.',
+  'ojo-infancia': 'El mal de ojo es la creencia de que una mirada puede hacer daño. Con los niños, estas palabras pedían que el mal saliera y entrara el bien.',
+  'ojo-ganado': 'Se creía que una mirada podía enfermar al ganado. «Enollar» es echar el mal de ojo.',
+  paletilla: 'La «paletilla» o «espinilla» era un hueso que se creía tener en la boca del estómago y que podía salirse de su sitio. Se le achacaban el cansancio y la falta de apetito.',
+  orzuelo: 'El orzuelo es un bulto pequeño y doloroso del párpado. Estas fórmulas lo mandaban marchar, y alguna se lo pasaba a otra persona.',
+  mota: 'Para cuando entraba en el ojo una brizna o un polvo.',
+  velidas: 'En gallego las llamaban «velidas».',
+  dislocacion: 'Las palabras piden que el pie o la mano, y sus huesos, vuelvan a su lugar.',
+  'mal-bravo': '«Mal bravo» era el nombre que se daba a varias enfermedades graves, como el garrotillo.',
+  bicho: 'Se creía que las causaba el rastro de animales como la araña, el sapo o la culebra.',
+  'ulcera-ninos': 'Las palabras mandan marchar el mal y le piden que no crezca.',
+  terciana: 'Las tercianas eran fiebres que volvían cada tres días. Las palabras se dirigen a una planta, el marrubio.',
+  madre: '«Padrejón» y «mal de madre» eran nombres para dolores de vientre muy distintos entre sí.',
+  lobanillo: 'El lobanillo es un bulto que sale bajo la piel.',
+  golpe: 'La formulilla que se decía para consolar al niño.',
+  diente: 'Se entregaba el diente viejo y se pedía otro nuevo.',
+  muelas: 'La oración cuenta cómo la Virgen consuela a Santa Polonia o Apolonia, a quien se invocaba para los dientes.',
+  perdido: 'Oración a San Antonio, a quien se atribuye hacer aparecer lo que se pierde.',
+  proteccion: 'Piden amparo frente a enemigos, peligros o males sin nombre.',
+  guia: 'Pide sabiduría, ayuda y fuerza para seguir adelante.',
+  noche: 'Oraciones para acostarse acompañado y en paz.',
+  casa: 'Piden amparo para la casa, la familia y los animales que viven en ella.',
+  brujos: 'Se decían cuando se temía a un brujo o se oía un ave de mal agüero.',
+  'animal-bravo': 'Se creía que detenían a perros, toros y otros animales que atacaban.',
+  'animal-enfermo': 'Una frase corta que pone al animal en manos de Dios.',
 }
 
 /** Usos cuyo mal hoy es cosa de médico: además del aviso general, se repite en la ficha */
-export const CON_MEDICO = new Set(['aire-erisipela', 'erisipela', 'sol', 'estomago', 'dano', 'fiebre', 'pasmo', 'lamparon', 'escrofulas', 'agobios', 'heridas'])
+export const CON_MEDICO = new Set(['aire-erisipela', 'erisipela', 'sol', 'estomago', 'dano', 'fiebre', 'pasmo', 'lamparon', 'escrofulas', 'agobios', 'heridas',
+  'paletilla', 'mota', 'velidas', 'dislocacion', 'mal-bravo', 'bicho', 'ulcera-ninos', 'terciana', 'madre', 'lobanillo', 'muelas'])
 export const TEXTO_MEDICO = 'Si hoy te pasa algo así, ve al médico.'
 
 /**
@@ -138,22 +225,30 @@ export const DESPUES: Record<string, string> = {
   'credos-tres-dias': 'Al terminar se rezan tres Credos en tres días.',
   'credo-tres-veces': 'Al terminar se reza el Credo y se repite tres veces.',
   'padrenuestro-tres-dias': 'Al terminar se reza un Padrenuestro; se hace tres veces al día, durante tres días.',
+  'pa-ave': 'Al terminar se reza un Padrenuestro y un Ave María.',
+  'tres-pa-ave': 'Se repite tres veces y se reza un Padrenuestro y un Ave María.',
+  'nueve-pa-ave': 'Se repite nueve veces, con un Padrenuestro y un Ave María.',
+  'nueve-dias': 'Se repite durante nueve días.',
 }
 
 /** Aclaración sobre un rezado concreto */
 export const NOTAS: Record<string, string> = {
   'san-luis-beltran': 'Conocido como rezado de San Luis Beltrán.',
   'carne-dialogo': 'La santiguadora pregunta y el enfermo responde.',
+  nombre: 'Donde dice «N. N.» va el nombre de la persona.',
 }
 
 export interface Rezado {
   id: string
   grupo: GrupoId
-  isla: 'Lanzarote' | 'Tenerife'
+  /** Sin región = Canarias */
+  region?: RegionId
+  /** Solo en los de Canarias */
+  isla?: 'Lanzarote' | 'Tenerife'
   fuente: string
   /** Clave de USOS */
   para: string
-  /** Las palabras del rezado, en su español: no se traducen */
+  /** Las palabras del rezado, en su lengua: no se traducen */
   texto: string
   despues?: string
   nota?: string
@@ -162,26 +257,28 @@ export interface Rezado {
 export const REZADOS = datos as readonly Rezado[]
 
 export const TEXTO_AVISO =
-  'Rezados de la tradición oral de Canarias, tal como se recogieron. Son patrimonio y fe popular, no medicina: ante una enfermedad o un dolor, acude a un profesional sanitario.'
+  'Rezados y ensalmos de la tradición oral, tal como se recogieron. Son patrimonio y fe popular, no medicina: ante una enfermedad o un dolor, acude a un profesional sanitario.'
 
 const quitarTildes = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** Primeras palabras del rezado, para reconocerlo en la lista */
 export function comienzo(r: Rezado, largo = 60): string {
-  if (r.texto.length <= largo) return r.texto
-  const corte = r.texto.slice(0, largo)
+  const texto = r.texto.replace(/\s+/g, ' ')
+  if (texto.length <= largo) return texto
+  const corte = texto.slice(0, largo)
   return `${corte.slice(0, corte.lastIndexOf(' ')).replace(/[,;:.]+$/, '')}…`
 }
 
-/** Busca en las palabras del rezado, en el nombre del grupo y en para qué se rezaba; `textos` busca los dos últimos en el idioma elegido */
+/** Busca en las palabras, la región, el nombre del grupo y para qué se rezaba; `textos` busca los tres últimos en el idioma elegido */
 export function buscar(consulta: string, textos?: (clave: string) => string): Rezado[] {
   const q = quitarTildes(consulta.trim())
   if (!q) return [...REZADOS]
   const tr = textos ?? ((x: string) => x)
   return REZADOS.filter(r => {
     const g = GRUPOS.find(x => x.id === r.grupo)!.nombre
+    const region = REGIONES.find(x => x.id === regionDe(r))!.nombre
     const uso = USOS[r.para]
-    return [r.texto, g, tr(g), uso, tr(uso)].some(c => quitarTildes(c).includes(q))
+    return [r.texto.replace(/\s+/g, ' '), region, tr(region), g, tr(g), uso, tr(uso)].some(c => quitarTildes(c).includes(q))
   })
 }
 

@@ -23,7 +23,7 @@
    "rueda",
    "rituales"
   ],
-  "Canarias": [
+  "España, Portugal y Escocia": [
    "rezados-canarios"
   ],
   "Francia, siglo XX": [
@@ -124,6 +124,9 @@
   ]
  },
  "secundarias": {
+  "america": {
+   "rezados-canarios": "Incluye rezados de Chile"
+  },
   "africa": {
    "mitologias": "Incluye mitología egipcia",
    "pagan": "Incluye la tradición egipcia"
