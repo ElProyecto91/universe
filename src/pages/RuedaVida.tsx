@@ -7,6 +7,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const AREAS_VIDA = [
   { id: 'salud',          icono: '🌿', label: 'Salud y energía' },
@@ -89,22 +90,23 @@ export default function RuedaVida() {
 
       <div className="relative z-10 w-full max-w-sm mx-auto flex flex-col px-5 py-10 gap-5">
 
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button onClick={() => {
             if (fase === 'resultado') setFase('describir')
             else if (fase === 'describir') setFase('elegir')
             else window.location.href = '/tradiciones'
-          }} className="text-purple-300 text-sm">← Volver</button>
+          }} className="text-purple-300 text-sm shrink-0 whitespace-nowrap">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Rueda de la Vida</p>
             <p className="text-purple-300 text-xs">Balance vital</p>
           </div>
-          <span className="text-amber-300 text-xs border border-amber-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-amber-300 text-xs border border-amber-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {/* FASE 1 — Elegir área */}
         {fase === 'elegir' && (
           <div className="flex flex-col gap-5">
+            <FotoTradicion foto="/fotos/rueda-vida.webp" />
             <div className="text-center">
               <p className="text-white font-bold text-lg">¿Qué área de tu vida quieres explorar?</p>
               <p className="text-white/50 text-sm mt-1">Elige el área donde sientes más desequilibrio o donde quieres crecer.</p>

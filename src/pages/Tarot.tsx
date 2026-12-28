@@ -11,6 +11,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import { guardarLectura } from '../hooks/useHistorial'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const ARCANOS_MAYORES = [
   { nombre: 'El Mago', numero: 'I', keywords: 'Voluntad · Poder · Acción' },
@@ -149,6 +150,7 @@ export default function Tarot() {
         {/* ELEGIR TIRADA */}
         {fase === 'elegir' && (
           <>
+            <FotoTradicion foto="/portada/tarot.webp" />
             <div className="text-center">
               <p className="text-purple-300 text-xs tracking-widest uppercase mb-2">Elige tu lectura</p>
               <p className="text-white/60 text-sm">Respira. Centra tu mente. Elige.</p>

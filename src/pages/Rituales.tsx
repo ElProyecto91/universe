@@ -12,7 +12,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import CargandoLectura from '../components/CargandoLectura'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'rituales'
 
@@ -80,17 +80,17 @@ export default function Rituales() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center">
-          <button onClick={() => fase === 'resultado' ? setFase('preguntar') : navigate('/tradiciones')} className="text-purple-300 text-sm">← Volver</button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => fase === 'resultado' ? setFase('preguntar') : navigate('/tradiciones')} className="text-purple-300 text-sm shrink-0 whitespace-nowrap">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Rituales Estacionales</p>
             <p className="text-purple-300 text-xs">Ciclos de la naturaleza</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
-            <Emblema simbolo="luna" className="mt-2" />
+            <FotoTradicion foto="/fotos/rituales.webp" />
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">
               <p className="text-purple-400 text-xs tracking-widest uppercase mb-3">Tu intención</p>
               <textarea value={pregunta} onChange={e => setPregunta(e.target.value)} placeholder="¿Cuál es la intención de tu ritual?" rows={4} className="w-full bg-transparent text-white text-sm resize-none outline-none placeholder-white/30" />

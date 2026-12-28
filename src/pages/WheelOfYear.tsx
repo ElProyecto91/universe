@@ -11,6 +11,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'wheel-of-year'
 
@@ -99,6 +100,8 @@ export default function WheelOfYear() {
             <p className="text-purple-300 text-xs">Ciclo estacional · Tradición pagana</p>
           </div>
         </div>
+
+        {!interpretacion && <FotoTradicion foto="/fotos/rueda.webp" />}
 
         <div className="bg-[#0d0015] border border-purple-500/50 rounded-3xl p-6">
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-2">Próximo Sabbat</p>

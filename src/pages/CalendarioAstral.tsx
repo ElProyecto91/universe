@@ -13,6 +13,7 @@ import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual } from '../i18n/motor'
 import { cieloDeHoy, eventosDelAnio, type Evento, type TipoEvento } from '../lib/calendarioAstral'
 import { eventosLilith } from '../lib/lilithCalendario'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'calendario-astral'
 
@@ -115,6 +116,8 @@ export default function CalendarioAstral() {
             <p className="text-purple-300 text-xs">{anio}</p>
           </div>
         </div>
+
+        <FotoTradicion foto="/fotos/calendario-astral.webp" />
 
         {/* El cielo de hoy */}
         <div className="bg-[#0d0015] border border-purple-500/50 rounded-3xl p-5">

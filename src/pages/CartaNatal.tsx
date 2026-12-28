@@ -31,6 +31,7 @@ import { etiquetaCiudad, leerGrados, zonaValida, type Ciudad } from '../lib/ciud
 import { useBuscarCiudades } from '../hooks/useBuscarCiudades'
 import ListaLugares from '../components/ListaLugares'
 import { CASAS_ASTROLOGICAS, PLANETAS_INFO } from '../lib/motores/cartaNatal'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'carta-natal'
 const CLAVE_DATOS = 'cartaNatalDatos'
@@ -323,7 +324,7 @@ export default function CartaNatal() {
           <CabeceraPagina titulo="Carta Natal" rutaAtras="/universo" />
 
           <div className="text-center">
-            <p className="text-5xl mb-2">🌌</p>
+            <FotoTradicion foto="/fotos/carta-natal.webp" className="mb-3" />
             <p className="text-white font-semibold text-lg">Tu cielo el día que naciste</p>
             <p className="text-white/50 text-sm mt-1">Con la hora y el lugar sacamos tu ascendente, tus casas y los aspectos entre planetas.</p>
           </div>

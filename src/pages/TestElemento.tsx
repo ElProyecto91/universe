@@ -16,6 +16,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { t, traducir } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   ELEMENTOS, FICHAS, NUM_PREGUNTAS, PREGUNTAS, RUTA_TEST_ELEMENTO, SEO_TEST_ELEMENTO, parsearElemento, puntuar, rutaDeElemento, seoDeElemento,
   type Elemento, type Resultado,
@@ -286,7 +287,7 @@ export default function TestElemento() {
         <CabeceraPagina titulo="Test del elemento" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-4xl leading-none mb-3">🔥💧</p>
+          <FotoTradicion foto="/fotos/test-del-elemento.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Test del elemento</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Ocho preguntas para descubrir qué elemento predomina en tu forma de sentir, pensar y actuar: Fuego, Tierra, Aire o Agua. Responde sin darle muchas vueltas.</p>
         </div>

@@ -199,13 +199,13 @@ export default function Tzolkin() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center">
-          <button onClick={() => navigate('/tradiciones')} className="text-purple-300 text-sm">← Volver</button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate('/tradiciones')} className="text-purple-300 text-sm shrink-0 whitespace-nowrap">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Tzolkín Maya</p>
             <p className="text-purple-300 text-xs">Calendario sagrado maya</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {/* Kin Natal */}

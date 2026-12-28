@@ -303,7 +303,7 @@ ok(prompt.includes("'Escribe en español, en prosa, sin listas, sin asteriscos, 
 ok(extras.includes('AvisoFalloIA') && extras.includes('sePuedeReintentar') && extras.includes('DisclaimerIA') && extras.includes('Valoracion'), 'Un fallo de IA se enseña con AvisoFalloIA; la lectura lleva aviso y valoración')
 ok(extras.includes('guardarEntrada') && extras.includes("tipo: 'libre'") && !/supabase/.test(extras), 'El diario guarda en local con el diario que ya existe, sin Supabase')
 ok(!/localStorage\.setItem\([^)]*(fecha|ciudad)/.test(extras) && extras.includes('CLAVE_METODO'), 'En el navegador solo se guarda el método elegido (y la pareja no se guarda)')
-ok(pag.includes('SelectorCiudad') && pag.includes('Emblema simbolo="lunanegra"'), 'Usa SelectorCiudad y el emblema, no un buscador ni un emoji propios')
+ok(pag.includes('SelectorCiudad') && pag.includes('<FotoTradicion foto="/fotos/lilith.webp"'), 'Usa SelectorCiudad y su foto, no un buscador ni un emoji propios')
 ok(!/es-ES/.test(pag) && pag.includes('localeActual()'), 'Fechas y números con localeActual()')
 ok(!/<img |\.(jpg|png) /.test(pag), 'La página no carga imágenes externas')
 ok(/Cálculo astronómico propio|invitación a reflexionar, no una predicción/.test(pag), 'La página avisa de que es reflexión, no predicción')

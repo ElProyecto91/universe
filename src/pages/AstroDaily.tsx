@@ -12,6 +12,7 @@ import { sePuedeReintentar } from '../lib/gemini'
 import { supabase, llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import { localeActual } from '../i18n/motor'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 export default function AstroDaily() {
   const [interpretacion, setInterpretacion] = useState('')
@@ -91,6 +92,8 @@ export default function AstroDaily() {
             <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
+
+        {!interpretacion && <FotoTradicion foto="/fotos/astro-daily.webp" />}
 
         {/* Signo con glifo Unicode */}
         <div className="bg-white/5 border border-purple-500/30 rounded-3xl p-6 backdrop-blur text-center">

@@ -16,6 +16,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   FECHA_MINIMA, NUMEROS, PERIODO_SATURNO, PREGUNTAS, RUTA_SATURNO, SEO_SATURNO, SIGNOS, TEXTO_RETORNO, TEXTO_SIGNO,
   edadEn, parsearSlug, periodosEnSigno, retornoDestacado, retornos, rutaDe, seoDeSigno, situacionDe,
@@ -261,7 +262,7 @@ export default function RetornoDeSaturno() {
         <CabeceraPagina titulo="Tu retorno de Saturno" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl leading-none text-[#C8980A] mb-3">{GLIFO}</p>
+          <FotoTradicion foto="/fotos/retorno-de-saturno.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Tu retorno de Saturno</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Saturno tarda unos 29 años y medio en dar la vuelta al zodiaco. Cuando vuelve al punto donde estaba el día que naciste, la astrología habla de tu retorno de Saturno: una etapa para revisar lo construido. Es una tradición para reflexionar, no una predicción.</p>
         </div>

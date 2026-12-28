@@ -61,9 +61,10 @@ assets-src/                      Originales en alta resolución (tarot, fondo e 
 - Licencia: todos los derechos reservados (`LICENSE`). Las fotos y datos de terceros conservan la suya.
 
 ## Aspecto de las herramientas
-- Las cabeceras de herramienta llevan `<Emblema simbolo="…" />` (medallón SVG dorado y morado, `src/components/Emblema.tsx`), no un emoji
-  grande: el emoji cambia con cada móvil y es lo que más delata una pantalla hecha deprisa. Para un símbolo nuevo, añade su trazo a `GLIFOS`
-  (24×24, línea de 1,4). El emoji pequeño dentro de listas y botones sí vale.
+- La pantalla de entrada de cada herramienta lleva `<FotoTradicion foto="…" />` (`src/components/FotoTradicion.tsx`): la misma foto de su
+  tarjeta en `/tradiciones`, en arco; se quita cuando sale la lectura si esta aparece en la misma pantalla. Lo exige `fotos-prueba.mjs`;
+  las que ya enseñan imágenes propias van en su lista `CON_IMAGEN_PROPIA`. El medallón `<Emblema simbolo="…" />` queda para las pantallas
+  de resultado y de espera. Nunca un emoji grande: cambia con cada móvil. El emoji pequeño dentro de listas y botones sí vale.
 - Toda espera de una lectura de IA usa `<CargandoLectura />` (`src/components/CargandoLectura.tsx`), no puntos que rebotan. Ambos giran muy
   despacio y se quedan quietos con «reducir movimiento» (CSS en `src/index.css`).
 

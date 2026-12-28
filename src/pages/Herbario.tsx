@@ -19,7 +19,7 @@ import {
   CATEGORIAS, RUTA_HERBARIO, SEO_HERBARIO, TEXTO_NOTA, buscar, plantaPorSlug, relacionadas, rutaDe, seoDePlanta,
   type Categoria, type Planta,
 } from '../lib/herbario'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'herbario'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -119,7 +119,7 @@ export default function Herbario() {
         <CabeceraPagina titulo="Herbario tradicional" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <Emblema simbolo="hoja" className="mb-2" />
+          <FotoTradicion foto="/fotos/herbario.webp" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">Herbario tradicional</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             Qué han contado las tradiciones de doce plantas —lavanda, romero, laurel, ruda, muérdago…— y una pregunta para pensar en cada una. Es historia y folclore, no medicina.

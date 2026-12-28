@@ -14,6 +14,7 @@ import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import { localeActual } from '../i18n/motor'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'ano-personal'
 
@@ -164,6 +165,8 @@ export default function AnoPersonal() {
             <p className="text-white/40 text-xs">{userPlan.consultasRestantes}/{userPlan.limiteConsultasDia}</p>
           )}
         </div>
+
+        {!interpretacion && <FotoTradicion foto="/fotos/ano-personal.webp" />}
 
         {/* Card con el número calculado */}
         <div className="bg-[#0d0015] border border-purple-500/50 rounded-3xl p-6 text-center">

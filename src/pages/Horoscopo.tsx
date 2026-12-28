@@ -14,6 +14,7 @@ import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import { idiomaActual, localeActual } from '../i18n/motor'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'horoscopo'
 
@@ -138,6 +139,8 @@ export default function Horoscopo() {
             <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
+
+        {!signoViendo && !interpretacion && <FotoTradicion foto="/fotos/horoscopo.webp" />}
 
         {/* Tabs */}
         {!signoViendo && (

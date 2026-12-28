@@ -10,7 +10,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageLayout from '../components/PageLayout'
 import CabeceraPagina from '../components/CabeceraPagina'
-import Emblema from '../components/Emblema'
 import Compartir from '../components/Compartir'
 import SelectorCiudad from '../components/SelectorCiudad'
 import { useUserPlan } from '../hooks/useUserPlan'
@@ -18,6 +17,7 @@ import { useAnalytics, registrarEvento } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
 import { zonaValida, type Ciudad } from '../lib/ciudades'
 import { calcularCarta, casaDe, type CartaCalculada } from '../lib/cartaNatalReal'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   DIAS_POR_SIGNO, HITOS, INTRO_REFLEXION, NOTA_CALCULO, NOTA_FUENTES, NOTA_LILITH_ES_UN_PUNTO, NOTA_REFLEXION, OTROS_PUNTOS,
   REFLEXION_SIGNO, SIGNOS, TEXTO_CUAL_USAR, TEXTO_MEDIA, TEXTO_VERDADERA, posicionLilith, proximoCambioMedia, signosDudosos,
@@ -183,7 +183,7 @@ export default function Lilith() {
         <CabeceraPagina titulo="Lilith" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <Emblema simbolo="lunanegra" className="mb-3" />
+          <FotoTradicion foto="/fotos/lilith.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Lilith, la Luna Negra</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             Qué es de verdad ese punto de tu carta, en qué se diferencian la Lilith media y la verdadera, de dónde viene la figura y qué puede invitarte a pensar.

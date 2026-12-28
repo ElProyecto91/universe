@@ -11,7 +11,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import CargandoLectura from '../components/CargandoLectura'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'oracle-mix'
 
@@ -243,20 +243,20 @@ export default function OracleMix() {
     <PageLayout>
       <div className="flex flex-col gap-6">
 
-        <div className="flex items-center">
-          <button onClick={() => fase !== 'preguntar' ? resetear() : navigate('/tradiciones')} className="text-purple-300 text-sm">← Volver</button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => fase !== 'preguntar' ? resetear() : navigate('/tradiciones')} className="text-purple-300 text-sm shrink-0 whitespace-nowrap">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Oracle Mix</p>
             <p className="text-purple-300 text-xs">Tarot · Astrología · Numerología</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {/* FASE: PREGUNTAR */}
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
+            <FotoTradicion foto="/fotos/oracle-mix.webp" />
             <div className="bg-[#080810] border border-purple-900/40 rounded-3xl p-6 text-center">
-              <Emblema simbolo="cristal" className="mb-3" />
               <p className="text-purple-400 text-xs tracking-widest uppercase mb-2">Tres tradiciones · Una respuesta</p>
               <p className="text-white/60 text-xs leading-relaxed">El Oracle Mix combina el simbolismo arquetípico del Tarot, la energía planetaria de la Astrología y la vibración numérica del día. Tres voces antiguas para una sola pregunta.</p>
             </div>

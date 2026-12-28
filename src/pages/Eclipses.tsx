@@ -17,6 +17,7 @@ import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
 import { guardarCiudad, leerCiudadGuardada, type Ciudad } from '../lib/ciudades'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   DESCRIPCION_CLASE, ICONO, NOMBRE_CLASE, NOMBRE_EVENTO, RUTA_ECLIPSES, SEO_ECLIPSES, TRADICION_TIPO,
   claveEvento, eclipsePorId, eclipsesDelPeriodo, proximosDesde, proximoEclipse, rutaDeEclipse, seoDeEclipse, tablaDeCiudades, visibilidadPorCiudad, vistaDesde,
@@ -293,6 +294,7 @@ export default function Eclipses() {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Los eclipses" rutaAtras="/tradiciones" />
 
+        <FotoTradicion foto="/fotos/eclipses.webp" />
         <div className="text-center">
           <h1 className="text-white font-bold text-2xl leading-snug">Eclipses desde tu ciudad</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Cuándo hay un eclipse, a qué hora empieza en tu ciudad y cuánto se cubre el Sol o la Luna. Del 2026 al 2031, calculado en tu navegador.</p>

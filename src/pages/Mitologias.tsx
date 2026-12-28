@@ -19,7 +19,7 @@ import {
   PANTEONES, RUTA_MITOLOGIAS, SEO_MITOLOGIAS, TEXTO_NOTA, buscar, figuraPorSlug, relacionadas, rutaDe, seoDeFigura,
   type Figura, type Panteon,
 } from '../lib/mitologias'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'mitologias'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -111,7 +111,7 @@ export default function Mitologias() {
         <CabeceraPagina titulo="Atlas de mitologías" rutaAtras="/universo" />
 
         <div className="text-center">
-          <Emblema simbolo="templo" className="mb-2" />
+          <FotoTradicion foto="/fotos/mitologias.webp" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">Atlas de mitologías</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             Quiénes son los dioses y las figuras de las mitologías griega, nórdica, egipcia e hindú según sus fuentes, y una pregunta para pensar en cada una. Es una guía para reflexionar, no una creencia que debas adoptar.

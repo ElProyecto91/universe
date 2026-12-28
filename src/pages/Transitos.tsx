@@ -13,6 +13,7 @@ import TextoIA from '../components/TextoIA'
 import { localeActual } from '../i18n/motor'
 import { calcularTransitos } from '../lib/posicionesPlanetas'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'transitos'
 
@@ -111,14 +112,16 @@ export default function Transitos() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center">
-          <button onClick={() => navigate('/tradiciones')} className="text-purple-300 text-sm">← Volver</button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate('/tradiciones')} className="text-purple-300 text-sm shrink-0 whitespace-nowrap">← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Tránsitos Astrales</p>
             <p className="text-purple-300 text-xs">Ciclos planetarios actuales</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
+
+        {!interpretacion && <FotoTradicion foto="/fotos/transitos.webp" />}
 
         {/* Fecha */}
         <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-4 text-center">

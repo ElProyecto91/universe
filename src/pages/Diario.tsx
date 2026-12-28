@@ -12,7 +12,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib/paginaHelper'
 import { localeActual } from '../i18n/motor'
 import CargandoLectura from '../components/CargandoLectura'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 export default function Diario() {
   const [entradas, setEntradas] = useState<EntradaDiario[]>([])
@@ -161,7 +161,7 @@ export default function Diario() {
 
             {entradas.length === 0 ? (
               <div className="text-center py-8">
-                <Emblema simbolo="libro" className="mb-3" />
+                <FotoTradicion foto="/fotos/diario.webp" className="mb-3" />
                 <p className="text-white/40 text-sm">Tu diario está vacío.</p>
               </div>
             ) : (

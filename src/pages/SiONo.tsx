@@ -15,6 +15,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { t } from '../i18n/motor'
 import { RUTA_PENDULO, RUTA_TAROT, consultarPendulo, sacarCarta, type CartaSiNo, type Respuesta } from '../lib/siONo'
+import FotoTradicion from '../components/FotoTradicion'
 
 type Modo = 'tarot' | 'pendulo'
 type Fase = 'inicio' | 'esperando' | 'resultado'
@@ -172,6 +173,7 @@ export default function SiONo({ modo }: { modo: Modo }) {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Sí o No" rutaAtras="/tradiciones" />
 
+        <FotoTradicion foto={esTarot ? '/fotos/tarot-si-o-no.webp' : '/fotos/pendulo.webp'} />
         <h1 className="text-white font-bold text-2xl text-center leading-snug">{titulo}</h1>
         <p className="text-white/80 text-sm leading-relaxed text-center">
           {esTarot

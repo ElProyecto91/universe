@@ -12,6 +12,7 @@ import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import { calcularCompatibilidad } from '../lib/motores/compatibilidad'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'compatibilidad'
 
@@ -114,20 +115,21 @@ export default function Compatibilidad() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => fase === 'resultado' ? (setFase('datos'), setInterpretacion(''), setResultado(null), setFromCache(false), lecturaGuardadaRef.current = false) : navigate('/tradiciones')}
-            className="text-purple-300 text-sm"
+            className="text-purple-300 text-sm shrink-0 whitespace-nowrap"
           >← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Compatibilidad</p>
             <p className="text-purple-300 text-xs">Numerología · Dos personas</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {fase === 'datos' && (
           <div className="flex flex-col gap-5">
+            <FotoTradicion foto="/fotos/compatibilidad.webp" />
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-5">
               <p className="text-white/60 text-sm leading-relaxed text-center">Introduce los datos de dos personas para explorar su compatibilidad numerológica.</p>
             </div>

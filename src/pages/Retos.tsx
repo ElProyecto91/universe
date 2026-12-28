@@ -14,6 +14,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t } from '../i18n/motor'
 import { fechaLocal } from '../lib/emociones'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   CLAVE_RETOS, DIAS_RETO, RETOS, TEXTO_NOTA, alternarDia, completo, diaActual, diaParaMostrar, empezarReto, estadoDelDia, fechaDelDia,
   leerRetos, puedeMarcar, reiniciarReto, retoPorId, serializarRetos, type EstadoRetos, type Reto,
@@ -149,7 +150,7 @@ export default function Retos() {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Retos de siete días" rutaAtras="/tradiciones" />
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">🗓️</p>
+          <FotoTradicion foto="/fotos/retos.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Siete días, una pequeña práctica cada uno</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Elige un reto y empieza cuando quieras. Cada día trae una propuesta corta que puedes hacer en pocos minutos.</p>
         </div>

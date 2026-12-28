@@ -18,6 +18,7 @@ import { useAnalytics } from '../hooks/useAnalytics'
 import { t, traducir } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
 import { zonaValida, type Ciudad } from '../lib/ciudades'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   EXPLICACION_ROL, GLIFOS, ICONO_ROL, LEMA_ROL, NOMBRE_ROL, PALABRAS, REGENTE, ROLES, RUTA_TRES_GRANDES, SEO_TRES_GRANDES, SIGNOS, TEXTOS,
   calcularTresGrandes, elementoDe, modalidadDe, parsearSlug, rutaDe, seoDeRol, type PosicionSigno, type Rol, type Signo, type TresGrandes as Resultado,
@@ -251,7 +252,7 @@ export default function TresGrandes() {
         <CabeceraPagina titulo="Tus tres grandes" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-4xl leading-none mb-3">☀️ 🌙 🌅</p>
+          <FotoTradicion foto="/fotos/tus-tres-grandes.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Tus tres grandes</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Sol, Luna y Ascendente: los tres signos que más se citan de una carta natal. Descubre los tuyos con tu fecha, tu hora y tu ciudad de nacimiento.</p>
         </div>

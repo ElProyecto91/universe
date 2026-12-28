@@ -9,10 +9,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import PageLayout from '../components/PageLayout'
 import CabeceraPagina from '../components/CabeceraPagina'
-import Emblema from '../components/Emblema'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { traducir } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   CON_MEDICO, DESPUES, DETALLES, ENSALMO, HISTORIA, NOTAS, REGIONES, REZADOS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo, malesQueNombra,
   regionDe, type RegionId, type Rezado,
@@ -116,7 +116,7 @@ export default function Rezados() {
         <CabeceraPagina titulo="Rezados y ensalmos" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <Emblema simbolo="libro" className="mb-2" />
+          <FotoTradicion foto="/fotos/rezados-pintaderas.webp" className="mb-2" />
           <h1 className="text-white font-bold text-2xl leading-snug">Rezados y ensalmos</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">{TEXTO_AVISO}</p>
         </div>

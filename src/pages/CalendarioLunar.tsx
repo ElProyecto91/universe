@@ -19,7 +19,7 @@ import {
   ANIO_MAX, ANIO_MIN, FASES, GLIFOS_SIGNO, RUTA_LUNAR, SEO_LUNAR, TEXTO_LUNA_EN, claveLocal, esMesIndexable, mesLunar, mesVecino,
   parsearMes, rutaDeMes, seoDeMes, type DiaLunar,
 } from '../lib/calendarioLunar'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'calendario-lunar'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -106,7 +106,7 @@ export default function CalendarioLunar() {
         <CabeceraPagina titulo="Calendario lunar" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <Emblema simbolo="luna" className="mb-3" />
+          <FotoTradicion foto="/fotos/calendario-lunar.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug first-letter:uppercase">{titulo}</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Cada día del mes con la fase de la Luna y el signo en que está. Toca un día para ver el detalle.</p>
         </div>
