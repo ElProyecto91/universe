@@ -113,7 +113,8 @@ export function consultasPorDia(vistas: readonly VistaPagina[], herramientas: re
   const dias = new Map<string, Map<string, Set<string>>>()
   for (const v of vistas) {
     const cuando = new Date(v.fecha)
-    const partes = v.ruta.split('/')
+    // Las páginas de cada región de los rezados suman en su herramienta, que conserva la ruta antigua
+    const partes = v.ruta.replace(/^\/rezados\//, '/rezados-canarios/').split('/')
     let nombre: string | undefined
     for (let n = partes.length; n > 1 && !nombre; n--) nombre = porRuta.get(partes.slice(0, n).join('/'))
     if (!nombre || Number.isNaN(cuando.getTime())) continue

@@ -255,6 +255,7 @@ export default function App() {
             <Route path="/herbario" element={<Herbario />} />
             <Route path="/herbario/:slug" element={<Herbario />} />
             <Route path="/rezados-canarios" element={<Rezados />} />
+            <Route path="/rezados/:region" element={<Rezados />} />
             <Route path="/calendario-lunar" element={<CalendarioLunar />} />
             <Route path="/calendario-lunar/:mes" element={<CalendarioLunar />} />
             <Route path="/piedra-de-nacimiento" element={<PiedraDeNacimiento />} />

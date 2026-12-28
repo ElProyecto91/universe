@@ -1,21 +1,24 @@
 // src/pages/Rezados.tsx
 // ============================================================
 // Semitua — Rezados y ensalmos (/rezados-canarios; la ruta conserva su nombre para no romper enlaces)
-// Se elige una región y salen sus rezados agrupados por lo que se pedía con ellos, con el uso de cada uno (corto en la lista, con más detalle
-// al abrirlo). El buscador busca en todas las regiones.
+// La entrada enseña una tarjeta por región y un buscador en todas. Cada región tiene su página (/rezados/<región>) con su imagen, su historia,
+// su buscador y sus rezados agrupados por lo que se pedía con ellos, con el uso de cada uno (corto en la lista, con más detalle al abrirlo).
 // Datos propios (src/lib/rezados.ts): sin IA, sin red y sin coste por visita. El texto del rezado no se traduce (translate="no").
 // ============================================================
 
 import { useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import PageLayout from '../components/PageLayout'
 import CabeceraPagina from '../components/CabeceraPagina'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { traducir } from '../i18n/motor'
+import { aplicarSeo, registrarSeo } from '../lib/seo'
+import { PAGINAS } from '../lib/seoPaginas'
 import FotoTradicion from '../components/FotoTradicion'
 import {
-  CON_MEDICO, DESPUES, DETALLES, ENSALMO, HISTORIA, NOTAS, REGIONES, REZADOS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo, malesQueNombra,
-  regionDe, type RegionId, type Rezado,
+  CON_MEDICO, DESPUES, DETALLES, ENSALMO, HISTORIA, IMAGENES, NOTAS, REGIONES, REZADOS, RUTA_REZADOS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo,
+  malesQueNombra, regionDe, regionPorSlug, rutaDeRegion, seoDeRegion, type Region, type Rezado,
 } from '../lib/rezados'
 
 const HERRAMIENTA = 'rezados-canarios'
@@ -91,72 +94,143 @@ function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
   )
 }
 
+function Credito({ region }: { region: Region }) {
+  const c = IMAGENES[region.id].credito
+  if (!c) return null
+  return (
+    <p className="text-white/50 text-xs text-center leading-relaxed">
+      <span>Fotografía adaptada de</span>{' '}
+      <a href={c.pagina} target="_blank" rel="noopener noreferrer" translate="no" className={`underline ${FOCO}`}>{c.autor}</a>
+      {' · '}
+      <a href={c.licurl} target="_blank" rel="noopener noreferrer license" translate="no" className={`underline ${FOCO}`}>{c.licencia}</a>
+      <span translate="no">{' · Wikimedia Commons'}</span>
+    </p>
+  )
+}
+
+function Lista({ rezados, conRegion }: { rezados: Rezado[]; conRegion: boolean }) {
+  const grupos = agrupados(rezados)
+  return (
+    <div className="flex flex-col gap-6" aria-live="polite">
+      {grupos.map(g => (
+        <section key={g.id} className="flex flex-col gap-3">
+          <h2 className={etiqueta}>{g.nombre}</h2>
+          {g.rezados.map(r => <Tarjeta key={r.id} r={r} conRegion={conRegion} />)}
+        </section>
+      ))}
+      {grupos.length === 0 && (
+        <p className="text-white/50 text-sm text-center leading-relaxed">No encontramos ningún rezado con esas palabras. Prueba con otra, como «sol», «aire» o «ojo».</p>
+      )}
+    </div>
+  )
+}
+
+function Buscador({ consulta, onCambio }: { consulta: string; onCambio: (v: string) => void }) {
+  return (
+    <input
+      type="search" inputMode="search" autoComplete="off" value={consulta} onChange={e => onCambio(e.target.value)}
+      placeholder="Busca por palabra o por mal" className={campo} aria-label="Buscar un rezado"
+    />
+  )
+}
+
+/** La página de una región: su imagen, su historia y solo sus rezados */
+function PaginaRegion({ region }: { region: Region }) {
+  const [consulta, setConsulta] = useState('')
+  const rezados = useMemo(() => buscar(consulta, traducir).filter(r => regionDe(r) === region.id), [consulta, region])
+
+  return (
+    <div className="flex flex-col gap-5">
+      <CabeceraPagina titulo="Rezados y ensalmos" rutaAtras={RUTA_REZADOS} />
+
+      <div className="flex flex-col gap-2 text-center">
+        <FotoTradicion foto={IMAGENES[region.id].foto} />
+        <Credito region={region} />
+        <h1 className="text-white font-bold text-2xl leading-snug">{seoDeRegion(region).titulo}</h1>
+        <p className="text-white/80 text-sm leading-relaxed">{TEXTO_AVISO}</p>
+        <p className="text-white/50 text-xs leading-relaxed">{region.nota}</p>
+      </div>
+
+      <Relato titulo="Historia y origen" parrafos={HISTORIA[region.id]} />
+      <Buscador consulta={consulta} onCambio={setConsulta} />
+      <Lista rezados={rezados} conRegion={false} />
+    </div>
+  )
+}
+
+/** La entrada: una tarjeta por región y un buscador en todas */
+function Entrada() {
+  const [consulta, setConsulta] = useState('')
+  const buscando = consulta.trim() !== ''
+  const rezados = useMemo(() => (buscando ? buscar(consulta, traducir) : []), [buscando, consulta])
+
+  return (
+    <div className="flex flex-col gap-5">
+      <CabeceraPagina titulo="Rezados y ensalmos" rutaAtras="/tradiciones" />
+
+      <div className="text-center">
+        <h1 className="text-white font-bold text-2xl leading-snug">Rezados y ensalmos</h1>
+        <p className="text-white/80 text-sm leading-relaxed mt-2">{TEXTO_AVISO}</p>
+      </div>
+
+      <Relato titulo="Qué es un ensalmo" parrafos={ENSALMO} />
+      <Buscador consulta={consulta} onCambio={setConsulta} />
+
+      {buscando ? <Lista rezados={rezados} conRegion /> : (
+        <>
+          <h2 className={`${etiqueta} text-center`}>Elige una región</h2>
+          <div className="grid grid-cols-2 gap-4">
+            {REGIONES.map(x => (
+              <Link key={x.id} to={rutaDeRegion(x.id)} className={`flex flex-col items-center gap-1 text-center rounded-2xl ${FOCO}`}>
+                <span className="block w-full aspect-[4/5] overflow-hidden rounded-t-[72px] rounded-b-2xl border border-[#C8980A]/50">
+                  <img src={IMAGENES[x.id].foto} alt="" width={520} height={650} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                </span>
+                <span className="text-white text-sm font-semibold mt-1">{x.nombre}</span>
+                <span className="text-white/50 text-xs">{`${REZADOS.filter(r => regionDe(r) === x.id).length} rezados`}</span>
+              </Link>
+            ))}
+          </div>
+          <details className="text-center">
+            <summary className={`cursor-pointer text-white/50 text-xs py-2 ${FOCO}`}>Créditos de las fotografías</summary>
+            <div className="flex flex-col gap-2 pt-2">
+              {REGIONES.filter(x => IMAGENES[x.id].credito).map(x => (
+                <div key={x.id}>
+                  <p className="text-white text-xs">{x.nombre}</p>
+                  <Credito region={x} />
+                </div>
+              ))}
+            </div>
+          </details>
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function Rezados() {
+  const { region: slug } = useParams()
+  const { pathname } = useLocation()
   const userPlan = useUserPlan()
   const analytics = useAnalytics(HERRAMIENTA, userPlan.esPremium)
-
-  const [consulta, setConsulta] = useState('')
-  const [region, setRegion] = useState<RegionId>('canarias')
+  const region = slug === undefined ? null : regionPorSlug(slug)
 
   useEffect(() => {
     if (!userPlan.cargando) analytics.registrarApertura()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userPlan.cargando])
 
-  const buscando = consulta.trim() !== ''
-  const grupos = useMemo(
-    () => agrupados(buscando ? buscar(consulta, traducir) : REZADOS.filter(r => regionDe(r) === region)),
-    [buscando, consulta, region],
-  )
-  const nota = REGIONES.find(x => x.id === region)!.nota
+  useEffect(() => {
+    if (slug !== undefined && region === null) return
+    registrarSeo(pathname, region === null ? PAGINAS[RUTA_REZADOS] : seoDeRegion(region))
+    aplicarSeo(pathname)
+    window.scrollTo(0, 0)
+  }, [pathname, slug, region])
+
+  if (slug !== undefined && region === null) return <Navigate to={RUTA_REZADOS} replace />
 
   return (
     <PageLayout>
-      <div className="flex flex-col gap-5">
-        <CabeceraPagina titulo="Rezados y ensalmos" rutaAtras="/tradiciones" />
-
-        <div className="text-center">
-          <FotoTradicion foto="/fotos/rezados-pintaderas.webp" className="mb-2" />
-          <h1 className="text-white font-bold text-2xl leading-snug">Rezados y ensalmos</h1>
-          <p className="text-white/80 text-sm leading-relaxed mt-2">{TEXTO_AVISO}</p>
-        </div>
-
-        <Relato titulo="Qué es un ensalmo" parrafos={ENSALMO} />
-
-        <input
-          type="search" inputMode="search" autoComplete="off" value={consulta} onChange={e => setConsulta(e.target.value)}
-          placeholder="Busca por palabra o por mal" className={campo} aria-label="Buscar un rezado"
-        />
-
-        {!buscando && (
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Región">
-              {REGIONES.map(x => (
-                <button
-                  key={x.id} type="button" aria-pressed={region === x.id} onClick={() => setRegion(x.id)}
-                  className={`px-4 py-2 rounded-2xl text-sm text-white border ${region === x.id ? 'border-purple-500/50 bg-gradient-to-r from-purple-600 to-pink-600' : 'border-white/15 bg-[#0d0015]'} ${FOCO}`}
-                >
-                  {x.nombre}
-                </button>
-              ))}
-            </div>
-            <p className="text-white/50 text-xs text-center leading-relaxed">{nota}</p>
-            <Relato key={region} titulo="Historia y origen" parrafos={HISTORIA[region]} />
-          </div>
-        )}
-
-        <div className="flex flex-col gap-6" aria-live="polite">
-          {grupos.map(g => (
-            <section key={g.id} className="flex flex-col gap-3">
-              <h2 className={etiqueta}>{g.nombre}</h2>
-              {g.rezados.map(r => <Tarjeta key={r.id} r={r} conRegion={buscando} />)}
-            </section>
-          ))}
-          {grupos.length === 0 && (
-            <p className="text-white/50 text-sm text-center leading-relaxed">No encontramos ningún rezado con esas palabras. Prueba con otra, como «sol», «aire» o «ojo».</p>
-          )}
-        </div>
-      </div>
+      {region === null ? <Entrada /> : <PaginaRegion key={region.id} region={region} />}
     </PageLayout>
   )
 }

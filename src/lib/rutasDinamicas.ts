@@ -22,7 +22,8 @@ import { rutasLunar } from './calendarioLunar'
 import { rutasPiedra } from './piedraDeNacimiento'
 import { rutasTestElemento } from './testElemento'
 import { rutasHerbario } from './herbario'
+import { rutasRezados } from './rezados'
 
 export function rutasDinamicas(): { ruta: string; pagina: Pagina }[] {
-  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno(), ...rutasRetornos(), ...rutasSimbolos(), ...rutasMitologias(), ...rutasGeometria(), ...rutasLunar(), ...rutasPiedra(), ...rutasTestElemento(), ...rutasHerbario()]
+  return [...rutasEnciclopedia(), ...rutasAngelicales(), ...rutasChino(), ...rutasSignos(), ...rutasMarsella(), ...rutasEstaciones(), ...rutasEclipses(), ...rutasTresGrandes(), ...rutasCamino(), ...rutasArcano(), ...rutasSaturno(), ...rutasRetornos(), ...rutasSimbolos(), ...rutasMitologias(), ...rutasGeometria(), ...rutasLunar(), ...rutasPiedra(), ...rutasTestElemento(), ...rutasHerbario(), ...rutasRezados()]
 }
