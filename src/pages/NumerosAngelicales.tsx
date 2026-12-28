@@ -17,6 +17,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
 import { t } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   DIGITOS, MAX_DIGITOS, NUMEROS, RUTA_INDICE, SEO_INDICE, buscarNumero, leerNumero, normalizarNumero, rutaDeNumero, seoDeLectura, seoDeNumero,
   type Patron,
@@ -56,6 +57,7 @@ function Indice() {
   return (
     <div className="flex flex-col gap-6">
       <CabeceraPagina titulo="Números angelicales" rutaAtras="/tradiciones" />
+      <FotoTradicion foto="/fotos/numeros-angelicales.webp" />
       <h1 className="text-white font-bold text-2xl text-center leading-snug">Números angelicales</h1>
       <p className="text-white/80 text-sm leading-relaxed text-center">
         Cuando una misma secuencia de números aparece una y otra vez, la tradición popular la llama número angelical.

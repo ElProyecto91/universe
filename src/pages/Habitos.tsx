@@ -13,6 +13,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t } from '../i18n/motor'
 import { claveLocal } from '../lib/calendarioLunar'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   CLAVE_HABITOS, MAX_HABITOS, MAX_NOMBRE, TEXTO_NOTA, agregarHabito, alternarDia, cicloAnterior, cicloLunar, faseDeDia, infoFase,
   leerEstado, quitarHabito, resumenCiclo, serializarEstado, type Estado,
@@ -70,7 +71,7 @@ export default function Habitos() {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Hábitos por ciclos lunares" rutaAtras="/tradiciones" />
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">{fase.icono}</p>
+          <FotoTradicion foto="/fotos/habitos.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Un ciclo, unos pocos hábitos</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             Cada ciclo lunar dura unos 29 o 30 días. Elige hasta cinco hábitos pequeños y márcalos día a día hasta la próxima luna nueva.

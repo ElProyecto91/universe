@@ -16,6 +16,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
 import { localeActual, t, traducir } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   ANIMALES, CARACTERES_ANIMAL, anioChino, anioChinoDe, aniosDelAnimal, animalDeSlug, animalesEnRelacion, inicioAnioChino,
   relacionElemental, relaciones,
@@ -152,6 +153,7 @@ function Indice() {
     <div className="flex flex-col gap-6">
       <CabeceraPagina titulo="Horóscopo chino" rutaAtras="/tradiciones" />
 
+      <FotoTradicion foto="/fotos/horoscopo-chino.webp" />
       <div className="text-center">
         <h1 className="text-white font-bold text-2xl leading-snug">Horóscopo chino</h1>
         <p className="text-white/80 text-sm leading-relaxed mt-2">Tu animal según el año nuevo lunar real, y cómo se relaciona con el año chino en curso y con el que viene.</p>

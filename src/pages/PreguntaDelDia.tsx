@@ -14,6 +14,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual } from '../i18n/motor'
 import { TEXTO_NOTA, fechaLocal, preguntaDelDia, preguntaVecina } from '../lib/preguntaDelDia'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'pregunta-del-dia'
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400'
@@ -41,7 +42,7 @@ export default function PreguntaDelDia() {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo="Pregunta del día" rutaAtras="/tradiciones" />
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">🕯️</p>
+          <FotoTradicion foto="/fotos/pregunta-del-dia.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Una pregunta para hoy</h1>
           <p className="text-purple-300 text-sm mt-2">{fecha}</p>
         </div>

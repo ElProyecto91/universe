@@ -14,6 +14,7 @@ import Compartir from '../components/Compartir'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { t, traducir } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   CLAVE_ACADEMIA, NOTAS, PREGUNTAS_POR_SERIE, crearSerie, leerProgreso, mazoDe, registrarRespuesta, reiniciarMazo, resultadoSerie,
   resumenProgreso, serializarProgreso, tarjetaPorId, textoDeOpcion, RACHA_DOMINADA,
@@ -243,7 +244,7 @@ export default function Academia({ mazo: mazoId }: { mazo: MazoId }) {
       <div className="flex flex-col gap-6">
         <CabeceraPagina titulo={esTarot ? 'Academia de tarot' : 'Academia de runas'} rutaAtras="/tradiciones" />
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">{icono}</p>
+          <FotoTradicion foto={esTarot ? '/fotos/academia-de-tarot.webp' : '/fotos/academia-de-runas.webp'} className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">{esTarot ? 'Aprende los 22 arcanos mayores' : 'Aprende las 24 runas del Futhark'}</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             {esTarot

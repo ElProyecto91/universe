@@ -24,6 +24,7 @@ import { llamarGemini, sePuedeReintentar } from '../lib/gemini'
 import { localeActual, t, traducir } from '../i18n/motor'
 import { ASPECTOS, calcularCarta, type CartaCalculada, type IdPunto } from '../lib/cartaNatalReal'
 import { guardarCiudad, leerCiudadGuardada, type Ciudad } from '../lib/ciudades'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   areaDeCasa, aniosDisponibles, anioProximo, calcularRevolucion, type Revolucion,
 } from '../lib/revolucionSolar'
@@ -231,7 +232,7 @@ export default function RevolucionSolar() {
           <CabeceraPagina titulo="Revolución solar" rutaAtras="/universo" />
 
           <div className="text-center">
-            <p className="text-5xl mb-2">🎂</p>
+            <FotoTradicion foto="/fotos/revolucion-solar.webp" className="mb-3" />
             <h1 className="text-white font-semibold text-lg">Tu carta del cumpleaños astrológico</h1>
             <p className="text-white/80 text-sm leading-relaxed mt-2">
               Cada año, el Sol vuelve al grado exacto donde estaba cuando naciste. La carta de ese instante se llama revolución solar y la astrología la usa como una invitación a pensar en el año que empieza. Es una tradición para reflexionar, no una predicción.

@@ -12,6 +12,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import { localeActual } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'afirmaciones'
 
@@ -136,6 +137,8 @@ export default function Afirmaciones() {
             </p>
           )}
         </div>
+
+        {!interpretacion && <FotoTradicion foto="/fotos/afirmaciones.webp" />}
 
         {/* Tabs */}
         <div className="flex gap-1 bg-white/5 border border-white/10 rounded-2xl p-1">

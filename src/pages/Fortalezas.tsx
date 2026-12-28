@@ -18,6 +18,7 @@ import {
   promediosPorArea, respuestasCompletas, type Respuestas,
 } from '../lib/fortalezas'
 import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'fortalezas'
 const CLAVE = 'fortalezasRespuestas'
@@ -65,7 +66,7 @@ export default function Fortalezas() {
         <div className="flex flex-col gap-5">
           <CabeceraPagina titulo="Mapa de fortalezas" rutaAtras="/tradiciones" />
           <div className="text-center">
-            <Emblema simbolo="estrella" className="mb-2" />
+            <FotoTradicion foto="/fotos/fortalezas.webp" className="mb-2" />
             <h1 className="text-white font-bold text-2xl leading-snug">Lo que ya haces bien</h1>
             <p className="text-white/80 text-sm leading-relaxed mt-2">
               Valora de 1 a 4 cuánto te describe cada fortaleza en esta etapa de tu vida. No hay respuestas correctas: piensa en cómo eres de verdad, no en cómo te gustaría ser.

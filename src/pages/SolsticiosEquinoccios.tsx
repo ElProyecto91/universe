@@ -15,6 +15,7 @@ import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
 import { SABBATS } from '../lib/motores/ruedaDelAno'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   ANIO_MAX, ANIO_MIN, ICONO, RUTA_ESTACIONES, SEO_ESTACIONES, alrededorDe, celebracionDe, cuentaAtras, estacionQueEmpieza,
   hemisferioProbable, momentosDelAnio, nombreMomento, rutaDeAnio, seoDeAnio, type Hemisferio,
@@ -100,6 +101,7 @@ export default function SolsticiosEquinoccios() {
           </div>
         </div>
 
+        <FotoTradicion foto="/fotos/solsticios-equinoccios.webp" />
         <h1 className="text-white font-bold text-2xl text-center leading-snug">{`Solsticios y equinoccios de ${anio}`}</h1>
 
         {/* Hemisferio: las estaciones van al revés */}

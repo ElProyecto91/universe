@@ -12,6 +12,7 @@ import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import { localeActual } from '../i18n/motor'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'numerologia-universal'
 
@@ -150,6 +151,8 @@ export default function NumerologiaUniversal() {
             <p className="text-purple-300 text-xs">Energía universal de hoy</p>
           </div>
         </div>
+
+        {!interpretacion && <FotoTradicion foto="/fotos/numerologia-universal.webp" />}
 
         <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-5 text-center">
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-3">Números de hoy</p>

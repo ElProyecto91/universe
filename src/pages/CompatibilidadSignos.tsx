@@ -15,6 +15,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
 import { localeActual, t, traducir } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   ASPECTOS, FECHAS_SIGNO, GLIFOS, NATURALEZA_ETIQUETA, REGENTE, RUTA_SIGNOS, SEO_INDICE_SIGNOS, SIGNOS, TEXTO_SIGNO,
   distancia, elementoDe, leerSigno, modalidadDe, parDeSlug, relacionDe, rutaDePar, seoDePar, slugDePar, textoElementos, textoModalidades,
@@ -134,6 +135,7 @@ function Indice() {
     <div className="flex flex-col gap-6">
       <CabeceraPagina titulo="Compatibilidad de signos" rutaAtras="/tradiciones" />
 
+      <FotoTradicion foto="/fotos/compatibilidad-signos.webp" />
       <div className="text-center">
         <h1 className="text-white font-bold text-2xl leading-snug">Compatibilidad de signos</h1>
         <p className="text-white/80 text-sm leading-relaxed mt-2">Elige un signo y mira cómo se relaciona con los otros once: el aspecto, los elementos y las modalidades de cada pareja.</p>

@@ -5,6 +5,8 @@
 //   · Ninguna foto la comparten dos herramientas distintas, ni entre pantallas (Landing, Universo, Tradiciones).
 //   · Una herramienta tiene la misma foto en todas las pantallas donde sale.
 //   · Una herramienta no sale dos veces en /tradiciones (se vería su foto repetida en la misma pantalla).
+//   · La foto de la cabecera de una página (<FotoTradicion>) es la de su tarjeta, y ninguna página de /tradiciones
+//     se queda sin imagen (las de CON_IMAGEN_PROPIA ya enseñan las suyas).
 //   · Todas las fotos citadas existen, y no hay dos archivos con el mismo contenido en public/fotos ni public/portada.
 // No detecta la misma fotografía recortada de otra forma o con otro tono: eso se revisa a ojo (hoja de contactos).
 // Uso: node scripts/fotos-prueba.mjs   (no necesita dependencias)
@@ -59,6 +61,26 @@ ok(variasFotos.length === 0, 'Cada herramienta tiene la misma foto en todas las 
 const ids = usos.filter((u) => u.pantalla === 'Tradiciones').map((u) => u.id)
 const idsRepetidos = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))]
 ok(idsRepetidos.length === 0, `/tradiciones no repite ninguna herramienta (${ids.length} tarjetas)`, idsRepetidos.join(', '))
+
+// La cabecera de cada página enseña la foto de su tarjeta. Ruta → archivo de página, según App.tsx.
+const CON_IMAGEN_PROPIA = new Set([
+  '/cristales', '/elementos', '/horoscopo-celtico', '/pagan', '/ogham', '/tzolkin', '/tarot-marsella', '/tarot-diario', '/iching',
+])
+const app = leer('src/App.tsx')
+const paginas = new Map([...app.matchAll(/const (\w+) *= *cargaPerezosa\(\(\) *=> *import\('\.\/pages\/(\w+)'\)/g)].map((m) => [m[1], m[2]]))
+const rutasApp = new Map([...app.matchAll(/path="([^"]+)"\s+element=\{<(\w+)/g)].map((m) => [m[1], paginas.get(m[2]) ?? m[2]]))
+const sinImagen = []
+const distintas = []
+for (const u of usos.filter((x) => x.pantalla === 'Tradiciones')) {
+  const archivo = `src/pages/${rutasApp.get(u.ruta)}.tsx`
+  const codigo = fs.existsSync(path.join(RAIZ, archivo)) ? leer(archivo) : ''
+  const fotos = [...codigo.matchAll(/<FotoTradicion foto=(?:"([^"]+)"|\{esTarot \? '([^']+)' : '([^']+)'\})/g)].flatMap((m) => m.slice(1).filter(Boolean))
+  if (!fotos.length) {
+    if (!CON_IMAGEN_PROPIA.has(u.ruta)) sinImagen.push(u.ruta)
+  } else if (!fotos.includes(u.foto)) distintas.push(`${u.ruta} → ${fotos.join(', ')} (tarjeta: ${u.foto})`)
+}
+ok(distintas.length === 0, 'La foto de cada página es la de su tarjeta', distintas.join(' | '))
+ok(sinImagen.length === 0, 'Ninguna página de /tradiciones se queda sin imagen', sinImagen.join(', '))
 
 const faltan = [...porFoto.keys()].filter((f) => !fs.existsSync(path.join(RAIZ, 'public', f)))
 ok(faltan.length === 0, `Todas las fotos citadas existen (${porFoto.size})`, faltan.join(', '))

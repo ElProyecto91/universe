@@ -12,6 +12,7 @@ import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'feng-shui'
 
@@ -132,6 +133,7 @@ export default function FengShui() {
         {/* FASE: MAPA BAGUA */}
         {fase === 'mapa' && (
           <div className="flex flex-col gap-4">
+            <FotoTradicion foto="/fotos/feng-shui.webp" />
             <div className="bg-[#0d0015] border border-teal-500/30 rounded-3xl p-5 text-center">
               <p className="text-3xl mb-2">☯️</p>
               <p className="text-teal-400 text-xs tracking-widest uppercase mb-2">Mapa Bagua</p>

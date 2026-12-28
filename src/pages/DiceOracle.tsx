@@ -12,7 +12,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import CargandoLectura from '../components/CargandoLectura'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'dice-oracle'
 const CARAS_DADO = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅']
@@ -117,22 +117,22 @@ export default function DiceOracle() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => fase === 'resultado' ? resetear() : navigate('/tradiciones')}
-            className="text-purple-300 text-sm"
+            className="text-purple-300 text-sm shrink-0 whitespace-nowrap"
           >← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Oracle de Dados</p>
             <p className="text-purple-300 text-xs">Cleromancia · Tradición antigua</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-6">
+            <FotoTradicion foto="/fotos/dados.webp" />
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6 text-center">
-              <Emblema simbolo="dado" className="mb-4" />
               <p className="text-white/60 text-sm leading-relaxed">La cleromancia — adivinación mediante objetos lanzados al azar — es una de las prácticas más antiguas de la humanidad.</p>
             </div>
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">

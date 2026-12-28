@@ -10,7 +10,7 @@ import Valoracion from '../components/Valoracion'
 import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import CargandoLectura from '../components/CargandoLectura'
-import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'omikuji'
 
@@ -133,22 +133,22 @@ export default function Omikuji() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => fase === 'resultado' ? resetear() : navigate('/tradiciones')}
-            className="text-purple-300 text-sm"
+            className="text-purple-300 text-sm shrink-0 whitespace-nowrap"
           >← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Omikuji</p>
             <p className="text-purple-300 text-xs">Oráculo japonés del templo</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
+            <FotoTradicion foto="/fotos/omikuji.webp" />
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6 text-center">
-              <Emblema simbolo="estrella" className="mb-3" />
               <p className="text-white/60 text-sm leading-relaxed">Escribe tu pregunta y el espíritu del templo sorteará tu fortuna.</p>
             </div>
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-6">

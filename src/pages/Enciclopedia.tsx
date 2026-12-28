@@ -14,6 +14,7 @@ import CabeceraPagina from '../components/CabeceraPagina'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   CATEGORIAS, SEO_INDICE, buscarFicha, categoriaDe, esCategoria, fichasDe, rutaDeFicha, seoDeCategoria, seoDeFicha, vecinas,
   type CategoriaId, type Ficha,
@@ -56,6 +57,7 @@ function Indice() {
   return (
     <div className="flex flex-col gap-6">
       <CabeceraPagina titulo="Enciclopedia espiritual" rutaAtras="/tradiciones" />
+      <FotoTradicion foto="/fotos/enciclopedia.webp" />
       <h1 className="text-white font-bold text-2xl text-center leading-snug">Enciclopedia espiritual</h1>
       <p className="text-white/80 text-sm leading-relaxed text-center">
         Qué significa cada cristal, chakra, runa y letra del Ogham, explicado con calma y desde la tradición.

@@ -17,6 +17,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   FECHA_MINIMA, GLIFO, MESES_CALENDARIO, ORBE, PLANETAS, PREGUNTAS, RUTA_RETORNOS, SEO_RETORNOS, TEXTO_PLANETA, TEXTO_RETORNO,
   calendarioDe, cicloDeJupiter, edadEn, parsearSlug, rutaDe, seoDePlaneta, situacionDe,
@@ -297,7 +298,7 @@ export default function RetornosPlanetarios() {
         <CabeceraPagina titulo="Retornos planetarios" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl leading-none text-[#C8980A] mb-3">{PLANETAS.map(p => GLIFO[p]).join(' ')}</p>
+          <FotoTradicion foto="/fotos/retornos-planetarios.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Retornos planetarios</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Cada planeta vuelve, tarde o temprano, al grado donde estaba el día que naciste. Venus lo hace cada año o poco más, Marte cada dos años y Júpiter cada doce. La astrología los toma como etapas para revisar algo concreto: los vínculos, la energía o el crecimiento. Es una tradición para reflexionar, no una predicción.</p>
         </div>

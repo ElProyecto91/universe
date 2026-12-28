@@ -10,6 +10,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import { localeActual } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'luna-oracle'
 
@@ -59,6 +60,8 @@ export default function LunaOracle() {
             <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
+
+        {!mostrar && <FotoTradicion foto="/portada/luna.webp" />}
 
         {/* Card fase lunar */}
         <div className="bg-[#0d0015] border border-purple-500/50 rounded-3xl p-6 text-center">

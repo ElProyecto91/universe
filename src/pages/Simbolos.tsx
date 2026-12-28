@@ -15,6 +15,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { traducir } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   CATEGORIAS, RUTA_SIMBOLOS, SEO_SIMBOLOS, TEXTO_NOTA, buscar, relacionados, rutaDe, seoDeSimbolo, simboloPorSlug,
   type Categoria, type Simbolo,
@@ -110,7 +111,7 @@ export default function Simbolos() {
         <CabeceraPagina titulo="Diccionario de símbolos" rutaAtras="/universo" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-5xl mb-2">🔮</p>
+          <FotoTradicion foto="/fotos/simbolos.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Diccionario universal de símbolos</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">
             Qué han significado animales, elementos, objetos y formas en distintas culturas, y una pregunta para pensar en cada uno. Es una guía para reflexionar, no una definición cerrada.

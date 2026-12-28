@@ -14,6 +14,7 @@ import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
 import SelectorCiudad from '../components/SelectorCiudad'
 import { guardarCiudad, leerCiudadGuardada, type Ciudad } from '../lib/ciudades'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   ASOCIACION, GLIFO_PLANETA, ORDEN_CALDEO, diaPlanetario, fechaCivil, horaActual, sumarDias,
   type HoraPlanetaria, type Planeta,
@@ -91,6 +92,7 @@ export default function HorasPlanetarias() {
 
         <CabeceraPagina titulo="Horas planetarias" rutaAtras="/tradiciones" />
 
+        <FotoTradicion foto="/fotos/horas-planetarias.webp" />
         <div className="text-center">
           <h1 className="text-white font-bold text-2xl leading-snug">Horas planetarias</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">El día se divide en 24 horas y cada una la rige un planeta clásico. Se calculan con el amanecer y el atardecer de tu ciudad.</p>

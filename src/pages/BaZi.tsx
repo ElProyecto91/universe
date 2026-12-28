@@ -11,6 +11,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'bazi'
 
@@ -254,20 +255,21 @@ export default function BaZi() {
   return (
     <PageLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => fase === 'resultado' ? resetear() : navigate('/tradiciones')}
-            className="text-purple-300 text-sm"
+            className="text-purple-300 text-sm shrink-0 whitespace-nowrap"
           >← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">BaZi · 八字</p>
             <p className="text-purple-300 text-xs">Cuatro Pilares del Destino</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {fase === 'datos' && (
           <div className="flex flex-col gap-4">
+            <FotoTradicion foto="/fotos/bazi.webp" />
             <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-5">
               <p className="text-white/60 text-sm text-center leading-relaxed">
                 Los Cuatro Pilares del Destino revelan tu energía esencial a través de tu fecha y hora de nacimiento.

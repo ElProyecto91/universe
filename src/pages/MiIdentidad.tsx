@@ -24,6 +24,7 @@ import { rutaDeArcano } from '../lib/arcanoDeNacimiento'
 import { rutaDeAnimal, fichaDe } from '../lib/horoscopoChino'
 import { nombreDeMes, rutaDeMes } from '../lib/piedraDeNacimiento'
 import { FICHAS as FICHAS_ELEMENTO, rutaDeElemento } from '../lib/testElemento'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'mi-identidad'
 const CLAVE_DATOS = 'cartaNatalDatos' // el mismo que la carta natal y «Tus tres grandes»: se escribe la fecha una sola vez
@@ -146,7 +147,7 @@ export default function MiIdentidad() {
         <CabeceraPagina titulo="Mi identidad simbólica" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-4xl leading-none mb-3">☀️ 🌙 🃏 🐉</p>
+          <FotoTradicion foto="/fotos/mi-identidad.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Mi identidad simbólica</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Tu fecha de nacimiento vista por varias tradiciones a la vez: Sol, Luna, número, arcano, animal chino y piedra en una sola tarjeta que puedes guardar o compartir.</p>
         </div>

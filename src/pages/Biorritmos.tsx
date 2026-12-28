@@ -9,6 +9,7 @@ import DisclaimerIA from '../components/DisclaimerIA'
 import CtaUpsell from '../components/CtaUpsell'
 import PageLayout from '../components/PageLayout'
 import { localeActual } from '../i18n/motor'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'biorritmos'
 
@@ -79,6 +80,8 @@ export default function Biorritmos() {
             <p className="text-purple-300 text-xs first-letter:uppercase">{hoy}</p>
           </div>
         </div>
+
+        {!mostrar && <FotoTradicion foto="/fotos/biorritmos.webp" />}
 
         {/* Indicadores visuales */}
         <div className="bg-[#0d0015] border border-white/15 rounded-3xl p-5 flex flex-col gap-4">

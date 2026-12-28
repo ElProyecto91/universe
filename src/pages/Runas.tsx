@@ -12,6 +12,7 @@ import { llamarGemini, useUserPlan, useAnalytics, registrarEvento } from '../lib
 import { sePuedeReintentar } from '../lib/gemini'
 import { guardarLectura } from '../hooks/useHistorial'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const RUNA_SVG: Record<string, string> = {
   'Fehu': '/runas/fehu.svg',
@@ -189,6 +190,7 @@ export default function Runas() {
 
         {fase === 'elegir' && (
           <div className="flex flex-col gap-5">
+            <FotoTradicion foto="/portada/runas.webp" />
 
             {/* Hero — muestra 8 runas decorativas */}
             <div className="flex justify-center gap-3 flex-wrap py-2">

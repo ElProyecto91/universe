@@ -16,6 +16,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t, traducir } from '../i18n/motor'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
+import FotoTradicion from '../components/FotoTradicion'
 import {
   MESES_NACIMIENTO, RUTA_PIEDRA, SEO_PIEDRA, buscarMes, mesDeNacimiento, nombreDeMes, rutaDeMes, seoDeMes,
   type Elemento, type MesNacimiento,
@@ -211,7 +212,7 @@ export default function PiedraDeNacimiento() {
         <CabeceraPagina titulo="Piedra, flor y color de nacimiento" rutaAtras="/tradiciones" />
 
         <div className="text-center">
-          <p aria-hidden="true" className="text-4xl leading-none mb-3">💎</p>
+          <FotoTradicion foto="/fotos/piedra-de-nacimiento.webp" className="mb-3" />
           <h1 className="text-white font-bold text-2xl leading-snug">Tu piedra, tu flor y tu color de nacimiento</h1>
           <p className="text-white/80 text-sm leading-relaxed mt-2">Cada mes tiene, según la tradición, su piedra, su flor y su color. Escribe tu fecha o elige tu mes: son símbolos para mirarte con calma, no para predecir nada.</p>
         </div>

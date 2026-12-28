@@ -14,6 +14,7 @@ import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import { localeActual } from '../i18n/motor'
 import CargandoLectura from '../components/CargandoLectura'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'color-oracle'
 
@@ -101,6 +102,8 @@ export default function ColorOracle() {
             <p className="text-white/40 text-xs">{userPlan.consultasRestantes}/{userPlan.limiteConsultasDia}</p>
           )}
         </div>
+
+        {!interpretacion && <FotoTradicion foto="/fotos/color.webp" />}
 
         <div className="bg-[#0d0015] border border-purple-500/50 rounded-3xl p-5 text-center">
           <p className="text-purple-400 text-xs tracking-widest uppercase mb-1">Color Oracle</p>

@@ -13,6 +13,7 @@ import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { localeActual, t } from '../i18n/motor'
 import { diasEntre, estadoRetrogrado, retrogradaciones, type EstadoRetrogrado, type PeriodoRetrogrado } from '../lib/calendarioAstral'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'mercurio-retrogrado'
 
@@ -72,6 +73,7 @@ export default function MercurioRetrogrado() {
           </div>
         </div>
 
+        <FotoTradicion foto="/fotos/mercurio-retrogrado.webp" />
         <h1 className="text-white font-bold text-2xl text-center leading-snug">¿Está Mercurio retrógrado hoy?</h1>
 
         {/* Respuesta */}

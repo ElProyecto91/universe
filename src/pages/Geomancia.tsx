@@ -14,6 +14,7 @@ import PageLayout from '../components/PageLayout'
 import TextoIA from '../components/TextoIA'
 import CargandoLectura from '../components/CargandoLectura'
 import Emblema from '../components/Emblema'
+import FotoTradicion from '../components/FotoTradicion'
 
 const HERRAMIENTA = 'geomancia'
 
@@ -247,23 +248,23 @@ export default function Geomancia() {
     <PageLayout>
       <div className="flex flex-col gap-6">
 
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => fase !== 'preguntar' ? resetear() : navigate('/tradiciones')}
-            className="text-purple-300 text-sm"
+            className="text-purple-300 text-sm shrink-0 whitespace-nowrap"
           >← Volver</button>
           <div className="flex-1 text-center">
             <p className="text-white font-semibold text-sm">Geomancia · علم الرمل</p>
             <p className="text-purple-300 text-xs">Ciencia de la arena · Tradición árabe</p>
           </div>
-          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5">✨ Premium</span>
+          <span className="text-purple-400 text-xs border border-purple-400/30 rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">✨ Premium</span>
         </div>
 
         {/* FASE: PREGUNTAR */}
         {fase === 'preguntar' && (
           <div className="flex flex-col gap-4">
+            <FotoTradicion foto="/fotos/geomancia.webp" />
             <div className="bg-[#0d0015] border border-amber-800/40 rounded-3xl p-6 text-center">
-              <Emblema simbolo="espiral" className="mb-3" />
               <p className="text-amber-600 text-xs tracking-widest uppercase mb-2">ʿIlm al-Raml · علم الرمل</p>
               <p className="text-white/60 text-xs leading-relaxed">La ciencia de la arena nació en el norte de África en el siglo IX. Dieciséis figuras formadas por puntos revelan la energía de cualquier pregunta. Patrimonio de la sabiduría islámica medieval.</p>
             </div>
