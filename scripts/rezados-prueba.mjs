@@ -108,6 +108,58 @@ ok(!/ISLAS|Todas las islas/.test(leer('src/pages/Rezados.tsx')), 'No hay filtro 
 ok(/const Rezados = cargaPerezosa\(\(\) => import\('\.\/pages\/Rezados'\)\)/.test(leer('src/App.tsx')), 'La página se carga de forma perezosa')
 ok(!/fetch\(|supabase|llamarGemini|from 'react'/.test(leer('src/lib/rezados.ts')), 'El módulo es puro: sin IA, sin red y sin React')
 
+console.log('── Una página y una imagen por región ──')
+{
+  const fotos = C.REGIONES.map(x => C.IMAGENES[x.id]?.foto)
+  ok(fotos.every(f => f && fs.existsSync(path.join(RAIZ, 'public', f))), 'Cada región tiene su imagen', fotos.join(', '))
+  const huellas = fotos.map(f => fs.readFileSync(path.join(RAIZ, 'public', f)).toString('base64'))
+  ok(new Set(huellas).size === C.REGIONES.length, 'No hay dos regiones con la misma imagen')
+  const ajenas = C.REGIONES.filter(x => C.IMAGENES[x.id].foto.startsWith('/rezados/'))
+  ok(ajenas.every(x => { const c = C.IMAGENES[x.id].credito; return c && c.autor && /^(CC|Dominio)/.test(c.licencia) && c.pagina.startsWith('https://commons.wikimedia.org/wiki/File:') }), 'Cada fotografía ajena lleva autor, licencia y enlace')
+  const sitemap = leer('public/sitemap.xml')
+  ok(C.REGIONES.every(x => sitemap.includes(`${C.rutaDeRegion(x.id)}</loc>`)), 'Cada región está en el sitemap')
+  ok(C.rutasRezados().length === C.REGIONES.length && leer('src/lib/rutasDinamicas.ts').includes('rutasRezados()'), 'Cada región tiene título para buscadores')
+  ok(C.regionPorSlug('chile')?.id === 'chile' && C.regionPorSlug('marte') === null, 'Una región que no existe no tiene página')
+  ok(leer('src/App.tsx').includes('path="/rezados/:region"'), 'La ruta de región existe')
+  ok(leer('src/pages/admin/etiquetas.ts').includes('rezados-canarios/'), 'Las páginas de región suman en «Rezados» en el panel')
+  for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
+    const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
+    const faltan = [...C.rutasRezados().flatMap(r => [r.pagina.titulo, r.pagina.descripcion]), 'Elige una región', '{0} rezados', 'Fotografía adaptada de', 'Créditos de las fotografías'].filter(t => !(t in dic))
+    ok(faltan.length === 0, `Las páginas de región, traducidas a «${idioma}»`, faltan.slice(0, 3).join(' | '))
+  }
+}
+
+console.log('── Cómo se pronuncia ──')
+{
+  const salida = path.join(carpeta, 'pronunciacion.mjs')
+  await build({ entryPoints: [path.join(RAIZ, 'src/lib/pronunciacion.ts')], bundle: true, format: 'esm', outfile: salida, logLevel: 'error' })
+  const P = await import(pathToFileURL(salida).href)
+  const LEX = JSON.parse(leer('src/lib/pronunciacion-lexico.json'))
+  const faltan = []
+  for (const r of C.REZADOS) {
+    const lengua = { escocia: 'en', portugal: 'pt' }[C.regionDe(r)]
+    if (lengua) for (const w of r.texto.match(/\p{L}+(?:[’'-]\p{L}+)*/gu)) if (!LEX[lengua][w.toLocaleLowerCase('es')]) faltan.push(w)
+  }
+  ok(faltan.length === 0, 'Toda palabra en inglés y en portugués tiene su pronunciación (añádela a pronunciacion-lexico.json)', [...new Set(faltan)].slice(0, 6).join(' '))
+  let malas = 0, sin = 0
+  for (const r of C.REZADOS) for (const l of ['es', 'en', 'pt', 'fr', 'it', 'de']) {
+    const region = C.regionDe(r), g = P.pronunciar(r.texto, region, l)
+    if (g === null) { if (P.necesitaGuia(r.texto, region, l)) sin++; continue }
+    if (/[ɐ-ʯθðŋæ]|undefined/u.test(g) || g.split('\n').length !== r.texto.split('\n').length) malas++
+  }
+  ok(sin === 0 && malas === 0, 'Las guías salen con letras corrientes y las mismas líneas que el rezado', `${sin} vacías, ${malas} mal`)
+  ok(P.pronunciar('Jesús, Jesús', 'canarias', 'en') === 'kheh-SOOS, kheh-SOOS', 'La jota se escribe «kh» para quien lee en inglés')
+  ok(P.pronunciar('Corazón', 'chile', 'en') === 'koh-rah-SOHN' && P.pronunciar('Corazón', 'asturias', 'en') === 'koh-rah-THOHN', 'Seseo en Chile; en Asturias, no')
+  ok(P.pronunciar('déxame', 'asturias', 'es') === 'DE-sha-me' && P.pronunciar('Dios', 'canarias', 'es') === null, 'En español solo sale donde hay sonidos ajenos')
+  ok(P.pronunciar('God bless', 'escocia', 'en') === null && P.pronunciar('God bless', 'escocia', 'es') === 'god bles', 'Quien ya lee en ese idioma no ve guía')
+  ok(leer('src/pages/Rezados.tsx').includes('pronunciar(r.texto'), 'La tarjeta de cada rezado la enseña')
+  for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
+    const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
+    const textos = ['Cómo se pronuncia', 'Guía aproximada: léela como si fuera tu idioma. La parte en MAYÚSCULAS se dice con más fuerza.', '«rr» es una erre fuerte; «sh» suena como al pedir silencio y «zh», igual pero con voz.']
+    ok(textos.every(t => t in dic), `La guía, explicada en «${idioma}»`)
+  }
+}
+
 fs.rmSync(carpeta, { recursive: true, force: true })
 console.log(fallos ? `\n${fallos} FALLOS` : '\nTODO CORRECTO')
 process.exit(fallos ? 1 : 0)

@@ -65,6 +65,7 @@ ok(idsRepetidos.length === 0, `/tradiciones no repite ninguna herramienta (${ids
 // La cabecera de cada página enseña la foto de su tarjeta. Ruta → archivo de página, según App.tsx.
 const CON_IMAGEN_PROPIA = new Set([
   '/cristales', '/elementos', '/horoscopo-celtico', '/pagan', '/ogham', '/tzolkin', '/tarot-marsella', '/tarot-diario', '/iching',
+  '/rezados-canarios', // una imagen por región; las vigila rezados-prueba.mjs
 ])
 const app = leer('src/App.tsx')
 const paginas = new Map([...app.matchAll(/const (\w+) *= *cargaPerezosa\(\(\) *=> *import\('\.\/pages\/(\w+)'\)/g)].map((m) => [m[1], m[2]]))

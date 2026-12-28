@@ -21,6 +21,8 @@
 
 import datos from './rezados-textos.json'
 
+import type { Pagina } from './seoPaginas'
+
 export const RUTA_REZADOS = '/rezados-canarios'
 
 /** `lengua` es la de los textos (atributo lang); la nota se muestra bajo el selector */
@@ -34,7 +36,62 @@ export const REGIONES = [
 ] as const
 export type RegionId = (typeof REGIONES)[number]['id']
 
+/** Imagen de cada región (4:5). Las fotografías son de Wikimedia Commons: se recortaron y retocaron, y su crédito se ve en pantalla */
+export const IMAGENES: Record<RegionId, { foto: string; credito?: { autor: string; licencia: string; licurl: string; pagina: string } }> = {
+  canarias: { foto: '/fotos/rezados-pintaderas.webp' },
+  asturias: {
+    foto: '/rezados/asturias.webp',
+    credito: {
+      autor: 'Cielo carmesí', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      pagina: 'https://commons.wikimedia.org/wiki/File:El_h%C3%B3rreo_es_el_almac%C3%A9n_de_cosechas_m%C3%A1s_antiguo_en_Asturias._Techo_a_4_aguas,_estructura_de_madera_sobre_4_pilares_tambi%C3%A9n_de_madera.jpg',
+    },
+  },
+  galicia: {
+    foto: '/rezados/galicia.webp',
+    credito: {
+      autor: 'Luis Miguel Bugallo Sánchez (Lmbuga)', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      pagina: 'https://commons.wikimedia.org/wiki/File:2017._Cruceiro_en_Palmeira._Ribeira._Galiza_Galicia.jpg',
+    },
+  },
+  portugal: {
+    foto: '/rezados/portugal.webp',
+    credito: {
+      autor: 'Joseolgon', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      pagina: 'https://commons.wikimedia.org/wiki/File:Ponte_das_Alminhas_(5).jpg',
+    },
+  },
+  chile: {
+    foto: '/rezados/chile.webp',
+    credito: {
+      autor: 'Marcelo González Riquelme', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      pagina: 'https://commons.wikimedia.org/wiki/File:Capilla_de_Apiao.jpg',
+    },
+  },
+  escocia: {
+    foto: '/rezados/escocia.webp',
+    credito: {
+      autor: 'Tom Parnell', licencia: 'CC BY-SA 2.0', licurl: 'https://creativecommons.org/licenses/by-sa/2.0',
+      pagina: 'https://commons.wikimedia.org/wiki/File:Blackhouse_42,_Arnol_(32837275767).jpg',
+    },
+  },
+}
+
+export type Region = (typeof REGIONES)[number]
 export const regionDe = (r: Rezado): RegionId => r.region ?? 'canarias'
+export const regionPorSlug = (slug: string): Region | null => REGIONES.find(r => r.id === slug) ?? null
+export const rutaDeRegion = (id: RegionId) => `/rezados/${id}`
+
+/** Título y descripción de la página de cada región (también para buscadores) */
+const SEO_REGION: Record<RegionId, Pagina> = {
+  canarias: { titulo: 'Rezados y ensalmos de Canarias', descripcion: 'Santiguados y rezados de Lanzarote y Tenerife, agrupados por lo que se pedía, con para qué se rezaba cada uno y su historia.' },
+  asturias: { titulo: 'Rezados y ensalmos de Asturias', descripcion: 'Rezados en castellano y asturiano publicados en 1922, con para qué se rezaba cada uno y la historia de cómo se recogieron.' },
+  galicia: { titulo: 'Rezados y ensalmos de Galicia', descripcion: 'Rezados en castellano y gallego publicados en 1910, con para qué se rezaba cada uno y la historia de cómo se recogieron.' },
+  portugal: { titulo: 'Rezados y ensalmos de Portugal', descripcion: 'Rezados en portugués antiguo publicados entre 1882 y 1910, con para qué se rezaba cada uno y la historia de cómo se recogieron.' },
+  chile: { titulo: 'Rezados y ensalmos de Chile', descripcion: 'Oraciones y ensalmos del pueblo chileno publicados en 1910, con para qué se rezaba cada uno y la historia de cómo se recogieron.' },
+  escocia: { titulo: 'Rezados y ensalmos de Escocia', descripcion: 'Rezados de las Tierras Altas publicados en 1900, en la versión inglesa de su recopilador, con para qué se rezaba cada uno y su historia.' },
+}
+export const seoDeRegion = (r: Region): Pagina => SEO_REGION[r.id]
+export const rutasRezados = (): { ruta: string; pagina: Pagina }[] => REGIONES.map(r => ({ ruta: rutaDeRegion(r.id), pagina: SEO_REGION[r.id] }))
 
 /** Qué son estas fórmulas. Solo hechos comprobados: nada de orígenes supuestos */
 export const ENSALMO = [
