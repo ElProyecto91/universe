@@ -144,6 +144,7 @@
  "«Lamparón» era el nombre antiguo de los ganglios del cuello hinchados o abiertos, las escrófulas.": "„Lamparón“ war der alte Name für geschwollene oder offene Halslymphknoten, die Skrofeln.",
  "«Mal bravo» era el nombre que se daba a varias enfermedades graves, como el garrotillo.": "„Mal bravo“ nannte man mehrere schwere Krankheiten, etwa den Krupp.",
  "«Padrejón» y «mal de madre» eran nombres para dolores de vientre muy distintos entre sí.": "„Padrejón“ und „mal de madre“ waren Namen für sehr verschiedene Bauchschmerzen.",
+ "«rr» es una erre fuerte; «sh» suena como al pedir silencio y «zh», igual pero con voz.": "„ch“ wie in „Bach“, „rr“ ist ein gerolltes R, „th“ und „dh“ wie im Englischen.",
  "«Tener el sol en la cabeza» era como se llamaba al malestar y al dolor de cabeza después de haber estado mucho al sol.": "„Die Sonne im Kopf haben“ nannte man Unwohlsein und Kopfschmerzen nach langem Aufenthalt in der Sonne.",
  "(aprendida)": "(gelernt)",
  "(email, teléfono, redes sociales, etc.) a los usuarios a través de la plataforma": "(E-Mail, Telefon, soziale Netzwerke usw.) an Nutzer über die Plattform",
@@ -170,6 +171,7 @@
  "{0} está disponible en el plan Premium": "{0} ist im Premium-Plan verfügbar",
  "{0} herramientas gratuitas, abiertas a todo el mundo.": "{0} kostenlose Werkzeuge, für alle offen.",
  "{0} Retrógrado": "{0} rückläufig",
+ "{0} rezados": "{0} Gebete",
  "{0} y {1}": "{0} und {1}",
  "{0} y {1}: {2} ({3}°).": "{0} und {1}: {2} ({3}°).",
  "{0}, {1}, {2} y {3}": "{0}, {1}, {2} und {3}",
@@ -849,6 +851,7 @@
  "Cómo se construye {0}, qué se sabe de su historia y qué puede invitarte a pensar. Gratis, interactivo y sin registrarte.": "Wie {0} konstruiert wird, was man über seine Geschichte weiß und worüber es dich nachdenken lassen kann. Kostenlos, interaktiv und ohne Registrierung.",
  "Cómo se elige": "Wie ausgewählt wird",
  "Cómo se lee en el Marsella": "So liest man sie im Marseille",
+ "Cómo se pronuncia": "So spricht man es aus",
  "Cómo se reparten por áreas": "Wie sie sich auf die Bereiche verteilen",
  "Cómo se ve desde {0}": "So sieht es in {0} aus",
  "Cómo se vive": "Wie es sich anfühlt",
@@ -1786,6 +1789,7 @@
  "Guerrero": "Krieger",
  "Guía": "Führung",
  "Guía · Oráculo": "Führung · Orakel",
+ "Guía aproximada: léela como si fuera tu idioma. La parte en MAYÚSCULAS se dice con más fuerza.": "Ungefähre Hilfe: Lies es, als wäre es deine Sprache. Der GROSS geschriebene Teil wird betont.",
  "guía astrológica": "astrologischer Begleiter",
  "Guía de activación": "Aktivierungsanleitung",
  "Guía de cristales · Tradiciones del mundo": "Kristallführer · Traditionen der Welt",
@@ -4116,6 +4120,5 @@
  "Zona horaria": "Zeitzone",
  "ʿIlm al-raml · Tradición árabe-medieval": "ʿIlm al-raml · Arabisch-mittelalterliche Tradition",
  "ʿIlm al-Raml · علم الرمل": "ʿIlm al-Raml · علم الرمل",
- "མོ་ · Mo Tibetano": "མོ་ · Tibetisches Mo",
-  "{0} rezados": "{0} Gebete"
+ "མོ་ · Mo Tibetano": "མོ་ · Tibetisches Mo"
 }

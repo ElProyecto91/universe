@@ -12,7 +12,8 @@ import PageLayout from '../components/PageLayout'
 import CabeceraPagina from '../components/CabeceraPagina'
 import { useUserPlan } from '../hooks/useUserPlan'
 import { useAnalytics } from '../hooks/useAnalytics'
-import { traducir } from '../i18n/motor'
+import { idiomaActual, traducir } from '../i18n/motor'
+import { pronunciar } from '../lib/pronunciacion'
 import { aplicarSeo, registrarSeo } from '../lib/seo'
 import { PAGINAS } from '../lib/seoPaginas'
 import FotoTradicion from '../components/FotoTradicion'
@@ -45,6 +46,7 @@ function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
   const [copiado, setCopiado] = useState(false)
   const males = malesQueNombra(r)
   const region = REGIONES.find(x => x.id === regionDe(r))!
+  const guia = useMemo(() => pronunciar(r.texto, region.id, idiomaActual()), [r, region])
 
   const copiar = async () => {
     try {
@@ -69,6 +71,16 @@ function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
       <div className="px-4 pb-4 flex flex-col gap-3 border-t border-white/15 pt-3">
         {r.nota && <p className="text-purple-300 text-xs leading-relaxed">{NOTAS[r.nota]}</p>}
         <p translate="no" lang={region.lengua} className="text-white text-base leading-loose whitespace-pre-line">{r.texto}</p>
+        {guia && (
+          <details className="border border-white/15 rounded-2xl">
+            <summary className={`cursor-pointer px-4 py-2 text-purple-300 text-sm font-semibold rounded-2xl ${FOCO}`}>Cómo se pronuncia</summary>
+            <div className="px-4 pb-3 flex flex-col gap-2">
+              <p translate="no" className="text-white text-base leading-loose whitespace-pre-line">{guia}</p>
+              <p className="text-white/50 text-xs leading-relaxed">Guía aproximada: léela como si fuera tu idioma. La parte en MAYÚSCULAS se dice con más fuerza.</p>
+              <p className="text-white/50 text-xs leading-relaxed">«rr» es una erre fuerte; «sh» suena como al pedir silencio y «zh», igual pero con voz.</p>
+            </div>
+          </details>
+        )}
         {r.despues && <p className="text-white/50 text-sm leading-relaxed">{DESPUES[r.despues]}</p>}
         <div className="flex flex-col gap-2 border-t border-white/15 pt-3">
           <h3 className={etiqueta}>Para qué se rezaba</h3>

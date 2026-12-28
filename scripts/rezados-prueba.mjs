@@ -129,6 +129,37 @@ console.log('── Una página y una imagen por región ──')
   }
 }
 
+console.log('── Cómo se pronuncia ──')
+{
+  const salida = path.join(carpeta, 'pronunciacion.mjs')
+  await build({ entryPoints: [path.join(RAIZ, 'src/lib/pronunciacion.ts')], bundle: true, format: 'esm', outfile: salida, logLevel: 'error' })
+  const P = await import(pathToFileURL(salida).href)
+  const LEX = JSON.parse(leer('src/lib/pronunciacion-lexico.json'))
+  const faltan = []
+  for (const r of C.REZADOS) {
+    const lengua = { escocia: 'en', portugal: 'pt' }[C.regionDe(r)]
+    if (lengua) for (const w of r.texto.match(/\p{L}+(?:[’'-]\p{L}+)*/gu)) if (!LEX[lengua][w.toLocaleLowerCase('es')]) faltan.push(w)
+  }
+  ok(faltan.length === 0, 'Toda palabra en inglés y en portugués tiene su pronunciación (añádela a pronunciacion-lexico.json)', [...new Set(faltan)].slice(0, 6).join(' '))
+  let malas = 0, sin = 0
+  for (const r of C.REZADOS) for (const l of ['es', 'en', 'pt', 'fr', 'it', 'de']) {
+    const region = C.regionDe(r), g = P.pronunciar(r.texto, region, l)
+    if (g === null) { if (P.necesitaGuia(r.texto, region, l)) sin++; continue }
+    if (/[ɐ-ʯθðŋæ]|undefined/u.test(g) || g.split('\n').length !== r.texto.split('\n').length) malas++
+  }
+  ok(sin === 0 && malas === 0, 'Las guías salen con letras corrientes y las mismas líneas que el rezado', `${sin} vacías, ${malas} mal`)
+  ok(P.pronunciar('Jesús, Jesús', 'canarias', 'en') === 'kheh-SOOS, kheh-SOOS', 'La jota se escribe «kh» para quien lee en inglés')
+  ok(P.pronunciar('Corazón', 'chile', 'en') === 'koh-rah-SOHN' && P.pronunciar('Corazón', 'asturias', 'en') === 'koh-rah-THOHN', 'Seseo en Chile; en Asturias, no')
+  ok(P.pronunciar('déxame', 'asturias', 'es') === 'DE-sha-me' && P.pronunciar('Dios', 'canarias', 'es') === null, 'En español solo sale donde hay sonidos ajenos')
+  ok(P.pronunciar('God bless', 'escocia', 'en') === null && P.pronunciar('God bless', 'escocia', 'es') === 'god bles', 'Quien ya lee en ese idioma no ve guía')
+  ok(leer('src/pages/Rezados.tsx').includes('pronunciar(r.texto'), 'La tarjeta de cada rezado la enseña')
+  for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
+    const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
+    const textos = ['Cómo se pronuncia', 'Guía aproximada: léela como si fuera tu idioma. La parte en MAYÚSCULAS se dice con más fuerza.', '«rr» es una erre fuerte; «sh» suena como al pedir silencio y «zh», igual pero con voz.']
+    ok(textos.every(t => t in dic), `La guía, explicada en «${idioma}»`)
+  }
+}
+
 fs.rmSync(carpeta, { recursive: true, force: true })
 console.log(fallos ? `\n${fallos} FALLOS` : '\nTODO CORRECTO')
 process.exit(fallos ? 1 : 0)

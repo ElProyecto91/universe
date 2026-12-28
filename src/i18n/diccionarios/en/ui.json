@@ -144,6 +144,7 @@
  "«Lamparón» era el nombre antiguo de los ganglios del cuello hinchados o abiertos, las escrófulas.": "“Lamparón” was the old name for swollen or open glands in the neck, known as scrofula.",
  "«Mal bravo» era el nombre que se daba a varias enfermedades graves, como el garrotillo.": "“Mal bravo” was the name given to several serious illnesses, such as croup.",
  "«Padrejón» y «mal de madre» eran nombres para dolores de vientre muy distintos entre sí.": "“Padrejón” and “mal de madre” were names for very different kinds of belly pain.",
+ "«rr» es una erre fuerte; «sh» suena como al pedir silencio y «zh», igual pero con voz.": "“kh” sounds like the ch in “loch”, “rr” is a rolled r, and “th” and “dh” are as in “think” and “this”.",
  "«Tener el sol en la cabeza» era como se llamaba al malestar y al dolor de cabeza después de haber estado mucho al sol.": "“Having the sun in your head” was the name for feeling unwell with a headache after a long time in the sun.",
  "(aprendida)": "(learned)",
  "(email, teléfono, redes sociales, etc.) a los usuarios a través de la plataforma": "(email, phone, social media, etc.) to users through the platform",
@@ -170,6 +171,7 @@
  "{0} está disponible en el plan Premium": "{0} is available on the Premium plan",
  "{0} herramientas gratuitas, abiertas a todo el mundo.": "{0} free tools, open to everyone.",
  "{0} Retrógrado": "{0} Retrograde",
+ "{0} rezados": "{0} prayers",
  "{0} y {1}": "{0} and {1}",
  "{0} y {1}: {2} ({3}°).": "{0} and {1}: {2} ({3}°).",
  "{0}, {1}, {2} y {3}": "{0}, {1}, {2} and {3}",
@@ -849,6 +851,7 @@
  "Cómo se construye {0}, qué se sabe de su historia y qué puede invitarte a pensar. Gratis, interactivo y sin registrarte.": "How {0} is built, what is known of its history and what it may invite you to think about. Free, interactive and no sign-up.",
  "Cómo se elige": "How it's chosen",
  "Cómo se lee en el Marsella": "How it is read in the Marseille",
+ "Cómo se pronuncia": "How to pronounce it",
  "Cómo se reparten por áreas": "How they are spread across areas",
  "Cómo se ve desde {0}": "How it looks from {0}",
  "Cómo se vive": "How it feels",
@@ -1786,6 +1789,7 @@
  "Guerrero": "Warrior",
  "Guía": "Guide",
  "Guía · Oráculo": "Guidance · Oracle",
+ "Guía aproximada: léela como si fuera tu idioma. La parte en MAYÚSCULAS se dice con más fuerza.": "Approximate guide: read it as if it were your own language. The part in CAPITALS is said with more force.",
  "guía astrológica": "astrological guide",
  "Guía de activación": "Activation guide",
  "Guía de cristales · Tradiciones del mundo": "Crystal guide · Traditions of the world",
@@ -4116,6 +4120,5 @@
  "Zona horaria": "Time zone",
  "ʿIlm al-raml · Tradición árabe-medieval": "ʿIlm al-raml · Arab-medieval tradition",
  "ʿIlm al-Raml · علم الرمل": "ʿIlm al-Raml · علم الرمل",
- "མོ་ · Mo Tibetano": "མོ་ · Tibetan Mo",
-  "{0} rezados": "{0} prayers"
+ "མོ་ · Mo Tibetano": "མོ་ · Tibetan Mo"
 }
