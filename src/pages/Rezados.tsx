@@ -97,20 +97,6 @@ function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
   )
 }
 
-function Credito({ region }: { region: Region }) {
-  const c = IMAGENES[region.id].credito
-  if (!c) return null
-  return (
-    <p className="text-white/50 text-xs text-center leading-relaxed">
-      <span>Fotografía adaptada de</span>{' '}
-      <a href={c.pagina} target="_blank" rel="noopener noreferrer" translate="no" className={`underline ${FOCO}`}>{c.autor}</a>
-      {' · '}
-      <a href={c.licurl} target="_blank" rel="noopener noreferrer license" translate="no" className={`underline ${FOCO}`}>{c.licencia}</a>
-      <span translate="no">{' · Wikimedia Commons'}</span>
-    </p>
-  )
-}
-
 function Lista({ rezados, conRegion }: { rezados: Rezado[]; conRegion: boolean }) {
   const grupos = agrupados(rezados)
   return (
@@ -150,8 +136,7 @@ function PaginaRegion({ region }: { region: Region }) {
       <CabeceraPagina titulo="Rezados y ensalmos" rutaAtras={RUTA_REZADOS} />
 
       <div className="flex flex-col gap-2 text-center">
-        <FotoTradicion foto={IMAGENES[region.id].foto} />
-        <Credito region={region} />
+        <FotoTradicion foto={IMAGENES[region.id]} />
         <h1 className="text-white font-bold text-2xl leading-snug">{seoDeRegion(region).titulo}</h1>
         <p className="text-white/80 text-sm leading-relaxed">{TEXTO_AVISO}</p>
         <p className="text-white/50 text-xs leading-relaxed">{region.nota}</p>
@@ -193,24 +178,13 @@ function Entrada() {
             {REGIONES.map(x => (
               <Link key={x.id} to={rutaDeRegion(x.id)} className={`flex flex-col items-center gap-1 text-center rounded-2xl ${FOCO}`}>
                 <span className="block w-full aspect-[4/5] overflow-hidden rounded-t-[72px] rounded-b-2xl border border-[#C8980A]/50">
-                  <img src={IMAGENES[x.id].foto} alt="" width={520} height={650} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <img src={IMAGENES[x.id]} alt="" width={520} height={650} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </span>
                 <span className="text-white text-sm font-semibold mt-1">{x.nombre}</span>
                 <span className="text-white/50 text-xs">{hayTextos(x.id) ? `${cuantos(x.id)} rezados` : 'Solo historia'}</span>
               </Link>
             ))}
           </div>
-          <details className="text-center">
-            <summary className={`cursor-pointer text-white/50 text-xs py-2 ${FOCO}`}>Créditos de las fotografías</summary>
-            <div className="flex flex-col gap-2 pt-2">
-              {REGIONES.filter(x => IMAGENES[x.id].credito).map(x => (
-                <div key={x.id}>
-                  <p className="text-white text-xs">{x.nombre}</p>
-                  <Credito region={x} />
-                </div>
-              ))}
-            </div>
-          </details>
         </>
       )}
     </div>

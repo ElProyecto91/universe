@@ -34,44 +34,14 @@ export const REGIONES = [
 ] as const
 export type RegionId = (typeof REGIONES)[number]['id']
 
-/** Imagen de cada región (4:5). Las fotografías son de Wikimedia Commons: se recortaron y retocaron, y su crédito se ve en pantalla */
-export const IMAGENES: Record<RegionId, { foto: string; credito?: { autor: string; licencia: string; licurl: string; pagina: string } }> = {
-  canarias: { foto: '/fotos/rezados-pintaderas.webp' },
-  asturias: {
-    foto: '/rezados/asturias.webp',
-    credito: {
-      autor: 'Cielo carmesí', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
-      pagina: 'https://commons.wikimedia.org/wiki/File:El_h%C3%B3rreo_es_el_almac%C3%A9n_de_cosechas_m%C3%A1s_antiguo_en_Asturias._Techo_a_4_aguas,_estructura_de_madera_sobre_4_pilares_tambi%C3%A9n_de_madera.jpg',
-    },
-  },
-  galicia: {
-    foto: '/rezados/galicia.webp',
-    credito: {
-      autor: 'Luis Miguel Bugallo Sánchez (Lmbuga)', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
-      pagina: 'https://commons.wikimedia.org/wiki/File:2017._Cruceiro_en_Palmeira._Ribeira._Galiza_Galicia.jpg',
-    },
-  },
-  portugal: {
-    foto: '/rezados/portugal.webp',
-    credito: {
-      autor: 'Joseolgon', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
-      pagina: 'https://commons.wikimedia.org/wiki/File:Ponte_das_Alminhas_(5).jpg',
-    },
-  },
-  chile: {
-    foto: '/rezados/chile.webp',
-    credito: {
-      autor: 'Marcelo González Riquelme', licencia: 'CC BY-SA 4.0', licurl: 'https://creativecommons.org/licenses/by-sa/4.0',
-      pagina: 'https://commons.wikimedia.org/wiki/File:Capilla_de_Apiao.jpg',
-    },
-  },
-  escocia: {
-    foto: '/rezados/escocia.webp',
-    credito: {
-      autor: 'Tom Parnell', licencia: 'CC BY-SA 2.0', licurl: 'https://creativecommons.org/licenses/by-sa/2.0',
-      pagina: 'https://commons.wikimedia.org/wiki/File:Blackhouse_42,_Arnol_(32837275767).jpg',
-    },
-  },
+/** Imagen de cada región (4:5). Todas son ilustraciones propias, sin derechos de terceros (scripts/rezados-dibujos.cjs) */
+export const IMAGENES: Record<RegionId, string> = {
+  asturias: '/rezados/asturias-dibujo.webp',
+  galicia: '/rezados/galicia-dibujo.webp',
+  portugal: '/rezados/portugal-dibujo.webp',
+  chile: '/rezados/chile-dibujo.webp',
+  escocia: '/rezados/escocia-dibujo.webp',
+  canarias: '/fotos/rezados-pintaderas.webp',
 }
 
 export type Region = (typeof REGIONES)[number]
