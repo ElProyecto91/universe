@@ -53,7 +53,7 @@ ok(C.MALES.every(([n]) => R.some(r => C.malesQueNombra(r).includes(n))), 'Ningú
 ok(R.every(r => C.malesQueNombra(r).every(n => C.MALES.find(m => m[0] === n)[1].test(r.texto))), 'Solo se listan males que las palabras nombran')
 ok(!C.MALES.some(([n]) => /cáncer|gangrena/.test(n)), 'No se destacan cáncer ni gangrena')
 ok(Object.values(C.DETALLES).every(t => !/\b(orín|orina|emplasto|ungüento|cataplasma|infusión|unto|manteca|moralillo|ortiga|malva)\b/i.test(t)), 'La explicación no arrastra remedios')
-ok(R.every(r => ['cancionero', 'haria', 'casariego', 'llano', 'rodriguez', 'vasconcellos', 'laval', 'carmichael'].includes(r.fuente)), 'Cada rezado tiene anotada su procedencia')
+ok(R.every(r => ['cancionero', 'haria', 'casariego', 'llano', 'rodriguez', 'vasconcellos', 'laval', 'carmichael', 'wilde'].includes(r.fuente)), 'Cada rezado tiene anotada su procedencia')
 ok(R.every(r => !r.despues || C.DESPUES[r.despues]), 'Las indicaciones finales existen')
 ok(R.every(r => !r.nota || C.NOTAS[r.nota]), 'Las notas existen')
 ok(R.every(r => r.texto.length > 25 && r.texto === r.texto.trim()), 'Cada rezado tiene texto')
@@ -115,7 +115,9 @@ console.log('── Una página y una imagen por región ──')
   const huellas = fotos.map(f => fs.readFileSync(path.join(RAIZ, 'public', f)).toString('base64'))
   ok(new Set(huellas).size === C.REGIONES.length, 'No hay dos regiones con la misma imagen')
   const ajenas = C.REGIONES.filter(x => C.IMAGENES[x.id].foto.startsWith('/rezados/'))
-  ok(ajenas.every(x => { const c = C.IMAGENES[x.id].credito; return c && c.autor && /^(CC|Dominio)/.test(c.licencia) && c.pagina.startsWith('https://commons.wikimedia.org/wiki/File:') }), 'Cada fotografía ajena lleva autor, licencia y enlace')
+  ok(ajenas.every(x => { const c = C.IMAGENES[x.id].credito; const commons = c?.pagina.startsWith('https://commons.wikimedia.org/wiki/File:') && /^(CC|Dominio)/.test(c.licencia) && c.licurl
+    const nasa = c?.pagina.startsWith('https://worldview.earthdata.nasa.gov/') && c.licencia === 'Dominio público'
+    return c && c.autor && (commons || nasa) }), 'Cada fotografía ajena lleva autor, licencia y enlace')
   const sitemap = leer('public/sitemap.xml')
   ok(C.REGIONES.every(x => sitemap.includes(`${C.rutaDeRegion(x.id)}</loc>`)), 'Cada región está en el sitemap')
   ok(C.rutasRezados().length === C.REGIONES.length && leer('src/lib/rutasDinamicas.ts').includes('rutasRezados()'), 'Cada región tiene título para buscadores')
@@ -137,7 +139,7 @@ console.log('── Cómo se pronuncia ──')
   const LEX = JSON.parse(leer('src/lib/pronunciacion-lexico.json'))
   const faltan = []
   for (const r of C.REZADOS) {
-    const lengua = { escocia: 'en', portugal: 'pt' }[C.regionDe(r)]
+    const lengua = { escocia: 'en', irlanda: 'en', portugal: 'pt' }[C.regionDe(r)]
     if (lengua) for (const w of r.texto.match(/\p{L}+(?:[’'-]\p{L}+)*/gu)) if (!LEX[lengua][w.toLocaleLowerCase('es')]) faltan.push(w)
   }
   ok(faltan.length === 0, 'Toda palabra en inglés y en portugués tiene su pronunciación (añádela a pronunciacion-lexico.json)', [...new Set(faltan)].slice(0, 6).join(' '))

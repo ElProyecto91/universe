@@ -1,7 +1,7 @@
 // src/lib/rezados.ts
 // ============================================================
 // Semitua — Rezados y ensalmos de tradición oral
-// Rezados, santiguados y ensalmos de Canarias, Asturias, Galicia, Portugal, Chile y Escocia, agrupados por región y por lo que se pedía con ellos.
+// Rezados, santiguados y ensalmos de Canarias, Asturias, Galicia, Portugal, Chile, Escocia e Irlanda, agrupados por región y por lo que se pedía con ellos.
 // Solo están las palabras: las «curas» y remedios que las fuentes describen junto a ellas NO se publican (alguno es peligroso).
 // Es patrimonio y fe popular, NO medicina.
 // Los textos viven en rezados-textos.json a propósito: no se traducen (se rezan en su lengua) y así el extractor de traducciones no los toca.
@@ -14,7 +14,8 @@
 //   vasconcellos → J. Leite de Vasconcellos (dir.), «Annuario para o estudo das tradições populares portuguezas» (1882)
 //   laval        → R. A. Laval, «Oraciones, ensalmos i conjuros del pueblo chileno» (1910)
 //   carmichael   → A. Carmichael, «Carmina Gadelica», vol. I (1900), versión inglesa del propio recopilador
-// Las cinco últimas obras son de dominio público (sus autores murieron antes de 1945) y se cotejaron con las páginas escaneadas
+//   wilde        → Lady Wilde, «Ancient Legends, Mystic Charms, and Superstitions of Ireland», vol. II (1887), versión inglesa del irlandés
+// Las seis últimas obras son de dominio público (sus autores murieron antes de 1945) y se cotejaron con las páginas escaneadas
 // en archive.org. No añadas textos de antologías modernas: pueden tener derechos.
 // Sin IA y sin red. Módulo puro (sin React): lo prueba Node y lo lee scripts/prerender-seo.mjs.
 // ============================================================
@@ -33,11 +34,12 @@ export const REGIONES = [
   { id: 'portugal', nombre: 'Portugal', lengua: 'pt', nota: 'En portugués antiguo, publicados entre 1882 y 1910.' },
   { id: 'chile', nombre: 'Chile', lengua: 'es', nota: 'Publicados en 1910. Se copian con la ortografía del libro, que escribe «i» en lugar de «y».' },
   { id: 'escocia', nombre: 'Escocia', lengua: 'en', nota: 'De las Tierras Altas, publicados en 1900. Es la versión inglesa que hizo su recopilador a partir del gaélico.' },
+  { id: 'irlanda', nombre: 'Irlanda', lengua: 'en', nota: 'Publicados en 1887. El libro los da en inglés, traducidos del irlandés.' },
 ] as const
 export type RegionId = (typeof REGIONES)[number]['id']
 
-/** Imagen de cada región (4:5). Las fotografías son de Wikimedia Commons: se recortaron y retocaron, y su crédito se ve en pantalla */
-export const IMAGENES: Record<RegionId, { foto: string; credito?: { autor: string; licencia: string; licurl: string; pagina: string } }> = {
+/** Imagen de cada región (4:5). Fotografías de Wikimedia Commons (Irlanda: imagen de satélite de la NASA): recortadas y retocadas, con su crédito en pantalla */
+export const IMAGENES: Record<RegionId, { foto: string; credito?: { autor: string; licencia: string; licurl?: string; pagina: string; archivo?: string } }> = {
   canarias: { foto: '/fotos/rezados-pintaderas.webp' },
   asturias: {
     foto: '/rezados/asturias.webp',
@@ -74,6 +76,11 @@ export const IMAGENES: Record<RegionId, { foto: string; credito?: { autor: strin
       pagina: 'https://commons.wikimedia.org/wiki/File:Blackhouse_42,_Arnol_(32837275767).jpg',
     },
   },
+  irlanda: {
+    foto: '/rezados/irlanda.webp',
+    // Irlanda vista por el satélite Suomi NPP (VIIRS) el 27 de junio de 2018. Las imágenes de la NASA no tienen derechos de autor
+    credito: { autor: 'NASA Worldview', licencia: 'Dominio público', pagina: 'https://worldview.earthdata.nasa.gov/?v=-11.14,51.1,-4.96,55.7&t=2018-06-27', archivo: 'Suomi NPP, 27-06-2018' },
+  },
 }
 
 export type Region = (typeof REGIONES)[number]
@@ -89,6 +96,7 @@ const SEO_REGION: Record<RegionId, Pagina> = {
   portugal: { titulo: 'Rezados y ensalmos de Portugal', descripcion: 'Rezados en portugués antiguo publicados entre 1882 y 1910, con para qué se rezaba cada uno y la historia de cómo se recogieron.' },
   chile: { titulo: 'Rezados y ensalmos de Chile', descripcion: 'Oraciones y ensalmos del pueblo chileno publicados en 1910, con para qué se rezaba cada uno y la historia de cómo se recogieron.' },
   escocia: { titulo: 'Rezados y ensalmos de Escocia', descripcion: 'Rezados de las Tierras Altas publicados en 1900, en la versión inglesa de su recopilador, con para qué se rezaba cada uno y su historia.' },
+  irlanda: { titulo: 'Rezados y ensalmos de Irlanda', descripcion: 'Ensalmos y bendiciones de Irlanda publicados en 1887, en inglés, con para qué se decía cada uno y su historia.' },
 }
 export const seoDeRegion = (r: Region): Pagina => SEO_REGION[r.id]
 export const rutasRezados = (): { ruta: string; pagina: Pagina }[] => REGIONES.map(r => ({ ruta: rutaDeRegion(r.id), pagina: SEO_REGION[r.id] }))
@@ -123,6 +131,10 @@ export const HISTORIA: Record<RegionId, string[]> = {
   escocia: [
     'Alexander Carmichael (1832-1912), nacido en la isla de Lismore y empleado de Hacienda, pasó más de cuarenta años apuntando lo que le recitaban hombres y mujeres de las Tierras Altas y las islas, sobre todo las Hébridas Exteriores. En 1900 publicó los dos primeros tomos de «Carmina Gadelica».',
     'Él achacaba la pérdida de esta tradición a la Reforma protestante, las rebeliones, los desalojos de campesinos y la escuela. Los estudiosos han discutido cuánto retocó los textos, así que no conviene leerlos como copias exactas.',
+  ],
+  irlanda: [
+    'Los publicó en 1887 Lady Wilde, madre del escritor Oscar Wilde, en un libro de leyendas, ensalmos y supersticiones de Irlanda. Cuenta que muchos relatos se los habían narrado campesinos, en irlandés o en el inglés de Irlanda, y que donde más se conservaban era en las islas y en la costa oeste.',
+    'El libro da los ensalmos en inglés, no en las palabras irlandesas. En el mismo capítulo había remedios y fórmulas para enamorar o para dañar: aquí solo están palabras para pedir salud, amparo o bendición.',
   ],
 }
 
@@ -207,6 +219,12 @@ export const USOS: Record<string, string> = {
   brujos: 'Se rezaba contra los brujos y sus males.',
   'animal-bravo': 'Se rezaba ante un animal bravo.',
   'animal-enfermo': 'Se rezaba al atender a un animal enfermo.',
+  fuego: 'Se rezaba por la mañana, al encender el fuego.',
+  viaje: 'Se rezaba al emprender un viaje.',
+  ahogarse: 'Se rezaba contra el peligro de ahogarse.',
+  anciana: 'Se rezaba como bendición a una mujer anciana.',
+  'dolor-ojos': 'Se rezaba contra el dolor de ojos.',
+  espina: 'Se rezaba para sacar una espina.',
 }
 
 /** Una explicación algo más larga de cada uso: qué era el mal y cómo se usaba. Los detalles de uso salen de las fuentes; nunca remedios */
@@ -271,11 +289,17 @@ export const DETALLES: Record<string, string> = {
   brujos: 'Se decían cuando se temía a un brujo o se oía un ave de mal agüero.',
   'animal-bravo': 'Se creía que detenían a perros, toros y otros animales que atacaban.',
   'animal-enfermo': 'Una frase corta que pone al animal en manos de Dios.',
+  fuego: 'Pide que, junto con el fuego, se encienda en el corazón el amor por los demás, amigos y enemigos.',
+  viaje: 'Pide palabra, buen juicio y amparo por montes y valles hasta volver a casa.',
+  ahogarse: 'Pone a Cristo, a María y a varios santos, cada uno con su atributo, entre la persona y el peligro.',
+  anciana: 'Una bendición para desear a una persona mayor que no conozca la soledad.',
+  'dolor-ojos': 'Se pide a María que quite el dolor y la niebla de la vista.',
+  espina: 'Pide que la espina salga de la carne, recordando la corona de espinas de Cristo.',
 }
 
 /** Usos cuyo mal hoy es cosa de médico: además del aviso general, se repite en la ficha */
 export const CON_MEDICO = new Set(['aire-erisipela', 'erisipela', 'sol', 'estomago', 'dano', 'fiebre', 'pasmo', 'lamparon', 'escrofulas', 'agobios', 'heridas',
-  'paletilla', 'mota', 'velidas', 'dislocacion', 'mal-bravo', 'bicho', 'ulcera-ninos', 'terciana', 'madre', 'lobanillo', 'muelas'])
+  'paletilla', 'mota', 'velidas', 'dislocacion', 'mal-bravo', 'bicho', 'ulcera-ninos', 'terciana', 'madre', 'lobanillo', 'muelas', 'dolor-ojos', 'espina'])
 export const TEXTO_MEDICO = 'Si hoy te pasa algo así, ve al médico.'
 
 /**

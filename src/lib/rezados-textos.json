@@ -967,5 +967,53 @@
   "fuente": "carmichael",
   "para": "casa",
   "texto": "God bless the house,\nFrom site to stay,\nFrom beam to wall,\nFrom end to end,\nFrom ridge to basement,\nFrom balk to roof-tree,\nFrom found to summit,\nFound and summit."
+ },
+ {
+  "id": "escocia-8",
+  "region": "escocia",
+  "grupo": "casa",
+  "fuente": "carmichael",
+  "para": "fuego",
+  "texto": "I will kindle my fire this morning\nIn presence of the holy angels of heaven,\nIn presence of Ariel of the loveliest form,\nIn presence of Uriel of the myriad charms,\nWithout malice, without jealousy, without envy,\nWithout fear, without terror of any one under the sun,\nBut the Holy Son of God to shield me.\nWithout malice, without jealousy, without envy,\nWithout fear, without terror of any one under the sun,\nBut the Holy Son of God to shield me.\n\nGod, kindle Thou in my heart within\nA flame of love to my neighbour,\nTo my foe, to my friend, to my kindred all,\nTo the brave, to the knave, to the thrall,\nO Son of the loveliest Mary,\nFrom the lowliest thing that liveth,\nTo the Name that is highest of all.\nO Son of the loveliest Mary,\nFrom the lowliest thing that liveth,\nTo the Name that is highest of all."
+ },
+ {
+  "id": "escocia-9",
+  "region": "escocia",
+  "grupo": "bendicion",
+  "fuente": "carmichael",
+  "para": "viaje",
+  "texto": "Life be in my speech,\nSense in what I say,\nThe bloom of cherries on my lips,\nTill I come back again.\n\nThe love Christ Jesus gave\nBe filling every heart for me,\nThe love Christ Jesus gave\nFilling me for every one.\n\nTraversing corries, traversing forests,\nTraversing valleys long and wild.\nThe fair white Mary still uphold me,\nThe Shepherd Jesu be my shield,\nThe fair white Mary still uphold me,\nThe Shepherd Jesu be my shield."
+ },
+ {
+  "id": "irlanda-1",
+  "region": "irlanda",
+  "grupo": "bendicion",
+  "fuente": "wilde",
+  "para": "ahogarse",
+  "texto": "May Christ and His saints stand between you and harm.\nMary and her Son.\nSt. Patrick with his staff.\nMartin with his mantle.\nBridget with her veil.\nMichael with his shield.\nAnd God over all with His strong right hand."
+ },
+ {
+  "id": "irlanda-2",
+  "region": "irlanda",
+  "grupo": "bendicion",
+  "fuente": "wilde",
+  "para": "anciana",
+  "texto": "O aged old woman of the grey locks, may eight hundred blessings twelve times over be on thee! Mayest thou be free from desolation, O woman of the aged frame! And may many tears fall on thy grave."
+ },
+ {
+  "id": "irlanda-3",
+  "region": "irlanda",
+  "grupo": "ojos",
+  "fuente": "wilde",
+  "para": "dolor-ojos",
+  "texto": "Take away the pain, O Mary, mother, and scatter the mist from the eyes. For all power is given to the mother of Christ to give light to the eyes, and to drive the red mist back to the billows whence it came."
+ },
+ {
+  "id": "irlanda-4",
+  "region": "irlanda",
+  "grupo": "garganta",
+  "fuente": "wilde",
+  "para": "espina",
+  "texto": "The briar that spreads, the thorn that grows, the sharp spike that pierced the brow of Christ, give you power to draw this thorn from the flesh, or let it perish inside; in the name of the Trinity. Amen."
  }
 ]

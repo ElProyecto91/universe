@@ -11,7 +11,7 @@
 import lexico from './pronunciacion-lexico.json'
 
 export type Lector = 'es' | 'en' | 'pt' | 'fr' | 'it' | 'de'
-type Region = 'canarias' | 'asturias' | 'galicia' | 'portugal' | 'chile' | 'escocia'
+type Region = 'canarias' | 'asturias' | 'galicia' | 'portugal' | 'chile' | 'escocia' | 'irlanda'
 
 interface Silaba { sonidos: string[]; tonica: boolean }
 
@@ -184,7 +184,7 @@ const juntar = (silabas: Silaba[], lector: Lector): string =>
 
 /** ¿Necesita guía quien lee en `lector`? No si el rezado ya está en su idioma */
 export function necesitaGuia(texto: string, region: Region, lector: Lector): boolean {
-  if (region === 'escocia') return lector !== 'en'
+  if (region === 'escocia' || region === 'irlanda') return lector !== 'en'
   if (region === 'portugal') return lector !== 'pt'
   // En castellano solo hace falta donde hay sonidos que no son suyos (la «x» asturiana o gallega)
   if (lector === 'es') return (region === 'asturias' || region === 'galicia') && /x/i.test(texto)
@@ -194,7 +194,7 @@ export function necesitaGuia(texto: string, region: Region, lector: Lector): boo
 /** El rezado escrito como suena para `lector`, con la puntuación y los saltos de línea del original; null si no hace falta */
 export function pronunciar(texto: string, region: Region, lector: Lector): string | null {
   if (!necesitaGuia(texto, region, lector)) return null
-  const lengua = region === 'escocia' ? 'en' : region === 'portugal' ? 'pt' : null
+  const lengua = region === 'escocia' || region === 'irlanda' ? 'en' : region === 'portugal' ? 'pt' : null
   const norte = region === 'asturias' || region === 'galicia'
   // En castellano y gallego las elisiones y «pol-o» se leen como una sola palabra
   const entrada = lengua ? texto : texto.replace(/(\p{L})[’']\s*(?=\p{L})/gu, '$1').replace(/(\p{L})-(?=\p{L})/gu, '$1')

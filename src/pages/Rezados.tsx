@@ -114,8 +114,10 @@ function Credito({ region }: { region: Region }) {
       <span>Fotografía adaptada de</span>{' '}
       <a href={c.pagina} target="_blank" rel="noopener noreferrer" translate="no" className={`underline ${FOCO}`}>{c.autor}</a>
       {' · '}
-      <a href={c.licurl} target="_blank" rel="noopener noreferrer license" translate="no" className={`underline ${FOCO}`}>{c.licencia}</a>
-      <span translate="no">{' · Wikimedia Commons'}</span>
+      {c.licurl
+        ? <a href={c.licurl} target="_blank" rel="noopener noreferrer license" translate="no" className={`underline ${FOCO}`}>{c.licencia}</a>
+        : <span>{c.licencia}</span>}
+      <span translate="no">{` · ${c.archivo ?? 'Wikimedia Commons'}`}</span>
     </p>
   )
 }
