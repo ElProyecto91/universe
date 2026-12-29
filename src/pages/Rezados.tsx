@@ -19,7 +19,7 @@ import { PAGINAS } from '../lib/seoPaginas'
 import FotoTradicion from '../components/FotoTradicion'
 import {
   CON_MEDICO, DESPUES, DETALLES, ENSALMO, HISTORIA, IMAGENES, NOTAS, REGIONES, REZADOS, RUTA_REZADOS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo,
-  regionDe, regionPorSlug, rutaDeRegion, seoDeRegion, type Region, type Rezado,
+  malesQueNombra, regionDe, regionPorSlug, rutaDeRegion, seoDeRegion, type Region, type Rezado,
 } from '../lib/rezados'
 
 const HERRAMIENTA = 'rezados-canarios'
@@ -44,6 +44,7 @@ function Relato({ titulo, parrafos }: { titulo: string; parrafos: string[] }) {
 
 function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
   const [copiado, setCopiado] = useState(false)
+  const males = malesQueNombra(r)
   const region = REGIONES.find(x => x.id === regionDe(r))!
   const guia = useMemo(() => pronunciar(r.texto, region.id, idiomaActual()), [r, region])
 
@@ -84,6 +85,14 @@ function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
         <div className="flex flex-col gap-2 border-t border-white/15 pt-3">
           <h3 className={etiqueta}>Para qué se rezaba</h3>
           <p className="text-white/80 text-sm leading-relaxed">{DETALLES[r.para]}</p>
+          {males.length > 0 && (
+            <>
+              <p className="text-white/50 text-xs">Sus palabras nombran:</p>
+              <ul className="flex flex-wrap gap-2">
+                {males.map(m => <li key={m} className="border border-white/15 rounded-full px-3 py-1 text-white text-xs">{m}</li>)}
+              </ul>
+            </>
+          )}
           {CON_MEDICO.has(r.para) && <p className="text-purple-300 text-xs leading-relaxed">{TEXTO_MEDICO}</p>}
         </div>
         <button
@@ -94,6 +103,20 @@ function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
         </button>
       </div>
     </details>
+  )
+}
+
+function Credito({ region }: { region: Region }) {
+  const c = IMAGENES[region.id].credito
+  if (!c) return null
+  return (
+    <p className="text-white/50 text-xs text-center leading-relaxed">
+      <span>Fotografía adaptada de</span>{' '}
+      <a href={c.pagina} target="_blank" rel="noopener noreferrer" translate="no" className={`underline ${FOCO}`}>{c.autor}</a>
+      {' · '}
+      <a href={c.licurl} target="_blank" rel="noopener noreferrer license" translate="no" className={`underline ${FOCO}`}>{c.licencia}</a>
+      <span translate="no">{' · Wikimedia Commons'}</span>
+    </p>
   )
 }
 
@@ -108,7 +131,7 @@ function Lista({ rezados, conRegion }: { rezados: Rezado[]; conRegion: boolean }
         </section>
       ))}
       {grupos.length === 0 && (
-        <p className="text-white/50 text-sm text-center leading-relaxed">No encontramos ningún rezado con esas palabras. Prueba con otra, como «ojo», «tormenta» o «casa».</p>
+        <p className="text-white/50 text-sm text-center leading-relaxed">No encontramos ningún rezado con esas palabras. Prueba con otra, como «sol», «aire» o «ojo».</p>
       )}
     </div>
   )
@@ -123,10 +146,7 @@ function Buscador({ consulta, onCambio }: { consulta: string; onCambio: (v: stri
   )
 }
 
-const cuantos = (id: Region['id']) => REZADOS.filter(r => regionDe(r) === id).length
-const hayTextos = (id: Region['id']) => cuantos(id) > 0
-
-/** La página de una región: su imagen, su historia y solo sus rezados (puede no tener ninguno todavía) */
+/** La página de una región: su imagen, su historia y solo sus rezados */
 function PaginaRegion({ region }: { region: Region }) {
   const [consulta, setConsulta] = useState('')
   const rezados = useMemo(() => buscar(consulta, traducir).filter(r => regionDe(r) === region.id), [consulta, region])
@@ -136,19 +156,16 @@ function PaginaRegion({ region }: { region: Region }) {
       <CabeceraPagina titulo="Rezados y ensalmos" rutaAtras={RUTA_REZADOS} />
 
       <div className="flex flex-col gap-2 text-center">
-        <FotoTradicion foto={IMAGENES[region.id]} />
+        <FotoTradicion foto={IMAGENES[region.id].foto} />
+        <Credito region={region} />
         <h1 className="text-white font-bold text-2xl leading-snug">{seoDeRegion(region).titulo}</h1>
         <p className="text-white/80 text-sm leading-relaxed">{TEXTO_AVISO}</p>
         <p className="text-white/50 text-xs leading-relaxed">{region.nota}</p>
       </div>
 
       <Relato titulo="Historia y origen" parrafos={HISTORIA[region.id]} />
-      {hayTextos(region.id) && (
-        <>
-          <Buscador consulta={consulta} onCambio={setConsulta} />
-          <Lista rezados={rezados} conRegion={false} />
-        </>
-      )}
+      <Buscador consulta={consulta} onCambio={setConsulta} />
+      <Lista rezados={rezados} conRegion={false} />
     </div>
   )
 }
@@ -178,13 +195,24 @@ function Entrada() {
             {REGIONES.map(x => (
               <Link key={x.id} to={rutaDeRegion(x.id)} className={`flex flex-col items-center gap-1 text-center rounded-2xl ${FOCO}`}>
                 <span className="block w-full aspect-[4/5] overflow-hidden rounded-t-[72px] rounded-b-2xl border border-[#C8980A]/50">
-                  <img src={IMAGENES[x.id]} alt="" width={520} height={650} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <img src={IMAGENES[x.id].foto} alt="" width={520} height={650} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </span>
                 <span className="text-white text-sm font-semibold mt-1">{x.nombre}</span>
-                <span className="text-white/50 text-xs">{hayTextos(x.id) ? `${cuantos(x.id)} rezados` : 'Solo historia'}</span>
+                <span className="text-white/50 text-xs">{`${REZADOS.filter(r => regionDe(r) === x.id).length} rezados`}</span>
               </Link>
             ))}
           </div>
+          <details className="text-center">
+            <summary className={`cursor-pointer text-white/50 text-xs py-2 ${FOCO}`}>Créditos de las fotografías</summary>
+            <div className="flex flex-col gap-2 pt-2">
+              {REGIONES.filter(x => IMAGENES[x.id].credito).map(x => (
+                <div key={x.id}>
+                  <p className="text-white text-xs">{x.nombre}</p>
+                  <Credito region={x} />
+                </div>
+              ))}
+            </div>
+          </details>
         </>
       )}
     </div>

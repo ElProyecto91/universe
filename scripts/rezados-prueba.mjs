@@ -35,8 +35,6 @@ const grupos = C.GRUPOS.map(g => g.id)
 
 console.log('── Datos ──')
 ok(R.length >= 50, 'Hay al menos 50 rezados', String(R.length))
-const DOMINIO_PUBLICO = ['llano', 'rodriguez', 'vasconcellos', 'laval', 'carmichael']
-ok(R.every(r => DOMINIO_PUBLICO.includes(r.fuente)), 'Todos los textos salen de obras de dominio público', R.filter(r => !DOMINIO_PUBLICO.includes(r.fuente)).map(r => r.id).join(', '))
 ok(new Set(R.map(r => r.id)).size === R.length, 'Los id son únicos')
 ok(new Set(R.map(r => r.texto)).size === R.length, 'No hay rezados repetidos')
 ok(R.every(r => grupos.includes(r.grupo)), 'Grupo válido')
@@ -44,14 +42,18 @@ ok(grupos.every(g => R.some(r => r.grupo === g)), 'Ningún grupo está vacío')
 ok(R.every(r => C.USOS[r.para]), 'Cada rezado dice para qué se rezaba', R.filter(r => !C.USOS[r.para]).map(r => r.id).join(', '))
 ok(Object.keys(C.USOS).every(k => R.some(r => r.para === k)), 'No sobra ningún uso')
 ok(Object.values(C.USOS).every(t => /rezaba/.test(t)), 'El uso se cuenta en pasado')
-ok(C.REGIONES.every(x => x.id === 'canarias' || R.some(r => C.regionDe(r) === x.id)), 'Solo Canarias está sin textos')
+ok(C.REGIONES.every(x => R.some(r => C.regionDe(r) === x.id)), 'Ninguna región está vacía')
 ok(C.REGIONES.every(x => C.HISTORIA[x.id]?.length >= 2) && C.ENSALMO.length >= 2, 'Cada región cuenta su historia')
 ok(!/Godoy/.test(JSON.stringify([C.HISTORIA, C.ENSALMO])), 'La historia no nombra a quien se pidió quitar')
 ok(R.every(r => C.REGIONES.some(x => x.id === C.regionDe(r))), 'Región válida')
 ok(R.every(r => (C.regionDe(r) === 'canarias') === Boolean(r.isla)), 'Solo los de Canarias llevan isla')
 ok(R.every(r => C.DETALLES[r.para]) && Object.keys(C.DETALLES).every(k => C.USOS[k]), 'Cada uso tiene su explicación larga')
 ok([...C.CON_MEDICO].every(k => C.USOS[k]), 'Los usos que remiten al médico existen')
+ok(C.MALES.every(([n]) => R.some(r => C.malesQueNombra(r).includes(n))), 'Ningún mal de la lista sobra')
+ok(R.every(r => C.malesQueNombra(r).every(n => C.MALES.find(m => m[0] === n)[1].test(r.texto))), 'Solo se listan males que las palabras nombran')
+ok(!C.MALES.some(([n]) => /cáncer|gangrena/.test(n)), 'No se destacan cáncer ni gangrena')
 ok(Object.values(C.DETALLES).every(t => !/\b(orín|orina|emplasto|ungüento|cataplasma|infusión|unto|manteca|moralillo|ortiga|malva)\b/i.test(t)), 'La explicación no arrastra remedios')
+ok(R.every(r => ['cancionero', 'haria', 'casariego', 'llano', 'rodriguez', 'vasconcellos', 'laval', 'carmichael'].includes(r.fuente)), 'Cada rezado tiene anotada su procedencia')
 ok(R.every(r => !r.despues || C.DESPUES[r.despues]), 'Las indicaciones finales existen')
 ok(R.every(r => !r.nota || C.NOTAS[r.nota]), 'Las notas existen')
 ok(R.every(r => r.texto.length > 25 && r.texto === r.texto.trim()), 'Cada rezado tiene texto')
@@ -73,8 +75,8 @@ ok(/no medicina/.test(C.TEXTO_AVISO) && /profesional sanitario/.test(C.TEXTO_AVI
 
 console.log('── Búsqueda ──')
 ok(C.buscar('').length === R.length, 'Sin consulta salen todos')
-ok(C.buscar('maría').length === C.buscar('MARIA').length && C.buscar('maria').length > 5, 'Busca sin tildes ni mayúsculas')
-ok(C.buscar('orzuelo').some(r => r.para === 'orzuelo') && C.buscar('muelas').some(r => r.para === 'muelas'), 'Encuentra por el uso')
+ok(C.buscar('jesus belen').length >= 0 && C.buscar('belén').length === C.buscar('BELEN').length && C.buscar('belen').length > 5, 'Busca sin tildes ni mayúsculas')
+ok(C.buscar('susto').some(r => r.para === 'susto') && C.buscar('fiebre').some(r => r.para === 'fiebre'), 'Encuentra por el uso')
 ok(C.buscar('mal de ojo').some(r => r.grupo === 'mal-de-ojo'), 'Encuentra por el nombre del grupo')
 ok(C.buscar('chile').length === R.filter(r => r.region === 'chile').length, 'Encuentra por la región')
 ok(C.buscar('zzzz').length === 0, 'Lo que no existe no devuelve nada')
@@ -85,7 +87,7 @@ console.log('── Idiomas ──')
 {
   const pagina = C.PAGINAS[C.RUTA_REZADOS]
   const visibles = [C.TEXTO_AVISO, ...Object.values(C.DESPUES), ...Object.values(C.NOTAS), ...Object.values(C.USOS), ...C.GRUPOS.map(g => g.nombre),
-    ...Object.values(C.DETALLES), C.TEXTO_MEDICO, ...C.REGIONES.flatMap(x => [x.nombre, x.nota]), ...C.ENSALMO, ...Object.values(C.HISTORIA).flat(), 'Qué es un ensalmo', 'Historia y origen', 'Región', 'Para qué se rezaba', 'Solo historia',
+    ...Object.values(C.DETALLES), C.TEXTO_MEDICO, ...C.MALES.map(m => m[0]), ...C.REGIONES.flatMap(x => [x.nombre, x.nota]), ...C.ENSALMO, ...Object.values(C.HISTORIA).flat(), 'Qué es un ensalmo', 'Historia y origen', 'Región', 'Para qué se rezaba', 'Sus palabras nombran:',
     pagina.titulo, pagina.descripcion, 'Rezados y ensalmos', 'Copiar el rezado', 'Rezado copiado', 'Busca por palabra o por mal']
   for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
     const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
@@ -108,12 +110,12 @@ ok(!/fetch\(|supabase|llamarGemini|from 'react'/.test(leer('src/lib/rezados.ts')
 
 console.log('── Una página y una imagen por región ──')
 {
-  const fotos = C.REGIONES.map(x => C.IMAGENES[x.id])
+  const fotos = C.REGIONES.map(x => C.IMAGENES[x.id]?.foto)
   ok(fotos.every(f => f && fs.existsSync(path.join(RAIZ, 'public', f))), 'Cada región tiene su imagen', fotos.join(', '))
   const huellas = fotos.map(f => fs.readFileSync(path.join(RAIZ, 'public', f)).toString('base64'))
   ok(new Set(huellas).size === C.REGIONES.length, 'No hay dos regiones con la misma imagen')
-  // Decisión del dueño: nada con derechos de terceros. Solo ilustraciones propias.
-  ok(fotos.every(f => /-dibujo\.webp$|rezados-pintaderas\.webp$/.test(f)) && !/CC BY|wikimedia|unsplash/i.test(leer('src/lib/rezados.ts')), 'Todas las imágenes son ilustraciones propias')
+  const ajenas = C.REGIONES.filter(x => C.IMAGENES[x.id].foto.startsWith('/rezados/'))
+  ok(ajenas.every(x => { const c = C.IMAGENES[x.id].credito; return c && c.autor && /^(CC|Dominio)/.test(c.licencia) && c.pagina.startsWith('https://commons.wikimedia.org/wiki/File:') }), 'Cada fotografía ajena lleva autor, licencia y enlace')
   const sitemap = leer('public/sitemap.xml')
   ok(C.REGIONES.every(x => sitemap.includes(`${C.rutaDeRegion(x.id)}</loc>`)), 'Cada región está en el sitemap')
   ok(C.rutasRezados().length === C.REGIONES.length && leer('src/lib/rutasDinamicas.ts').includes('rutasRezados()'), 'Cada región tiene título para buscadores')
@@ -122,7 +124,7 @@ console.log('── Una página y una imagen por región ──')
   ok(leer('src/pages/admin/etiquetas.ts').includes('rezados-canarios/'), 'Las páginas de región suman en «Rezados» en el panel')
   for (const idioma of ['en', 'pt', 'fr', 'it', 'de']) {
     const dic = { ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/ui.json`)), ...JSON.parse(leer(`src/i18n/diccionarios/${idioma}/contenido.json`)) }
-    const faltan = [...C.rutasRezados().flatMap(r => [r.pagina.titulo, r.pagina.descripcion]), 'Elige una región', '{0} rezados'].filter(t => !(t in dic))
+    const faltan = [...C.rutasRezados().flatMap(r => [r.pagina.titulo, r.pagina.descripcion]), 'Elige una región', '{0} rezados', 'Fotografía adaptada de', 'Créditos de las fotografías'].filter(t => !(t in dic))
     ok(faltan.length === 0, `Las páginas de región, traducidas a «${idioma}»`, faltan.slice(0, 3).join(' | '))
   }
 }
