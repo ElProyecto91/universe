@@ -1015,5 +1015,45 @@
   "fuente": "wilde",
   "para": "espina",
   "texto": "The briar that spreads, the thorn that grows, the sharp spike that pierced the brow of Christ, give you power to draw this thorn from the flesh, or let it perish inside; in the name of the Trinity. Amen."
+ },
+ {
+  "id": "irlanda-5",
+  "region": "irlanda",
+  "grupo": "dolores",
+  "fuente": "wilde",
+  "para": "fiebre-noche",
+  "texto": "God save thee, Michael, archangel! God save thee!\nWhat aileth thee, O man?\nA headache and a sickness and a weakness of the heart. O Michael, archangel, canst thou cure me, O angel of the Lord?\nMay three things cure thee, O man. May the shadow of Christ fall on thee! May the garment of Christ cover thee! May the breath of Christ breathe on thee! And when I come again thou wilt be healed."
+ },
+ {
+  "id": "irlanda-6",
+  "region": "irlanda",
+  "grupo": "dolores",
+  "fuente": "wilde",
+  "para": "dolor-costado",
+  "texto": "God save you, my three brothers, God save you! And how far have ye to go, my three brothers?\nTo the Mount of Olivet, to bring back gold for a cup to hold the tears of Christ.\nGo, then. Gather the gold; and may the tears of Christ fall on it, and thou wilt be cured, both body and soul."
+ },
+ {
+  "id": "irlanda-7",
+  "region": "irlanda",
+  "grupo": "piel",
+  "fuente": "wilde",
+  "para": "sarampion",
+  "texto": "'The child has the measles,' said John the Baptist.\n'The time is short till he is well,' said the Son of God.\n'When?' said John the Baptist.\n'Sunday morning, before sunrise,' said the Son of God."
+ },
+ {
+  "id": "irlanda-8",
+  "region": "irlanda",
+  "grupo": "garganta",
+  "fuente": "wilde",
+  "para": "herida",
+  "texto": "In the name of the Father, Son, and Holy Mary. The wound was red, the cut was deep, and the flesh was sore; but there will be no more blood, and no more pain, till the blessed Virgin Mary bears a child again."
+ },
+ {
+  "id": "irlanda-9",
+  "region": "irlanda",
+  "grupo": "aire",
+  "fuente": "wilde",
+  "para": "fuego-san-antonio",
+  "texto": "The fire of earth is hot, and the fire of hell is hotter; but the love of Mary is above all. Who will quench the fire? Who will heal the sick? May the fire of God consume the Evil One! Amen."
  }
 ]

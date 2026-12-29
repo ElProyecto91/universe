@@ -15,6 +15,7 @@
 //   laval        → R. A. Laval, «Oraciones, ensalmos i conjuros del pueblo chileno» (1910)
 //   carmichael   → A. Carmichael, «Carmina Gadelica», vol. I (1900), versión inglesa del propio recopilador
 //   wilde        → Lady Wilde, «Ancient Legends, Mystic Charms, and Superstitions of Ireland», vol. II (1887), versión inglesa del irlandés
+//                  (en el del dolor de costado el libro imprime «tears or Christ»: errata, aquí «of»)
 // Las seis últimas obras son de dominio público (sus autores murieron antes de 1945) y se cotejaron con las páginas escaneadas
 // en archive.org. No añadas textos de antologías modernas: pueden tener derechos.
 // Sin IA y sin red. Módulo puro (sin React): lo prueba Node y lo lee scripts/prerender-seo.mjs.
@@ -225,6 +226,11 @@ export const USOS: Record<string, string> = {
   anciana: 'Se rezaba como bendición a una mujer anciana.',
   'dolor-ojos': 'Se rezaba contra el dolor de ojos.',
   espina: 'Se rezaba para sacar una espina.',
+  'fiebre-noche': 'Se rezaba contra la fiebre, que el libro llama «fuego de la noche».',
+  'dolor-costado': 'Se rezaba contra un dolor en el costado.',
+  sarampion: 'Se rezaba contra el sarampión.',
+  herida: 'Se rezaba sobre una herida.',
+  'fuego-san-antonio': 'Se rezaba contra el «fuego de San Antonio».',
 }
 
 /** Una explicación algo más larga de cada uso: qué era el mal y cómo se usaba. Los detalles de uso salen de las fuentes; nunca remedios */
@@ -295,11 +301,17 @@ export const DETALLES: Record<string, string> = {
   anciana: 'Una bendición para desear a una persona mayor que no conozca la soledad.',
   'dolor-ojos': 'Se pide a María que quite el dolor y la niebla de la vista.',
   espina: 'Pide que la espina salga de la carne, recordando la corona de espinas de Cristo.',
+  'fiebre-noche': 'Es un diálogo: la persona enferma pide ayuda al arcángel Miguel, que responde invocando a Cristo.',
+  'dolor-costado': 'Un diálogo con tres hermanos que van al Monte de los Olivos a buscar oro para una copa.',
+  sarampion: 'Un diálogo entre Juan Bautista y el Hijo de Dios sobre cuándo sanará el niño.',
+  herida: 'Pide que no haya más sangre ni más dolor, invocando al Padre, al Hijo y a María.',
+  'fuego-san-antonio': 'Con ese nombre se conocía, entre otros males, la erisipela, una infección de la piel. Aquí se opone a ese fuego el amor de María.',
 }
 
 /** Usos cuyo mal hoy es cosa de médico: además del aviso general, se repite en la ficha */
 export const CON_MEDICO = new Set(['aire-erisipela', 'erisipela', 'sol', 'estomago', 'dano', 'fiebre', 'pasmo', 'lamparon', 'escrofulas', 'agobios', 'heridas',
-  'paletilla', 'mota', 'velidas', 'dislocacion', 'mal-bravo', 'bicho', 'ulcera-ninos', 'terciana', 'madre', 'lobanillo', 'muelas', 'dolor-ojos', 'espina'])
+  'paletilla', 'mota', 'velidas', 'dislocacion', 'mal-bravo', 'bicho', 'ulcera-ninos', 'terciana', 'madre', 'lobanillo', 'muelas', 'dolor-ojos', 'espina',
+  'fiebre-noche', 'dolor-costado', 'sarampion', 'herida', 'fuego-san-antonio'])
 export const TEXTO_MEDICO = 'Si hoy te pasa algo así, ve al médico.'
 
 /**
