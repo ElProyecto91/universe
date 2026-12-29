@@ -19,7 +19,7 @@ import { PAGINAS } from '../lib/seoPaginas'
 import FotoTradicion from '../components/FotoTradicion'
 import {
   CON_MEDICO, DESPUES, DETALLES, ENSALMO, HISTORIA, IMAGENES, NOTAS, REGIONES, REZADOS, RUTA_REZADOS, TEXTO_AVISO, TEXTO_MEDICO, USOS, agrupados, buscar, comienzo,
-  malesQueNombra, regionDe, regionPorSlug, rutaDeRegion, seoDeRegion, type Region, type Rezado,
+  regionDe, regionPorSlug, rutaDeRegion, seoDeRegion, type Region, type Rezado,
 } from '../lib/rezados'
 
 const HERRAMIENTA = 'rezados-canarios'
@@ -44,7 +44,6 @@ function Relato({ titulo, parrafos }: { titulo: string; parrafos: string[] }) {
 
 function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
   const [copiado, setCopiado] = useState(false)
-  const males = malesQueNombra(r)
   const region = REGIONES.find(x => x.id === regionDe(r))!
   const guia = useMemo(() => pronunciar(r.texto, region.id, idiomaActual()), [r, region])
 
@@ -85,14 +84,6 @@ function Tarjeta({ r, conRegion }: { r: Rezado; conRegion: boolean }) {
         <div className="flex flex-col gap-2 border-t border-white/15 pt-3">
           <h3 className={etiqueta}>Para qué se rezaba</h3>
           <p className="text-white/80 text-sm leading-relaxed">{DETALLES[r.para]}</p>
-          {males.length > 0 && (
-            <>
-              <p className="text-white/50 text-xs">Sus palabras nombran:</p>
-              <ul className="flex flex-wrap gap-2">
-                {males.map(m => <li key={m} className="border border-white/15 rounded-full px-3 py-1 text-white text-xs">{m}</li>)}
-              </ul>
-            </>
-          )}
           {CON_MEDICO.has(r.para) && <p className="text-purple-300 text-xs leading-relaxed">{TEXTO_MEDICO}</p>}
         </div>
         <button
@@ -131,7 +122,7 @@ function Lista({ rezados, conRegion }: { rezados: Rezado[]; conRegion: boolean }
         </section>
       ))}
       {grupos.length === 0 && (
-        <p className="text-white/50 text-sm text-center leading-relaxed">No encontramos ningún rezado con esas palabras. Prueba con otra, como «sol», «aire» o «ojo».</p>
+        <p className="text-white/50 text-sm text-center leading-relaxed">No encontramos ningún rezado con esas palabras. Prueba con otra, como «ojo», «tormenta» o «casa».</p>
       )}
     </div>
   )
@@ -146,7 +137,10 @@ function Buscador({ consulta, onCambio }: { consulta: string; onCambio: (v: stri
   )
 }
 
-/** La página de una región: su imagen, su historia y solo sus rezados */
+const cuantos = (id: Region['id']) => REZADOS.filter(r => regionDe(r) === id).length
+const hayTextos = (id: Region['id']) => cuantos(id) > 0
+
+/** La página de una región: su imagen, su historia y solo sus rezados (puede no tener ninguno todavía) */
 function PaginaRegion({ region }: { region: Region }) {
   const [consulta, setConsulta] = useState('')
   const rezados = useMemo(() => buscar(consulta, traducir).filter(r => regionDe(r) === region.id), [consulta, region])
@@ -164,8 +158,12 @@ function PaginaRegion({ region }: { region: Region }) {
       </div>
 
       <Relato titulo="Historia y origen" parrafos={HISTORIA[region.id]} />
-      <Buscador consulta={consulta} onCambio={setConsulta} />
-      <Lista rezados={rezados} conRegion={false} />
+      {hayTextos(region.id) && (
+        <>
+          <Buscador consulta={consulta} onCambio={setConsulta} />
+          <Lista rezados={rezados} conRegion={false} />
+        </>
+      )}
     </div>
   )
 }
@@ -198,7 +196,7 @@ function Entrada() {
                   <img src={IMAGENES[x.id].foto} alt="" width={520} height={650} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </span>
                 <span className="text-white text-sm font-semibold mt-1">{x.nombre}</span>
-                <span className="text-white/50 text-xs">{`${REZADOS.filter(r => regionDe(r) === x.id).length} rezados`}</span>
+                <span className="text-white/50 text-xs">{hayTextos(x.id) ? `${cuantos(x.id)} rezados` : 'Solo historia'}</span>
               </Link>
             ))}
           </div>
